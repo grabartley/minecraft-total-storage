@@ -208,45 +208,30 @@ class ContainerListViewTest {
   @MethodSource("hintsForAPlayerWhoMayNotAdminister")
   void aPlayerWhoMayNotAdministerIsOnlyOfferedTheOutline(
       ContainerRowTarget target, List<List<String>> expected) {
-    final List<HintLine> hints =
-        ContainerListView.hints(entry(0, ContainerRole.FILTERED), false, target);
+    final List<HintLine> hints = ContainerListView.hints(false, target);
 
     assertEquals(expected, hints.stream().map(ContainerListViewTest::wordKeysOf).toList());
   }
 
-  static Stream<Arguments> hintedRoles() {
+  static Stream<Arguments> hintsForAPlayerWhoMayAdminister() {
     return Stream.of(
         Arguments.of(
-            ContainerRole.GENERAL,
+            ContainerRowTarget.ROLE,
             List.of(
                 List.of(PREFIX + "hint.next_role", PREFIX + "hint.previous_role"),
-                List.of(PREFIX + "hint.rename"))),
+                List.of(PREFIX + "hint.edit_container"))),
         Arguments.of(
-            ContainerRole.FILTERED,
-            List.of(
-                List.of(PREFIX + "hint.next_role", PREFIX + "hint.previous_role"),
-                List.of(PREFIX + "hint.choose_tags"),
-                List.of(PREFIX + "hint.rename"))));
+            ContainerRowTarget.BODY,
+            List.of(List.of(PREFIX + "hint.locate"), List.of(PREFIX + "hint.edit_container"))));
   }
 
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("hintedRoles")
-  void onlyAFilteredContainerOffersToChooseItsTags(
-      ContainerRole role, List<List<String>> expected) {
-    final List<HintLine> hints =
-        ContainerListView.hints(entry(0, role), true, ContainerRowTarget.ROLE);
+  @ParameterizedTest(name = "over {0}")
+  @MethodSource("hintsForAPlayerWhoMayAdminister")
+  void aPlayerWhoMayAdministerIsOfferedTheCardFromAnywhereOnTheRow(
+      ContainerRowTarget target, List<List<String>> expected) {
+    final List<HintLine> hints = ContainerListView.hints(true, target);
 
     assertEquals(expected, hints.stream().map(ContainerListViewTest::wordKeysOf).toList());
-  }
-
-  @Test
-  void theRowBodyOffersTheOutlineInPlaceOfTheRole() {
-    final List<HintLine> hints =
-        ContainerListView.hints(entry(0, ContainerRole.GENERAL), true, ContainerRowTarget.BODY);
-
-    assertEquals(
-        List.of(List.of(PREFIX + "hint.locate"), List.of(PREFIX + "hint.rename")),
-        hints.stream().map(ContainerListViewTest::wordKeysOf).toList());
   }
 
   static Stream<Arguments> roleTextColours() {

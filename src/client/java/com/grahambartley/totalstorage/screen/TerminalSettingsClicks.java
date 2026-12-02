@@ -50,19 +50,14 @@ public final class TerminalSettingsClicks {
     }
     final SettingsAction action =
         SettingsClick.of(
-            button,
-            settings.containerTargetAt(windowX, windowY),
-            shiftDown,
-            view.mayAdminister(),
-            entry.isFiltered());
+            button, settings.containerTargetAt(windowX, windowY), shiftDown, view.mayAdminister());
     switch (action) {
       case NONE -> {
         return false;
       }
       case REFUSED -> PromptRefusal.sound();
       case LOCATE -> ModNetworkingClient.sendContainerLocate(syncId, entry.container());
-      case RENAME -> prompts.renaming().open(entry.container(), entry.name());
-      case CHOOSE_TAGS -> prompts.filtering().open(entry.container());
+      case EDIT -> prompts.card().open(entry.container());
       case CYCLE_FORWARD ->
           ModNetworkingClient.sendRoleEdit(
               syncId, entry.container(), ContainerRoleCycle.next(entry.role()));

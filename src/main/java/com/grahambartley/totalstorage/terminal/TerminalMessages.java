@@ -28,6 +28,10 @@ public final class TerminalMessages {
     return line("not-yours", "That terminal is not yours to configure");
   }
 
+  public static Text containerInNoNetwork() {
+    return line("container-in-no-network", "That container is not in a powered network");
+  }
+
   public static Text containerNotInNetwork() {
     return line("container-out-of-range", "This terminal does not reach that container");
   }

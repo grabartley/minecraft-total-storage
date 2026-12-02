@@ -13,7 +13,6 @@ import com.grahambartley.totalstorage.terminal.NetworkTagView;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.IntStream;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -159,36 +158,15 @@ class TerminalPromptsTest {
   }
 
   @Test
-  void theFilterPromptsScrollbarCanBeGrabbedDraggedAndLetGo() {
-    NetworkTagView thirteen =
-        tagsOf(
-            IntStream.range(0, 13)
-                .mapToObj(i -> custom("tag" + i))
-                .toArray(NetworkTagEntry[]::new));
-    prompts.filtering().open(new BlockPos(1, 2, 3));
-    prompts.fit(NetworkSettingsView.pending(), thirteen);
+  void theContainerCardTakesEveryClickKeyAndScrollWhileItIsOpen() {
+    prompts.card().open(new BlockPos(1, 2, 3));
 
-    assertTrue(
-        prompts.mouseClicked(
-            NetworkSettingsView.pending(),
-            thirteen,
-            false,
-            TagPromptLayout.LIST.scrollbarX(),
-            TagPromptLayout.LIST.top(),
-            GridClick.LEFT_BUTTON));
-    assertTrue(prompts.isDraggingScrollbar());
-
-    prompts.dragScrollbarTo(TagPromptLayout.LIST.top() + TagPromptLayout.LIST.trackHeight());
-    assertEquals(
-        "tag9",
-        prompts
-            .filtering()
-            .tagAt(thirteen, TagPromptLayout.LIST.left(), TagPromptLayout.LIST.rowY(0))
-            .id());
-
-    prompts.releaseScrollbar();
-    assertFalse(prompts.isDraggingScrollbar());
-    assertTrue(prompts.filtering().isOpen());
+    assertTrue(prompts.isAnyOpen());
+    assertFalse(prompts.ownsTheKeyboard());
+    assertTrue(prompts.scrolled(1.0));
+    assertTrue(prompts.charTyped('r'));
+    assertTrue(prompts.keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, NetworkTagView.pending()));
+    assertFalse(prompts.isAnyOpen());
   }
 
   @Test

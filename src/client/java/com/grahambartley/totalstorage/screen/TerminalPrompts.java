@@ -6,7 +6,6 @@ import com.grahambartley.totalstorage.operation.TerminalNoticeTone;
 import com.grahambartley.totalstorage.operation.WithdrawAmount;
 import com.grahambartley.totalstorage.operation.WithdrawDestination;
 import com.grahambartley.totalstorage.tag.TagSetImportMode;
-import com.grahambartley.totalstorage.terminal.ContainerRoleEntry;
 import com.grahambartley.totalstorage.terminal.NetworkSettingsView;
 import com.grahambartley.totalstorage.terminal.NetworkTagEntry;
 import com.grahambartley.totalstorage.terminal.NetworkTagView;
@@ -23,14 +22,14 @@ public final class TerminalPrompts {
   private final TagNamePrompt naming = new TagNamePrompt();
   private final TagAssignmentPrompt tagging = new TagAssignmentPrompt();
   private final TagSourcePrompt copying = new TagSourcePrompt();
-  private final ContainerNamePrompt renaming = new ContainerNamePrompt();
-  private final ContainerFilterPrompt filtering = new ContainerFilterPrompt();
+  private final ContainerCard card;
   private final TrustPrompt trusting = new TrustPrompt();
 
   private final int syncId;
 
   public TerminalPrompts(int syncId) {
     this.syncId = syncId;
+    this.card = new ContainerCard(syncId);
   }
 
   public TagNamePrompt naming() {
@@ -41,12 +40,8 @@ public final class TerminalPrompts {
     return copying;
   }
 
-  public ContainerNamePrompt renaming() {
-    return renaming;
-  }
-
-  public ContainerFilterPrompt filtering() {
-    return filtering;
+  public ContainerCard card() {
+    return card;
   }
 
   public TrustPrompt trusting() {
@@ -56,15 +51,14 @@ public final class TerminalPrompts {
   public boolean isAnyOpen() {
     return amount.isOpen()
         || naming.isOpen()
-        || renaming.isOpen()
+        || card.isOpen()
         || tagging.isOpen()
-        || filtering.isOpen()
         || trusting.isOpen()
         || copying.isOpen();
   }
 
   public boolean ownsTheKeyboard() {
-    return amount.isOpen() || naming.isOpen() || renaming.isOpen() || trusting.isOpen();
+    return amount.isOpen() || naming.isOpen() || card.isRenaming() || trusting.isOpen();
   }
 
   public boolean isTagging() {
@@ -82,10 +76,7 @@ public final class TerminalPrompts {
 
   public void fit(NetworkSettingsView settings, NetworkTagView tags) {
     tagging.fit(tags);
-    filtering.fit(tags);
-    if (filtering.isOpen() && settings.answered() && !stillFiltered(settings)) {
-      filtering.close();
-    }
+    card.fit(settings, tags);
     copying.fit(sources());
     trusting.fit(settings);
     if (trusting.isOpen() && settings.answered() && !settings.mayAdminister()) {
@@ -97,20 +88,15 @@ public final class TerminalPrompts {
     TrustReplyMirror.take(syncId).ifPresent(trusting::answered);
   }
 
-  private boolean stillFiltered(NetworkSettingsView settings) {
-    final ContainerRoleEntry row = filtering.rowIn(settings);
-    return row != null && row.isFiltered();
-  }
-
   private List<OwnedTerminal> sources() {
     return TagSourceMirror.sourcesFor(syncId);
   }
 
-  public Text refusalTooltipAt(int windowX, int windowY) {
+  public Text tooltipAt(NetworkSettingsView settings, int windowX, int windowY) {
     if (naming.isOpen() && TextPromptPanel.isOverRefusal(windowX, windowY)) {
       return naming.fullRefusal();
     }
-    return null;
+    return card.tooltipAt(settings, windowX, windowY);
   }
 
   public boolean draw(
@@ -131,12 +117,8 @@ public final class TerminalPrompts {
       naming.draw(context, textRenderer, originX, originY);
       return true;
     }
-    if (renaming.isOpen()) {
-      renaming.draw(context, textRenderer, originX, originY);
-      return true;
-    }
-    if (filtering.isOpen()) {
-      filtering.draw(context, textRenderer, settings, tags, originX, originY, mouseX, mouseY);
+    if (card.isOpen()) {
+      card.draw(context, textRenderer, settings, tags, originX, originY, mouseX, mouseY);
       return true;
     }
     if (trusting.isOpen()) {
@@ -155,11 +137,11 @@ public final class TerminalPrompts {
   }
 
   private TagPromptList openList() {
-    if (amount.isOpen() || naming.isOpen() || renaming.isOpen()) {
+    if (amount.isOpen() || naming.isOpen() || card.isRenaming()) {
       return null;
     }
-    if (filtering.isOpen()) {
-      return filtering.list();
+    if (card.isOpen()) {
+      return card.list();
     }
     if (trusting.isOpen()) {
       return trusting.list();
@@ -194,9 +176,7 @@ public final class TerminalPrompts {
     if (list == null) {
       return ownsTheKeyboard();
     }
-    if (verticalAmount != 0.0) {
-      list.scrollBy(verticalAmount > 0.0 ? -1 : 1);
-    }
+    list.scrolled(verticalAmount);
     return true;
   }
 
@@ -219,19 +199,13 @@ public final class TerminalPrompts {
       }
       return true;
     }
-    if (renaming.isOpen()) {
-      if (!TextPromptPanel.FRAME.isInside(windowX, windowY)) {
-        renaming.close();
-      }
-      return true;
-    }
     final TagPromptList list = openList();
     if (list != null && button == GridClick.LEFT_BUTTON && list.isOverScrollbar(windowX, windowY)) {
       list.grabScrollbar(windowX, windowY);
       return true;
     }
-    if (filtering.isOpen()) {
-      return filteringClicked(settings, tags, windowX, windowY, button);
+    if (card.isOpen()) {
+      return card.mouseClicked(settings, tags, windowX, windowY, button);
     }
     if (trusting.isOpen()) {
       return trustingClicked(settings, windowX, windowY, button);
@@ -240,29 +214,6 @@ public final class TerminalPrompts {
       return copyingClicked(shiftDown, windowX, windowY, button);
     }
     return tagging.isOpen() && taggingClicked(tags, shiftDown, windowX, windowY, button);
-  }
-
-  private boolean filteringClicked(
-      NetworkSettingsView settings, NetworkTagView tags, int windowX, int windowY, int button) {
-    if (!TagPromptLayout.isOverPrompt(windowX, windowY)) {
-      filtering.close();
-      return true;
-    }
-    if (button != GridClick.LEFT_BUTTON) {
-      return true;
-    }
-    final ContainerRoleEntry row = filtering.rowIn(settings);
-    final NetworkTagEntry tag = filtering.tagAt(tags, windowX, windowY);
-    if (row == null || tag == null) {
-      return true;
-    }
-    if (!settings.mayAdminister()) {
-      PromptRefusal.sound();
-      return true;
-    }
-    ModNetworkingClient.sendContainerFilterTag(
-        syncId, row.container(), tag.id(), !row.accepts(tag.id()));
-    return true;
   }
 
   private boolean trustingClicked(
@@ -324,17 +275,11 @@ public final class TerminalPrompts {
     if (naming.isOpen()) {
       return handleNameKey(naming.keyPressed(keyCode, selectAllHeld), tags);
     }
-    if (renaming.isOpen()) {
-      return handleContainerNameKey(renaming.keyPressed(keyCode, selectAllHeld));
+    if (card.isOpen()) {
+      return card.keyPressed(keyCode, selectAllHeld);
     }
     if (trusting.isOpen()) {
       return handleTrustKey(trusting.keyPressed(keyCode, selectAllHeld));
-    }
-    if (filtering.isOpen()) {
-      if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-        filtering.close();
-      }
-      return true;
     }
     if (copying.isOpen()) {
       if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
@@ -358,13 +303,13 @@ public final class TerminalPrompts {
     if (naming.isOpen()) {
       return soundIfRefused(naming.charTyped(typed));
     }
-    if (renaming.isOpen()) {
-      return handleContainerNameKey(renaming.charTyped(typed));
+    if (card.isOpen()) {
+      return card.charTyped(typed);
     }
     if (trusting.isOpen()) {
       return soundIfRefused(trusting.charTyped(typed));
     }
-    return tagging.isOpen() || filtering.isOpen();
+    return tagging.isOpen();
   }
 
   private boolean taggingClicked(
@@ -452,21 +397,6 @@ public final class TerminalPrompts {
       ModNetworkingClient.sendTagCreate(syncId, naming.name());
     }
     naming.close();
-  }
-
-  private boolean handleContainerNameKey(PromptKey outcome) {
-    if (outcome == PromptKey.REFUSED) {
-      PromptRefusal.sound();
-      return true;
-    }
-    if (outcome == PromptKey.CONFIRM) {
-      ModNetworkingClient.sendContainerName(syncId, renaming.container(), renaming.name());
-      renaming.close();
-    }
-    if (outcome == PromptKey.CANCEL) {
-      renaming.close();
-    }
-    return true;
   }
 
   private boolean handleTrustKey(PromptKey outcome) {

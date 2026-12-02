@@ -26,6 +26,10 @@ public enum TerminalSprite {
   SORT_HOVERED("sort_button/hover"),
   SORT_PRESSED("sort_button/pressed"),
   SORT_UNAVAILABLE("sort_button/disabled"),
+  CONTAINER_SETTINGS("container_settings_button/normal"),
+  CONTAINER_SETTINGS_HOVERED("container_settings_button/hover"),
+  CONTAINER_SETTINGS_PRESSED("container_settings_button/pressed"),
+  CONTAINER_SETTINGS_UNAVAILABLE("container_settings_button/disabled"),
   LOCKED_SLOT("slot/locked"),
   EMPTY_NETWORK("empty/network"),
   NO_RESULTS("empty/no_results");

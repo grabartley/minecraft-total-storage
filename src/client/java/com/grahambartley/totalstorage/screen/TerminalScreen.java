@@ -147,7 +147,7 @@ public class TerminalScreen extends HandledScreen<TerminalScreenHandler> {
       TerminalTooltips.text(
           context,
           textRenderer,
-          prompts.refusalTooltipAt(windowX(mouseX), windowY(mouseY)),
+          prompts.tooltipAt(settingsThisFrame, windowX(mouseX), windowY(mouseY)),
           mouseX,
           mouseY);
       return;

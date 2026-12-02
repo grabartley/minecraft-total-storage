@@ -1,5 +1,7 @@
 package com.grahambartley.totalstorage;
 
+import com.grahambartley.totalstorage.screenhandler.ContainerSettingsOpenData;
+import com.grahambartley.totalstorage.screenhandler.ContainerSettingsScreenHandler;
 import com.grahambartley.totalstorage.screenhandler.TerminalOpenDataCodec;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenHandler;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
@@ -15,6 +17,13 @@ public class ModScreenHandlers {
           Identifier.of(TotalStorage.MOD_ID, "terminal"),
           new ExtendedScreenHandlerType<>(
               TerminalScreenHandler::new, TerminalOpenDataCodec.INSTANCE));
+
+  public static final ScreenHandlerType<ContainerSettingsScreenHandler> CONTAINER_SETTINGS =
+      Registry.register(
+          Registries.SCREEN_HANDLER,
+          Identifier.of(TotalStorage.MOD_ID, "container_settings"),
+          new ExtendedScreenHandlerType<>(
+              ContainerSettingsScreenHandler::new, ContainerSettingsOpenData.CODEC));
 
   public static void initialize() {}
 }

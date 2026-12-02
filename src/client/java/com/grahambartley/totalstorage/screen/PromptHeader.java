@@ -21,19 +21,37 @@ public final class PromptHeader {
       int x,
       int y,
       int width) {
-    int textX = x;
-    if (item != null && !item.isEmpty()) {
-      VanillaSprite.SLOT.draw(context, x, y, HEIGHT, HEIGHT);
-      context.drawItem(item, x + 1, y + 1);
-      textX = x + HEIGHT + GAP;
-    }
+    final int textX = drawIcon(context, item, x, y);
+    drawTitle(context, textRenderer, title, textX, y + (HEIGHT - 8) / 2, x + width - textX);
+  }
+
+  public static void draw(
+      DrawContext context,
+      TextRenderer textRenderer,
+      ItemStack item,
+      Text title,
+      Text detail,
+      int x,
+      int y,
+      int width) {
+    final int textX = drawIcon(context, item, x, y);
+    drawTitle(context, textRenderer, title, textX, y + 1, x + width - textX);
     context.drawText(
         textRenderer,
-        TrimmedText.toWidth(textRenderer, title, x + width - textX),
+        TrimmedText.toWidth(textRenderer, detail, x + width - textX),
         textX,
-        y + (HEIGHT - 8) / 2,
-        VanillaPalette.opaque(VanillaPalette.LABEL),
+        y + 10,
+        VanillaPalette.opaque(VanillaPalette.MUTED),
         false);
+  }
+
+  private static int drawIcon(DrawContext context, ItemStack item, int x, int y) {
+    if (item == null || item.isEmpty()) {
+      return x;
+    }
+    VanillaSprite.SLOT.draw(context, x, y, HEIGHT, HEIGHT);
+    context.drawItem(item, x + 1, y + 1);
+    return x + HEIGHT + GAP;
   }
 
   public static void drawTitle(

@@ -37,21 +37,30 @@ public final class TagPromptFrame {
         PromptFrame.CONTENT_WIDTH);
     rows.run();
     if (empty != null) {
-      drawEmpty(context, textRenderer, empty, originX, originY);
+      drawEmpty(context, textRenderer, empty, TagPromptLayout.LIST, originX, originY);
     } else {
       list.drawScrollbar(context, originX, originY);
     }
-    drawKeys(context, textRenderer, keys, note, originX, originY);
+    drawKeys(
+        context,
+        textRenderer,
+        keys,
+        note,
+        originX + frame.contentLeft(),
+        originY + TagPromptLayout.keysTop());
     PromptFrame.end(context);
   }
 
-  private static void drawEmpty(
-      DrawContext context, TextRenderer textRenderer, Text empty, int originX, int originY) {
-    final PromptListGeometry geometry = TagPromptLayout.LIST;
+  public static void drawEmpty(
+      DrawContext context,
+      TextRenderer textRenderer,
+      Text empty,
+      PromptListGeometry geometry,
+      int originX,
+      int originY) {
     final List<OrderedText> lines = textRenderer.wrapLines(empty, PromptFrame.CONTENT_WIDTH - 8);
     int top = originY + geometry.top() + (geometry.trackHeight() - lines.size() * LINE_HEIGHT) / 2;
-    final int centre =
-        originX + TagPromptLayout.FRAME.contentLeft() + PromptFrame.CONTENT_WIDTH / 2;
+    final int centre = originX + geometry.left() + PromptFrame.CONTENT_WIDTH / 2;
     for (final OrderedText line : lines) {
       context.drawText(
           textRenderer,
@@ -64,15 +73,8 @@ public final class TagPromptFrame {
     }
   }
 
-  private static void drawKeys(
-      DrawContext context,
-      TextRenderer textRenderer,
-      HintLine keys,
-      Text note,
-      int originX,
-      int originY) {
-    final int left = originX + TagPromptLayout.FRAME.contentLeft();
-    final int top = originY + TagPromptLayout.keysTop();
+  public static void drawKeys(
+      DrawContext context, TextRenderer textRenderer, HintLine keys, Text note, int left, int top) {
     final int keysWidth = keys == null ? 0 : KeyCaps.width(textRenderer, keys);
     if (keys != null) {
       KeyCaps.draw(context, textRenderer, keys, left, top, VanillaPalette.MUTED, false);

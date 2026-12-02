@@ -16,7 +16,13 @@ public enum ScreenButton {
       "sort",
       SortRequests::isOffered,
       SortRequests::isAvailable,
-      SortRequests::send);
+      SortRequests::send),
+  CONTAINER_SETTINGS(
+      IconButtonSprites.CONTAINER_SETTINGS,
+      "container_settings",
+      ContainerSettingsRequests::isOffered,
+      ContainerSettingsRequests::isOffered,
+      ContainerSettingsRequests::send);
 
   private final IconButtonSprites sprites;
   private final String translationSuffix;

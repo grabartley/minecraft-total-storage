@@ -77,7 +77,8 @@ in. Something the network has never held starts an empty chest instead of mixing
 offhand stay put. A bar shows how full the network is and warns you before it runs out of room.
 - **Decide what the network may touch.** A General container takes anything. A Filtered one only takes the tags you
 tick. An Excluded one can be searched and taken from, but the network never puts items in it or rearranges it, so your
-hand-arranged potion chest keeps its layout. Name your containers and outline them in the world by role.
+hand-arranged potion chest keeps its layout. Name your containers and outline them in the world by role. Set a chest
+up from the terminal, or from the button on the chest's own screen.
 - **Keep the chests tidy.** Sort orders every chest in the network and Gather pulls each item into as few chests as
 possible, so opening a chest by hand still makes sense. Big jobs ask first, run in the background without lagging the
 server, and can be stopped part way.

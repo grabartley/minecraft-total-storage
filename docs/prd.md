@@ -278,6 +278,13 @@ The owner assigns roles to containers, creates tags, and files items under them,
 | ROLE-11 | The outline of one container shows through blocks, keeps its role's shape, and lasts 10 seconds unless another outline replaces it or the player changes dimension, so a player can close the screen and walk to it |
 | ROLE-12 | A container's row is marked for as long as its outline runs |
 | ROLE-13 | Asking to outline a position that is not in the network is refused with a failure line, and the list refreshes |
+| ROLE-14 | One container card shows and edits one container's settings: its icon, name and position, a rename control, its role with the same cycle and explanation as the row, the tag checklist when the role is `Filtered`, and an outline control |
+| ROLE-15 | The card opens from a container's row in the settings panel. Rename and tag choice live only on the card; the row keeps its listing, its outline click and its quick role click |
+| ROLE-16 | A container that belongs to a network the player may administer shows a settings button on its own screen, in the same row as the sort button. Pressing it opens the same card as its own screen |
+| ROLE-17 | The server decides whether the button is offered and tells the client when the container is opened. It is not offered for a container in no network, one whose terminal is unpowered, or a player who may not administer the terminal |
+| ROLE-18 | The server checks again when the button is pressed, and refuses with a failure line if the container left the network or the player lost the right in between |
+| ROLE-19 | Both entry points use the same payloads, services and synced views, so an edit made in one refreshes every open terminal screen and every open card for that network |
+| ROLE-20 | A new per-container setting is added to the card and the shared services only. Neither entry point gets its own copy (ADR 0049) |
 | TAG-1 | Preset tags ship derived from vanilla and convention item tags, and are not editable |
 | TAG-2 | Every item resolves to at least one preset tag, with Miscellaneous as the fallback |
 | TAG-3 | An item can carry many tags at once |
@@ -343,7 +350,7 @@ A sort button appears on every container screen and the player inventory. A keyb
 | BTN-1 | Server-side sorting works on chests, barrels, shulker boxes, the player inventory, and modded containers |
 | BTN-2 | A sort button appears on every container screen not on the deny list, and on the player inventory; the server may still refuse a screen that fails its structural gate (ADR 0018) |
 | BTN-3 | A modded screen extending the vanilla handled screen receives the button with no mod-specific code |
-| BTN-4 | The button never overlaps vanilla widgets at GUI scales 1 through 4 |
+| BTN-4 | No button the mod adds to a screen it does not own overlaps vanilla widgets at GUI scales 1 through 4. Only the buttons offered on that screen take a place in the row |
 | BTN-5 | The button is positioned relative to the screen background so it tracks at every scale and window size |
 | BTN-6 | The button is hidden when the server does not have the mod installed |
 | BTN-7 | A rebindable keybind sorts the container the player has open, or their inventory |
