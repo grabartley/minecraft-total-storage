@@ -320,7 +320,7 @@ public final class TerminalNetworkCommandGameTest implements FabricGameTest {
   public void aRescanWithNoRunningNetworkIsReportedWithoutSpendingTheLimit(TestContext context) {
     NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    TerminalNetworks.power().unloaded(context.getWorld(), terminal(context));
+    TerminalNetworks.power().removed(context.getWorld(), terminal(context));
 
     int whileOff = run(context, asPlayer(context, owner), rescanCommand(context));
     TerminalNetworks.power()

@@ -1,5 +1,6 @@
 package com.grahambartley.totalstorage.lifecycle;
 
+import com.grahambartley.totalstorage.claim.ContainerOwnership;
 import com.grahambartley.totalstorage.index.NetworkIndex;
 import com.grahambartley.totalstorage.index.NetworkIndexSession;
 import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
@@ -57,7 +58,7 @@ public final class NetworkMembership implements ContainerLifecycleListener {
   }
 
   public void powerOn() {
-    final ContainerScanResult scan = discovery.scan(world, region);
+    final ContainerScanResult scan = scan();
     shapes.remember(scan);
     session.begin(scan);
     lifecycle.subscribe(this);
@@ -68,6 +69,15 @@ public final class NetworkMembership implements ContainerLifecycleListener {
     session.end();
     shapes.clear();
     rescans.reset();
+  }
+
+  public void rescan() {
+    if (!session.isActive()) {
+      return;
+    }
+    final ContainerScanResult scan = scan();
+    session.reconcile(scan);
+    shapes.reshaped(scan).forEach(session::containerChanged);
   }
 
   public NetworkIndex<ItemVariant> index() {
@@ -127,14 +137,15 @@ public final class NetworkMembership implements ContainerLifecycleListener {
   }
 
   private void rescanIfReached(RegistryKey<World> worldKey, ChunkPos chunkPos) {
-    if (!session.isActive() || !world.getRegistryKey().equals(worldKey)) {
+    if (!world.getRegistryKey().equals(worldKey)
+        || !region.touchesChunk(chunkPos)
+        || !rescans.claim(world.getServer().getTicks())) {
       return;
     }
-    if (!region.touchesChunk(chunkPos) || !rescans.claim(world.getServer().getTicks())) {
-      return;
-    }
-    final ContainerScanResult scan = discovery.scan(world, region);
-    session.reconcile(scan);
-    shapes.reshaped(scan).forEach(session::containerChanged);
+    rescan();
+  }
+
+  private ContainerScanResult scan() {
+    return ContainerOwnership.claim(world, region, discovery.scan(world, region));
   }
 }

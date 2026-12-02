@@ -93,7 +93,7 @@ public final class TerminalListingServiceGameTest implements FabricGameTest {
     ServerPlayerEntity player = openTerminalWithAStockedBarrel(context);
     TerminalScreenHandler handler = handlerOf(player);
     request(player, handler, 0, 10, "");
-    TerminalNetworks.power().unloaded(context.getWorld(), context.getAbsolutePos(TERMINAL));
+    TerminalNetworks.power().removed(context.getWorld(), context.getAbsolutePos(TERMINAL));
 
     ListingPage<ItemVariant> page = listings.pageFor(player, handler);
 
@@ -342,7 +342,7 @@ public final class TerminalListingServiceGameTest implements FabricGameTest {
     player.closeHandledScreen();
     TerminalAccessControl.viewers().closedEverything(player.getUuid());
     context.getWorld().getServer().getPlayerManager().remove(player);
-    TerminalNetworks.power().unloaded(context.getWorld(), context.getAbsolutePos(TERMINAL));
+    TerminalNetworks.power().removed(context.getWorld(), context.getAbsolutePos(TERMINAL));
     context.complete();
   }
 

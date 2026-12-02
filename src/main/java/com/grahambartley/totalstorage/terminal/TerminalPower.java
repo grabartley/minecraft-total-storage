@@ -3,6 +3,7 @@ package com.grahambartley.totalstorage.terminal;
 import com.grahambartley.totalstorage.ModSounds;
 import com.grahambartley.totalstorage.block.TerminalBlock;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
+import com.grahambartley.totalstorage.claim.ContainerOwnership;
 import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.storage.ScanRegion;
@@ -49,7 +50,7 @@ public final class TerminalPower {
       activate(world, pos);
       ContainerHighlightService.poweredOn(world, pos);
     } else {
-      deactivate(world, pos);
+      shutDown(world, pos);
     }
     world.playSound(
         null,
@@ -69,11 +70,11 @@ public final class TerminalPower {
       return;
     }
     TerminalCapacitySignal.show(world, pos, false);
-    deactivate(world, pos);
+    shutDown(world, pos);
   }
 
-  public void unloaded(ServerWorld world, BlockPos pos) {
-    deactivate(world, pos);
+  public void removed(ServerWorld world, BlockPos pos) {
+    shutDown(world, pos);
   }
 
   public int containerCount(ServerWorld world, BlockPos pos) {
@@ -142,6 +143,14 @@ public final class TerminalPower {
       return;
     }
     registry.deactivate(TerminalAddress.of(world, pos)).ifPresent(NetworkMembership::powerOff);
+  }
+
+  private void shutDown(ServerWorld world, BlockPos pos) {
+    if (world == null || pos == null) {
+      return;
+    }
+    deactivate(world, pos);
+    ContainerOwnership.release(world, pos);
   }
 
   private static ScanRegion scanRegion(ServerWorld world, BlockPos pos) {

@@ -217,7 +217,7 @@ public final class TerminalScreenGameTest implements FabricGameTest {
     int empty = openPayloadSize(context, owner);
 
     stockBarrel(context);
-    TerminalNetworks.power().unloaded(context.getWorld(), absolute(context));
+    TerminalNetworks.power().removed(context.getWorld(), absolute(context));
     TerminalNetworks.power()
         .loaded(context.getWorld(), absolute(context), context.getBlockState(TERMINAL));
 
@@ -342,7 +342,7 @@ public final class TerminalScreenGameTest implements FabricGameTest {
       viewers().closedEverything(player.getUuid());
       server(context).getPlayerManager().remove(player);
     }
-    TerminalNetworks.power().unloaded(context.getWorld(), absolute(context));
+    TerminalNetworks.power().removed(context.getWorld(), absolute(context));
     context.complete();
   }
 }

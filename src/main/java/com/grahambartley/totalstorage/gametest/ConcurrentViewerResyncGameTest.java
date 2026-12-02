@@ -51,27 +51,6 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
       tickLimit = TICK_LIMIT)
-  public void aWithdrawalResyncsAViewerOfAnOverlappingTerminal(TestContext context) {
-    NetworkOperationFixture.stockedBarrel(
-        context, NetworkOperationFixture.SHARED_BARREL, Items.DIAMOND, STACK);
-    ServerPlayerEntity south =
-        NetworkOperationFixture.watching(NetworkOperationFixture.openTerminal(context));
-    ServerPlayerEntity north =
-        NetworkOperationFixture.watching(NetworkOperationFixture.openNorthTerminal(context));
-    long before = revisionOf(north);
-
-    take(south, STACK);
-
-    context.assertTrue(
-        revisionOf(north) > before,
-        "The overlapping terminal was left offering a barrel that had just been emptied");
-    NetworkOperationFixture.finish(context, south, north);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
   public void aWithdrawalLeavesAloneAViewerWhoCannotSeeTheContainer(TestContext context) {
     NetworkOperationFixture.stockedBarrel(
         context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, STACK);

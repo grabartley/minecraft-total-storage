@@ -55,6 +55,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0045](0045-a-new-item-takes-an-empty-container.md) | A new item takes an empty container before one holding other items |
 | [0046](0046-the-action-bar-reports-failures-not-successes.md) | The action bar reports failures, not successes |
 | [0047](0047-locks-are-drawn-only-in-the-terminal.md) | Locks are drawn only in the terminal |
+| [0048](0048-a-container-belongs-to-the-first-network-that-claims-it.md) | A container belongs to the first network that claims it |
 
 ## Writing A New Record
 

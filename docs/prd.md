@@ -94,12 +94,12 @@ The vocabulary the rest of this document uses.
 | Term | Definition |
 |---|---|
 | **Terminal** | The block. Owns the network's radius, access rules, container roles, and tag set. Settings live in its block entity and survive power loss. |
-| **Network** | The set of eligible containers within a powered terminal's radius, in loaded chunks. Not an inventory (ADR 0025). |
+| **Network** | The set of eligible containers a powered terminal has claimed within its radius, in loaded chunks. A container belongs to one network at a time (ADR 0048). Not an inventory (ADR 0025). |
 | **Radius** | The half-extent of a cuboid centred on the terminal, not a sphere. A cuboid maps onto whole chunk columns without a per-position distance test. |
 | **Container** | A block exposing `ItemStorage.SIDED` and admitted by the eligibility rules in §4.1. A double chest is one container, not two. |
 | **Index** | The live aggregated view of the network's contents, keyed by `ItemVariant`. A read-only cache; every write goes through a transaction. |
 | **Origin** | The identity of where a container's items live. A recorded origin is a hint, never a promise (ADR 0009). |
-| **Role** | How the network may treat one container: `General`, `Filtered`, or `Excluded`. Per network, so an overlapped chest may hold a different role in each. |
+| **Role** | How the network may treat one container: `General`, `Filtered`, or `Excluded`. Stored on the terminal, and applied only while that terminal owns the container. |
 | **Tag** | A label grouping items by meaning. Preset tags are derived and immutable; custom tags are player-created and stored on the terminal. |
 | **Locked slot** | A player inventory slot no automated operation may move. Slot-based, not item-based. |
 | **Viewer** | A player currently looking at something the network can change: a terminal screen, or a container open by hand. |
@@ -151,6 +151,13 @@ A player crafts a terminal, places it near their chests, and powers it with reds
 | TERM-13 | The highlight distinguishes container roles by more than colour alone, and fades rather than persisting |
 | TERM-14 | Breaking a terminal never affects the contents of any connected container |
 | TERM-15 | A terminal's powered state is readable from the block itself at distance and in low light, by shape or emissive detail rather than colour alone |
+| TERM-16 | A container belongs to at most one network. The first powered terminal whose scan reaches a free container claims it, and a later terminal covering it does not list it (ADR 0048) |
+| TERM-17 | A claim is released when the owning terminal is broken, loses power, or has its radius changed so it no longer covers the container, and when the container is removed |
+| TERM-18 | A released container is claimed by another powered terminal that reaches it straight away, with no manual rescan |
+| TERM-19 | Both halves of a double chest are always claimed by the same network |
+| TERM-20 | Claims are saved with the world. Chunk unload, world save and server restart never change which terminal owns a container, whichever terminal loads first |
+| TERM-21 | A world saved before claims existed gives each overlapped container to the first terminal that scans it, and saves the claim from then on |
+| TERM-22 | The Containers tab and the container commands treat a container owned by another network the same as one outside the radius |
 
 **Not supported:** forcing chunks to keep a container in the network; indexing containers in unloaded chunks; a network spanning dimensions.
 
@@ -261,7 +268,7 @@ The owner assigns roles to containers, creates tags, and files items under them,
 | ROLE-1 | Every discovered container defaults to `General` |
 | ROLE-2 | Roles persist across reload, power loss, and chunk unload |
 | ROLE-3 | A container broken and replaced at the same position is new and defaults to `General`, except where its terminal was unpowered or its own chunk unloaded throughout, since nothing was running to hear it go (ADR 0024) |
-| ROLE-4 | Roles are per network; an overlapped chest may hold a different role in each |
+| ROLE-4 | A terminal keeps the role, filter and name it stored for a container it no longer owns, and they apply again only when it owns the container again |
 | ROLE-5 | Role changes take effect immediately with no rescan |
 | ROLE-6 | A `Filtered` container stores the tags or filters it accepts |
 | ROLE-7 | The settings panel lists every connected container with its position, contents preview, and role |
@@ -522,7 +529,7 @@ Concurrent writers exist whatever the player count. A hopper, a comparator, and 
 | ID | Requirement |
 |---|---|
 | CONC-1 | Two players withdrawing the same last stack in the same tick yield one success and one clean shortfall, never two successes |
-| CONC-2 | Two terminals with overlapping radii over one chest both list it, both withdraw from it, and totals stay correct |
+| CONC-2 | Two terminals with overlapping radii over one chest never both list it. Only the owner lists it, moves items in or out of it, sorts it, outlines it and edits its settings, so totals across both count it once (ADR 0048) |
 | CONC-3 | A player with a connected chest open by hand is resynced when the network moves its contents |
 | CONC-4 | A player viewing a container is resynced when another player sorts it |
 | CONC-5 | Resync is driven by the commit, not by a tick sweep (ADR 0032) |
@@ -591,6 +598,7 @@ The property that decides whether the mod is safe in a modpack. How the suite is
 | Container roles | Yes | Yes | Yes | n/a |
 | Custom tags and assignments | Yes | Yes | Yes | n/a |
 | Terminal ownership | Yes | Yes | Yes | n/a |
+| Container claims | No, released on power-off | Yes | Yes | n/a |
 | Network index | No, rebuilt on power-on | Membership drops on sight, returns on chunk load (ADR 0014) | No, rebuilt | n/a |
 | Locked slots | n/a | n/a | Yes | Yes, contents drop per vanilla |
 

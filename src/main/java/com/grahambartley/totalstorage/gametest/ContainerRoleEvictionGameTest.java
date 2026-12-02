@@ -202,6 +202,6 @@ public final class ContainerRoleEvictionGameTest implements FabricGameTest {
   }
 
   private static void tearDown(TestContext context) {
-    TerminalNetworks.power().unloaded(context.getWorld(), absolute(context, TERMINAL));
+    TerminalNetworks.power().removed(context.getWorld(), absolute(context, TERMINAL));
   }
 }

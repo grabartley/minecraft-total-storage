@@ -17,6 +17,10 @@ public record ContainerScanResult(
     return new ContainerScanResult(List.of(), 0, 0, 0L);
   }
 
+  public ContainerScanResult withProviders(List<StorageProvider> kept) {
+    return new ContainerScanResult(kept, chunksVisited, chunksSkipped, elapsedNanos);
+  }
+
   public int containerCount() {
     return providers.size();
   }

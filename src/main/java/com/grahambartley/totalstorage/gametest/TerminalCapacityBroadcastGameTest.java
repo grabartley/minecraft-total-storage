@@ -107,7 +107,7 @@ public final class TerminalCapacityBroadcastGameTest implements FabricGameTest {
         new TerminalCapacityBroadcast(new NetworkCapacityService(), watch);
     sweeping.sweep(server(context));
 
-    TerminalNetworks.power().unloaded(context.getWorld(), terminal(context));
+    TerminalNetworks.power().removed(context.getWorld(), terminal(context));
     sweeping.sweep(server(context));
 
     context.assertTrue(

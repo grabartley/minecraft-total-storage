@@ -1,5 +1,6 @@
 package com.grahambartley.totalstorage.lifecycle;
 
+import com.grahambartley.totalstorage.claim.ContainerOwnership;
 import com.grahambartley.totalstorage.storage.StorageBlockEntities;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -30,6 +31,7 @@ public final class ContainerLifecycle {
     if (blockEntity == null || world == null) {
       return;
     }
+    ContainerOwnership.containerRemoved(world, blockEntity.getPos());
     REGISTRY.containerRemoved(world.getRegistryKey(), blockEntity.getPos());
   }
 

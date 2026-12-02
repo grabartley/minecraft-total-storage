@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-08
+- **Superseded in part:** the "Overlapping terminals" case by [ADR 0048](0048-a-container-belongs-to-the-first-network-that-claims-it.md)
 
 ## Context
 
