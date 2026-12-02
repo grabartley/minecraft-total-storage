@@ -174,8 +174,11 @@ public final class ContainerCard {
     if (entry == null) {
       return;
     }
-    final ContainerCardTarget hovered =
-        isRenaming() ? ContainerCardTarget.NONE : targetAt(entry, mouseX, mouseY);
+    if (isRenaming()) {
+      naming.draw(context, textRenderer, originX, originY);
+      return;
+    }
+    final ContainerCardTarget hovered = targetAt(entry, mouseX, mouseY);
     final ItemStack block = ContainerBlocks.at(entry.container());
     final int left = originX + ContainerCardLayout.FRAME.contentLeft();
     PromptFrame.begin(context);
@@ -213,7 +216,6 @@ public final class ContainerCard {
         left,
         originY + ContainerCardLayout.KEYS_TOP);
     PromptFrame.end(context);
-    naming.draw(context, textRenderer, originX, originY);
   }
 
   private static void drawButtons(
@@ -270,7 +272,7 @@ public final class ContainerCard {
       int mouseX,
       int mouseY) {
     final List<NetworkTagEntry> all = tags.tags();
-    final NetworkTagEntry hovered = isRenaming() ? null : tagAt(tags, mouseX, mouseY);
+    final NetworkTagEntry hovered = tagAt(tags, mouseX, mouseY);
     for (int visible = 0; visible < ContainerCardLayout.LIST.visibleRows(); visible++) {
       final int index = list.indexOfRow(visible);
       if (index >= all.size()) {

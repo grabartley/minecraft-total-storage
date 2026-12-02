@@ -49,8 +49,7 @@ public final class ContainerSettingsOpener {
   public static ContainerSettingsOffer offerFor(
       ServerWorld world, BlockPos terminal, BlockPos container, PlayerEntity player) {
     return ContainerSettingsOffer.of(
-        isInItsRunningNetwork(world, terminal, container)
-            && TerminalOpenGuard.check(world, terminal, player).allowed(),
+        isInItsRunningNetwork(world, terminal, container),
         TerminalAdmin.mayAdminister(world, terminal, player));
   }
 
