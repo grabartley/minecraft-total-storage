@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class TagPromptListTest {
@@ -79,6 +80,17 @@ class TagPromptListTest {
     assertTrue(list.scrollBy(3));
 
     assertTrue(list.thumbTop() > thumbAtTop);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"-1.0, 3", "-0.25, 3", "1.0, 1", "3.0, 1", "0.0, 2"})
+  void aWheelNotchMovesTheListOneRowTowardsTheWheel(double verticalAmount, int firstRow) {
+    list.fit(PRESET_TAGS);
+    list.scrollBy(2);
+
+    list.scrolled(verticalAmount);
+
+    assertEquals(firstRow, list.indexOfRow(0));
   }
 
   @Test
