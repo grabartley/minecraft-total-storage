@@ -83,7 +83,7 @@ public final class TerminalOperationGateGameTest implements FabricGameTest {
     TerminalScreenHandler handler = NetworkOperationFixture.handlerOf(player);
     context.setBlockState(NetworkOperationFixture.POWER, Blocks.AIR);
     TerminalNetworks.power()
-        .unloaded(context.getWorld(), context.getAbsolutePos(NetworkOperationFixture.TERMINAL));
+        .removed(context.getWorld(), context.getAbsolutePos(NetworkOperationFixture.TERMINAL));
 
     context.assertTrue(
         TerminalOperationGate.open(player, handler.syncId).isEmpty(),

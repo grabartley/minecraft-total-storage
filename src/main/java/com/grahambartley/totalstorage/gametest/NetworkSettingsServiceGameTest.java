@@ -193,7 +193,7 @@ public final class NetworkSettingsServiceGameTest implements FabricGameTest {
     NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
     context.setBlockState(NetworkOperationFixture.POWER, Blocks.AIR);
-    TerminalNetworks.power().unloaded(context.getWorld(), terminal(context));
+    TerminalNetworks.power().removed(context.getWorld(), terminal(context));
 
     NetworkSettingsView view = viewFor(owner, context, 0, 8);
 

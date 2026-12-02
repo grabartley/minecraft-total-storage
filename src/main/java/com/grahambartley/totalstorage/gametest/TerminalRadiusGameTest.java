@@ -319,6 +319,6 @@ public final class TerminalRadiusGameTest implements FabricGameTest {
   }
 
   private static void tearDown(TestContext context) {
-    TerminalNetworks.power().unloaded(context.getWorld(), absolute(context));
+    TerminalNetworks.power().removed(context.getWorld(), absolute(context));
   }
 }

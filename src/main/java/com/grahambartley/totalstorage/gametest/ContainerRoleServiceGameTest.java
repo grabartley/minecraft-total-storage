@@ -227,7 +227,7 @@ public final class ContainerRoleServiceGameTest implements FabricGameTest {
   public void anUnpoweredTerminalListsNoContainers(TestContext context) {
     NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    TerminalNetworks.power().unloaded(context.getWorld(), terminal(context));
+    TerminalNetworks.power().removed(context.getWorld(), terminal(context));
 
     context.assertTrue(
         roles.containers(context.getWorld(), terminal(context)).isEmpty(),

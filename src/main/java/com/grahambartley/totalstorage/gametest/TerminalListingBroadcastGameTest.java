@@ -85,7 +85,7 @@ public final class TerminalListingBroadcastGameTest implements FabricGameTest {
           context.assertTrue(
               network.session().isStale(),
               "A network nobody is watching should still owe the recompute nobody asked for");
-          TerminalNetworks.power().unloaded(context.getWorld(), context.getAbsolutePos(TERMINAL));
+          TerminalNetworks.power().removed(context.getWorld(), context.getAbsolutePos(TERMINAL));
           context.complete();
         });
   }
@@ -162,7 +162,7 @@ public final class TerminalListingBroadcastGameTest implements FabricGameTest {
 
   private static void finish(TestContext context, ServerPlayerEntity player) {
     stopWatching(context, player);
-    TerminalNetworks.power().unloaded(context.getWorld(), context.getAbsolutePos(TERMINAL));
+    TerminalNetworks.power().removed(context.getWorld(), context.getAbsolutePos(TERMINAL));
     context.complete();
   }
 }

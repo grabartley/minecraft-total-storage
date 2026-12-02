@@ -246,8 +246,8 @@ final class NetworkOperationFixture {
       TerminalAccessControl.viewers().closedEverything(player.getUuid());
       context.getWorld().getServer().getPlayerManager().remove(player);
     }
-    TerminalNetworks.power().unloaded(context.getWorld(), context.getAbsolutePos(TERMINAL));
-    TerminalNetworks.power().unloaded(context.getWorld(), context.getAbsolutePos(NORTH_TERMINAL));
+    TerminalNetworks.power().removed(context.getWorld(), context.getAbsolutePos(TERMINAL));
+    TerminalNetworks.power().removed(context.getWorld(), context.getAbsolutePos(NORTH_TERMINAL));
     context.complete();
   }
 

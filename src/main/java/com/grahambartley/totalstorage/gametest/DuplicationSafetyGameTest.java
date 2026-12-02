@@ -126,7 +126,7 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
       tickLimit = TICK_LIMIT)
-  public void twoOverlappingTerminalsTakingFromOneBarrelConserveIt(TestContext context) {
+  public void aBarrelInTwoRadiiIsOnlyTakenFromThroughItsOwner(TestContext context) {
     NetworkOperationFixture.stockedBarrel(
         context, NetworkOperationFixture.SHARED_BARREL, TRACKED, STACK);
     ServerPlayerEntity south = NetworkOperationFixture.openTerminal(context);
@@ -137,9 +137,11 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
     WithdrawOutcome second = take(north, STACK, WithdrawDestination.CURSOR);
 
     context.assertTrue(
-        first.moved() + second.moved() == STACK,
-        "Two terminals over one barrel moved "
-            + (first.moved() + second.moved())
+        first.moved() == STACK && second.moved() == 0,
+        "The owning terminal moved "
+            + first.moved()
+            + " and the overlapping one moved "
+            + second.moved()
             + " of one stack");
     NetworkOperationFixture.assertConserved(context, before, TRACKED, south, north);
     NetworkOperationFixture.finish(context, south, north);

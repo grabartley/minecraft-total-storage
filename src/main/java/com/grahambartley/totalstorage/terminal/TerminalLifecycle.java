@@ -28,7 +28,7 @@ public final class TerminalLifecycle {
       return;
     }
     NextTick.queue().cancel(TerminalAddress.of(world, pos));
-    TerminalNetworks.power().unloaded(world, pos);
+    TerminalNetworks.power().removed(world, pos);
   }
 
   private static void start(ServerWorld world, TerminalBlockEntity terminal) {

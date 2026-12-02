@@ -57,7 +57,7 @@ public final class ContainerHighlightServiceGameTest implements FabricGameTest {
     NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
     context.setBlockState(NetworkOperationFixture.POWER, Blocks.AIR);
-    TerminalNetworks.power().unloaded(context.getWorld(), terminal(context));
+    TerminalNetworks.power().removed(context.getWorld(), terminal(context));
 
     context.assertTrue(
         ContainerHighlightService.containersOf(context.getWorld(), terminal(context)).isEmpty(),
@@ -149,7 +149,7 @@ public final class ContainerHighlightServiceGameTest implements FabricGameTest {
   public void aTerminalThatLoadsAlreadyPoweredOwesNoHighlight(TestContext context) {
     NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    TerminalNetworks.power().unloaded(context.getWorld(), terminal(context));
+    TerminalNetworks.power().removed(context.getWorld(), terminal(context));
     NextTick.queue().cancel(powerOnHighlight(context));
 
     TerminalNetworks.power()

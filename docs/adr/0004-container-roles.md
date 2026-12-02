@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-08-22
+- **Superseded in part:** "a container reached by two overlapping terminals may hold a different role in each" by [ADR 0048](0048-a-container-belongs-to-the-first-network-that-claims-it.md)
 
 ## Context
 

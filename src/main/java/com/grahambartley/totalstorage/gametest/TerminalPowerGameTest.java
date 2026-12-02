@@ -210,7 +210,7 @@ public final class TerminalPowerGameTest implements FabricGameTest {
     switchOn(context);
     BlockPos terminalPos = context.getAbsolutePos(TERMINAL);
 
-    TerminalNetworks.power().unloaded(context.getWorld(), terminalPos);
+    TerminalNetworks.power().removed(context.getWorld(), terminalPos);
     context.assertTrue(network(context) == null, "An unloaded terminal should be running nothing");
     TerminalNetworks.power()
         .loaded(context.getWorld(), terminalPos, context.getBlockState(TERMINAL));

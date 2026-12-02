@@ -82,6 +82,20 @@ class ContainerScanResultTest {
     assertTrue(new ContainerScanResult(List.of(), 1, 0, elapsedNanos).exceededBudget());
   }
 
+  @ParameterizedTest
+  @ValueSource(ints = {0, 1, 3})
+  void keepingSomeProvidersLeavesTheScanCostsAlone(int kept) {
+    ContainerScanResult scan =
+        new ContainerScanResult(List.of(providerAt(0), providerAt(1), providerAt(2)), 4, 2, 99L);
+
+    ContainerScanResult narrowed = scan.withProviders(scan.providers().subList(0, kept));
+
+    assertEquals(kept, narrowed.containerCount());
+    assertEquals(4, narrowed.chunksVisited());
+    assertEquals(2, narrowed.chunksSkipped());
+    assertEquals(99L, narrowed.elapsedNanos());
+  }
+
   @Test
   void theBudgetIsTenMilliseconds() {
     assertEquals(Duration.ofMillis(10).toNanos(), ContainerScanResult.BUDGET_NANOS);
