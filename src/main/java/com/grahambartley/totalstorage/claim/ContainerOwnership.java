@@ -67,8 +67,8 @@ public final class ContainerOwnership {
   }
 
   private static boolean ownerIsLive(ServerWorld world, BlockPos owner) {
-    final boolean loaded = LoadedChunks.holds(world, owner);
-    return ClaimRules.ownerIsLive(loaded, loaded && isPoweredTerminal(world.getBlockState(owner)));
+    return ClaimRules.ownerIsLive(
+        LoadedChunks.holds(world, owner), () -> isPoweredTerminal(world.getBlockState(owner)));
   }
 
   private static Optional<Direction> partnerSide(BlockState state) {

@@ -137,7 +137,8 @@ public final class NetworkMembership implements ContainerLifecycleListener {
   }
 
   private void rescanIfReached(RegistryKey<World> worldKey, ChunkPos chunkPos) {
-    if (!world.getRegistryKey().equals(worldKey)
+    if (!session.isActive()
+        || !world.getRegistryKey().equals(worldKey)
         || !region.touchesChunk(chunkPos)
         || !rescans.claim(world.getServer().getTicks())) {
       return;

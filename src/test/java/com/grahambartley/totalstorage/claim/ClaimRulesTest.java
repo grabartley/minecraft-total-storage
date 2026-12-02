@@ -34,7 +34,7 @@ class ClaimRulesTest {
   @CsvSource({"false, false, true", "false, true, true", "true, true, true", "true, false, false"})
   void anOwnerIsOnlyWrittenOffWhenItsLoadedBlockIsNoPoweredTerminal(
       boolean chunkLoaded, boolean poweredTerminal, boolean live) {
-    assertEquals(live, ClaimRules.ownerIsLive(chunkLoaded, poweredTerminal));
+    assertEquals(live, ClaimRules.ownerIsLive(chunkLoaded, () -> poweredTerminal));
   }
 
   @ParameterizedTest

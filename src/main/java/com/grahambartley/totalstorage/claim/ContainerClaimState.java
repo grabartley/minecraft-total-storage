@@ -14,7 +14,7 @@ public final class ContainerClaimState extends PersistentState {
 
   private final ContainerClaims claims;
 
-  public ContainerClaimState() {
+  ContainerClaimState() {
     this.claims = new ContainerClaims(this::markDirty);
   }
 
@@ -22,16 +22,15 @@ public final class ContainerClaimState extends PersistentState {
     this.claims = ContainerClaims.fromLongs(packed, this::markDirty);
   }
 
-  public static ContainerClaims claimsIn(ServerWorld world) {
+  static ContainerClaims claimsIn(ServerWorld world) {
     return world.getPersistentStateManager().getOrCreate(TYPE, ID).claims;
   }
 
-  public static ContainerClaimState fromNbt(
-      NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+  static ContainerClaimState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
     return new ContainerClaimState(nbt.getLongArray(CLAIMS));
   }
 
-  public ContainerClaims claims() {
+  ContainerClaims claims() {
     return claims;
   }
 

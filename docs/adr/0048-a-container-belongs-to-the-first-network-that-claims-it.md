@@ -24,7 +24,7 @@ Both halves of a double chest are claimed together, even when a terminal's radiu
 
 A terminal's stored role, filter and name for a container are left alone when it loses the claim. They apply again if it claims the container again.
 
-There is one lookup that answers "which network owns the container at this position", and nothing else answers that question.
+There is one lookup that answers "which network owns the container at this position", and nothing else answers that question. It returns the saved owner. A caller that needs a running network asks for that terminal's network next.
 
 ## Consequences
 
