@@ -10,13 +10,12 @@ public final class TerminalOperationGate {
 
   public static Optional<TerminalOperationContext> open(ServerPlayerEntity player, int syncId) {
     return TerminalSettingsGate.open(player, syncId)
-        .filter(context -> context.host() instanceof TerminalScreenHandler)
-        .map(
+        .flatMap(
             context ->
-                new TerminalOperationContext(
-                    context.player(),
-                    context.world(),
-                    (TerminalScreenHandler) context.host(),
-                    context.network()));
+                context.host() instanceof TerminalScreenHandler terminal
+                    ? Optional.of(
+                        new TerminalOperationContext(
+                            context.player(), context.world(), terminal, context.network()))
+                    : Optional.empty());
   }
 }

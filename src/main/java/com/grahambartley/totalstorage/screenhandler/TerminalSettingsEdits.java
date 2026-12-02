@@ -128,9 +128,10 @@ public final class TerminalSettingsEdits {
     if (payload == null) {
       return false;
     }
-    return onOpen(
+    return onContainer(
         player,
         payload.syncId(),
+        payload.container(),
         context ->
             applied(
                 player,
@@ -147,9 +148,10 @@ public final class TerminalSettingsEdits {
     if (payload == null) {
       return false;
     }
-    return onOpen(
+    return onContainer(
         player,
         payload.syncId(),
+        payload.container(),
         context ->
             applied(
                 player,
@@ -166,9 +168,10 @@ public final class TerminalSettingsEdits {
     if (payload == null) {
       return false;
     }
-    return onOpen(
+    return onContainer(
         player,
         payload.syncId(),
+        payload.container(),
         context ->
             applied(
                 player,
@@ -186,9 +189,10 @@ public final class TerminalSettingsEdits {
     if (payload == null) {
       return false;
     }
-    return onOpen(
+    return onContainer(
         player,
         payload.syncId(),
+        payload.container(),
         context -> {
           final BlockPos container = payload.container();
           if (!context.network().reaches(container)) {
@@ -261,7 +265,21 @@ public final class TerminalSettingsEdits {
 
   private static boolean onOpen(
       ServerPlayerEntity player, int syncId, Predicate<TerminalSettingsContext> action) {
-    return TerminalSettingsGate.open(player, syncId).map(action::test).orElse(false);
+    return TerminalSettingsGate.open(player, syncId)
+        .filter(TerminalSettingsContext::coversTheWholeTerminal)
+        .map(action::test)
+        .orElse(false);
+  }
+
+  private static boolean onContainer(
+      ServerPlayerEntity player,
+      int syncId,
+      BlockPos container,
+      Predicate<TerminalSettingsContext> action) {
+    return TerminalSettingsGate.open(player, syncId)
+        .filter(context -> context.covers(container))
+        .map(action::test)
+        .orElse(false);
   }
 
   private boolean pushed(TerminalSettingsContext context) {
@@ -272,7 +290,10 @@ public final class TerminalSettingsEdits {
   }
 
   private TerminalSettingsContext administrable(ServerPlayerEntity player, int syncId) {
-    final TerminalSettingsContext context = TerminalSettingsGate.open(player, syncId).orElse(null);
+    final TerminalSettingsContext context =
+        TerminalSettingsGate.open(player, syncId)
+            .filter(TerminalSettingsContext::coversTheWholeTerminal)
+            .orElse(null);
     if (context == null) {
       return null;
     }

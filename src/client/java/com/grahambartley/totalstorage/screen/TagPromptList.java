@@ -37,6 +37,12 @@ public final class TagPromptList {
     return scroll.scrollBy(rows);
   }
 
+  public void scrolled(double verticalAmount) {
+    if (verticalAmount != 0.0) {
+      scroll.scrollBy(verticalAmount > 0.0 ? -1 : 1);
+    }
+  }
+
   public int indexOfRow(int row) {
     return scroll.firstIndex() + row;
   }

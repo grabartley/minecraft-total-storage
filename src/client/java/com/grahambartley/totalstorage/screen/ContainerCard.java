@@ -90,6 +90,9 @@ public final class ContainerCard {
       return true;
     }
     final boolean left = button == GridClick.LEFT_BUTTON;
+    if (left && list.grabScrollbar(windowX, windowY)) {
+      return true;
+    }
     switch (targetAt(entry, windowX, windowY)) {
       case OUTSIDE -> close();
       case ROLE -> {

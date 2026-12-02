@@ -176,9 +176,7 @@ public final class TerminalPrompts {
     if (list == null) {
       return ownsTheKeyboard();
     }
-    if (verticalAmount != 0.0) {
-      list.scrollBy(verticalAmount > 0.0 ? -1 : 1);
-    }
+    list.scrolled(verticalAmount);
     return true;
   }
 

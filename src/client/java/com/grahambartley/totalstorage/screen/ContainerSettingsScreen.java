@@ -59,9 +59,6 @@ public class ContainerSettingsScreen extends HandledScreen<ContainerSettingsScre
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
     final int windowX = (int) mouseX - x;
     final int windowY = (int) mouseY - y;
-    if (button == GridClick.LEFT_BUTTON && card.list().grabScrollbar(windowX, windowY)) {
-      return true;
-    }
     return card.mouseClicked(
         NetworkSettingsMirror.view(), NetworkTagMirror.view(), windowX, windowY, button);
   }
@@ -84,9 +81,7 @@ public class ContainerSettingsScreen extends HandledScreen<ContainerSettingsScre
   @Override
   public boolean mouseScrolled(
       double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-    if (verticalAmount != 0.0) {
-      card.list().scrollBy(verticalAmount > 0.0 ? -1 : 1);
-    }
+    card.list().scrolled(verticalAmount);
     return true;
   }
 

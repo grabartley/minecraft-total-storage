@@ -3,6 +3,7 @@ package com.grahambartley.totalstorage.gametest;
 import com.grahambartley.totalstorage.network.ContainerRoleEditPayload;
 import com.grahambartley.totalstorage.network.ContainerSettingsRequestPayload;
 import com.grahambartley.totalstorage.network.NetworkSettingsRequestPayload;
+import com.grahambartley.totalstorage.network.TerminalRadiusEditPayload;
 import com.grahambartley.totalstorage.screenhandler.ContainerSettingsOffer;
 import com.grahambartley.totalstorage.screenhandler.ContainerSettingsOpener;
 import com.grahambartley.totalstorage.screenhandler.ContainerSettingsScreenHandler;
@@ -151,6 +152,35 @@ public final class ContainerSettingsOpenerGameTest implements FabricGameTest {
             == ContainerRole.EXCLUDED,
         "The terminal screen was not shown the role set from the card");
     NetworkOperationFixture.finish(context, owner, guest);
+  }
+
+  @GameTest(
+      templateName = NetworkOperationFixture.CONTAINER_PAD,
+      batchId = BATCH,
+      tickLimit = TICK_LIMIT)
+  public void aForgedEditFromTheCardCannotReachPastItsOwnContainer(TestContext context) {
+    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
+    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.WEST_BARREL);
+    ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
+    context.useBlock(NetworkOperationFixture.EAST_BARREL, owner);
+    openSettings(owner);
+    int card = owner.currentScreenHandler.syncId;
+    BlockPos west = context.getAbsolutePos(NetworkOperationFixture.WEST_BARREL);
+
+    boolean otherContainer =
+        edits.setRole(owner, new ContainerRoleEditPayload(card, west, ContainerRole.EXCLUDED));
+    boolean wholeTerminal = edits.setRadius(owner, new TerminalRadiusEditPayload(card, 5));
+
+    context.assertFalse(otherContainer, "The card changed the role of a container it is not on");
+    context.assertFalse(wholeTerminal, "The card changed the terminal's radius");
+    context.assertTrue(
+        TerminalLookup.settingsAt(context.getWorld(), terminal(context))
+                .orElseThrow()
+                .assignmentFor(west)
+                .role()
+            == ContainerRole.DEFAULT,
+        "A forged edit from the card landed on another container");
+    NetworkOperationFixture.finish(context, owner);
   }
 
   private static ContainerSettingsOffer openSettings(ServerPlayerEntity player) {

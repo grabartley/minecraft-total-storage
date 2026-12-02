@@ -6,6 +6,17 @@ import java.util.List;
 public final class ScreenButtons {
   private ScreenButtons() {}
 
+  public static final int NO_PLACE = -1;
+
+  public static List<Integer> placesOf(List<Boolean> offered) {
+    final List<Integer> places = new ArrayList<>(offered.size());
+    int next = 0;
+    for (final boolean shown : offered) {
+      places.add(shown ? next++ : NO_PLACE);
+    }
+    return List.copyOf(places);
+  }
+
   public static List<ScreenButton> of(boolean playerInventory, boolean sortable) {
     final List<ScreenButton> buttons = new ArrayList<>(ScreenButton.values().length);
     if (playerInventory) {
