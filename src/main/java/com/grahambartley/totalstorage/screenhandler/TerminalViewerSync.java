@@ -23,6 +23,13 @@ public final class TerminalViewerSync {
 
   public static List<ServerPlayerEntity> playersOn(
       MinecraftServer server, TerminalAddress terminal) {
+    return settingsViewersOn(server, terminal).stream()
+        .filter(player -> player.currentScreenHandler instanceof TerminalScreenHandler)
+        .toList();
+  }
+
+  public static List<ServerPlayerEntity> settingsViewersOn(
+      MinecraftServer server, TerminalAddress terminal) {
     if (server == null || terminal == null) {
       return List.of();
     }
@@ -30,8 +37,8 @@ public final class TerminalViewerSync {
     for (final UUID viewer : TerminalAccessControl.viewers().viewing(terminal)) {
       final ServerPlayerEntity player = server.getPlayerManager().getPlayer(viewer);
       if (player != null
-          && player.currentScreenHandler instanceof TerminalScreenHandler handler
-          && handler.terminal().equals(terminal.pos())) {
+          && player.currentScreenHandler instanceof TerminalSettingsHost host
+          && host.terminal().equals(terminal.pos())) {
         watching.add(player);
       } else {
         TerminalAccessControl.viewers().closed(terminal, viewer);
@@ -41,7 +48,7 @@ public final class TerminalViewerSync {
   }
 
   public static int refresh(MinecraftServer server, TerminalAddress terminal) {
-    final List<ServerPlayerEntity> watching = playersOn(server, terminal);
+    final List<ServerPlayerEntity> watching = settingsViewersOn(server, terminal);
     for (final ServerPlayerEntity viewer : watching) {
       TerminalResync.contents(viewer);
     }

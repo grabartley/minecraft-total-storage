@@ -8,6 +8,7 @@ import com.grahambartley.totalstorage.listing.ListingWindow;
 import com.grahambartley.totalstorage.listing.TerminalListingMirror;
 import com.grahambartley.totalstorage.operation.WithdrawDestination;
 import com.grahambartley.totalstorage.render.ContainerHighlights;
+import com.grahambartley.totalstorage.screen.ContainerSettingsMirror;
 import com.grahambartley.totalstorage.screen.NetworkSettingsMirror;
 import com.grahambartley.totalstorage.screen.NetworkTagMirror;
 import com.grahambartley.totalstorage.screen.TagSourceMirror;
@@ -57,6 +58,10 @@ public final class ModNetworkingClient {
                         ContainerHighlights.show(
                             payload.containers(), payload.ticks(), payload.located())));
     ClientPlayNetworking.registerGlobalReceiver(
+        ContainerSettingsOfferPayload.ID,
+        (payload, context) ->
+            context.client().execute(() -> ContainerSettingsMirror.offered(payload.syncId())));
+    ClientPlayNetworking.registerGlobalReceiver(
         TagPanelPayload.ID,
         (payload, context) ->
             context
@@ -100,6 +105,7 @@ public final class ModNetworkingClient {
           TerminalListingMirror.closed();
           NetworkSettingsMirror.closed();
           NetworkTagMirror.closed();
+          ContainerSettingsMirror.clear();
           TagSourceMirror.clear();
           ContainerHighlights.clear();
           TerminalNoticeMirror.clear();
@@ -155,6 +161,10 @@ public final class ModNetworkingClient {
 
   public static void sendRoleEdit(int syncId, BlockPos container, ContainerRole role) {
     ClientPlayNetworking.send(new ContainerRoleEditPayload(syncId, container, role));
+  }
+
+  public static void sendContainerSettingsRequest(int syncId) {
+    ClientPlayNetworking.send(new ContainerSettingsRequestPayload(syncId));
   }
 
   public static void sendContainerLocate(int syncId, BlockPos container) {

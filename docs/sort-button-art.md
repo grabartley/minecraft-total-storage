@@ -1,6 +1,6 @@
 # In-Screen Button Art
 
-The buttons this mod draws inside screens it does not own: the one that sorts a container from inside that container's own screen, and the one that quick stacks from inside the player inventory. Unlike every other piece of art in this mod, it is drawn on top of a screen the mod does not own, so it is the one place where the terminal palette is the wrong answer. It wears vanilla's greys instead. The reasoning is recorded in [ADR 0020](adr/0020-the-sort-button-wears-vanilla-chrome.md).
+The buttons this mod draws inside screens it does not own: the one that sorts a container from inside that container's own screen, the one that quick stacks from inside the player inventory, and the one that opens a container's network settings from inside that container's screen. Unlike every other piece of art in this mod, it is drawn on top of a screen the mod does not own, so it is the one place where the terminal palette is the wrong answer. It wears vanilla's greys instead. The reasoning is recorded in [ADR 0020](adr/0020-the-sort-button-wears-vanilla-chrome.md).
 
 ## Sprite Reference
 
@@ -18,6 +18,10 @@ Every one is drawn at its native size and carries no `.png.mcmeta`, so the defau
 | `quick_stack_button/hover` | 14x14 | stretch | Quick stack button, hovered |
 | `quick_stack_button/pressed` | 14x14 | stretch | Quick stack button, held |
 | `quick_stack_button/disabled` | 14x14 | stretch | Quick stack button, unavailable |
+| `container_settings_button/normal` | 14x14 | stretch | Container settings button, resting |
+| `container_settings_button/hover` | 14x14 | stretch | Container settings button, hovered |
+| `container_settings_button/pressed` | 14x14 | stretch | Container settings button, held |
+| `container_settings_button/disabled` | 14x14 | stretch | Container settings button, unavailable |
 
 ## Why 14x14
 
@@ -43,9 +47,11 @@ Four concentric rings, which is what keeps the four states describing one object
 | Outline | 0 | Separates the button from the container face behind it |
 | Bevel | 1 | Raised when resting, inverted when held, absent when disabled |
 | Gutter | 2 | Empty until hover, when the highlight ring closes through it |
-| Glyph | 3 to 10, an 8x8 area | Three descending bars and a downward arrow, or two items dropping into a tray |
+| Glyph | 3 to 10, an 8x8 area | Three descending bars and a downward arrow, two items dropping into a tray, or a cog |
 
 The quick stack button is the same object wearing a different glyph. Every ring is identical, so the two sit beside each other as one control family rather than as two buttons that happen to be the same size, and only the 8x8 glyph area differs: two shafts with arrowheads falling into an open tray, which is the deposit mark doubled rather than a new vocabulary.
+
+The container settings button is the same object again with a cog in the glyph area: a ring two pixels thick with a tooth on each side and each corner. It only appears on a container that belongs to a network the player may administer, so on most chests the sort button is still alone in the band.
 
 ## Placement
 

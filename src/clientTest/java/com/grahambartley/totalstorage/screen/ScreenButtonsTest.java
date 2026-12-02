@@ -2,15 +2,15 @@ package com.grahambartley.totalstorage.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ScreenButtonsTest {
   @Test
-  void aContainerScreenCarriesOnlyTheSortButton() {
-    assertEquals(List.of(ScreenButton.SORT), ScreenButtons.of(false, true));
+  void aContainerScreenCarriesSortAheadOfItsNetworkSettings() {
+    assertEquals(
+        List.of(ScreenButton.SORT, ScreenButton.CONTAINER_SETTINGS), ScreenButtons.of(false, true));
   }
 
   @Test
@@ -25,8 +25,8 @@ class ScreenButtonsTest {
   }
 
   @Test
-  void aScreenWhoseSlotsMeanSomethingCarriesNothing() {
-    assertTrue(ScreenButtons.of(false, false).isEmpty());
+  void aScreenThatCannotBeSortedMayStillOfferItsNetworkSettings() {
+    assertEquals(List.of(ScreenButton.CONTAINER_SETTINGS), ScreenButtons.of(false, false));
   }
 
   @Test

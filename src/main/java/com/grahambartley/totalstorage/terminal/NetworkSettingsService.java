@@ -10,6 +10,7 @@ import com.grahambartley.totalstorage.network.PayloadCapLog;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.block.BlockState;
@@ -31,6 +32,11 @@ public final class NetworkSettingsService {
 
   public NetworkSettingsView viewFor(
       ServerPlayerEntity player, BlockPos terminal, ListingWindow page) {
+    return viewFor(player, terminal, page, Optional.empty());
+  }
+
+  public NetworkSettingsView viewFor(
+      ServerPlayerEntity player, BlockPos terminal, ListingWindow page, Optional<BlockPos> focus) {
     Objects.requireNonNull(terminal, "terminal");
     if (player == null || !(player.getWorld() instanceof ServerWorld world)) {
       return NetworkSettingsView.pending();
@@ -54,9 +60,13 @@ public final class NetworkSettingsService {
         isPowered(world, terminal),
         mayAdminister ? namesOf(world.getServer(), settings.trusted()) : List.of(),
         NetworkCapacity.of(all),
-        window.offset(),
+        focus.isPresent() ? 0 : window.offset(),
         all.size(),
-        window.sliceOf(all));
+        focus.map(container -> only(all, container)).orElseGet(() -> window.sliceOf(all)));
+  }
+
+  private static List<ContainerRoleEntry> only(List<ContainerRoleEntry> all, BlockPos container) {
+    return all.stream().filter(entry -> entry.container().equals(container)).toList();
   }
 
   private static boolean isPowered(ServerWorld world, BlockPos terminal) {

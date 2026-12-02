@@ -218,8 +218,7 @@ public final class ContainerListView {
     return lines;
   }
 
-  public static List<HintLine> hints(
-      ContainerRoleEntry entry, boolean mayAdminister, ContainerRowTarget target) {
+  public static List<HintLine> hints(boolean mayAdminister, ContainerRowTarget target) {
     final List<HintLine> hints = new ArrayList<>();
     if (target == ContainerRowTarget.BODY) {
       hints.add(HintLine.of(HintLine.key("click"), HintLine.words("hint.locate")));
@@ -235,20 +234,12 @@ public final class ContainerListView {
               HintLine.key("right_click"),
               HintLine.words("hint.previous_role")));
     }
-    if (entry.isFiltered()) {
-      hints.add(
-          HintLine.of(
-              HintLine.key("shift"),
-              HintLine.words(Text.literal("+")),
-              HintLine.key("click"),
-              HintLine.words("hint.choose_tags")));
-    }
     hints.add(
         HintLine.of(
             HintLine.key("shift"),
             HintLine.words(Text.literal("+")),
-            HintLine.key("right_click"),
-            HintLine.words("hint.rename")));
+            HintLine.key("click"),
+            HintLine.words("hint.edit_container")));
     return hints;
   }
 }

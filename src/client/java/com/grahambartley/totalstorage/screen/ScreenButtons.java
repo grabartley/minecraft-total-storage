@@ -14,6 +14,9 @@ public final class ScreenButtons {
     if (sortable) {
       buttons.add(ScreenButton.SORT);
     }
+    if (!playerInventory) {
+      buttons.add(ScreenButton.CONTAINER_SETTINGS);
+    }
     return List.copyOf(buttons);
   }
 }

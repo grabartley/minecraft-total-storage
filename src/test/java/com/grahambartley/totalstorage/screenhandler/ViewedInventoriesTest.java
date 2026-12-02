@@ -3,14 +3,18 @@ package com.grahambartley.totalstorage.screenhandler;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -54,5 +58,39 @@ class ViewedInventoriesTest {
       }
     }
     return slots;
+  }
+
+  private static Inventory blockAt(BlockPos pos) {
+    BlockEntity block = mock(BlockEntity.class, withSettings().extraInterfaces(Inventory.class));
+    when(block.getPos()).thenReturn(pos);
+    return (Inventory) block;
+  }
+
+  static Stream<Arguments> openedContainers() {
+    BlockPos left = new BlockPos(1, 64, 1);
+    BlockPos right = new BlockPos(2, 64, 1);
+    Inventory player = mock(PlayerInventory.class);
+    return Stream.of(
+        Arguments.of("a single chest", List.of(blockAt(left), player), List.of(left)),
+        Arguments.of(
+            "a double chest",
+            List.of(new DoubleInventory(blockAt(left), blockAt(right)), player),
+            List.of(left, right)),
+        Arguments.of(
+            "an inventory with no block", List.of(mock(Inventory.class), player), List.of()),
+        Arguments.of("the player's own inventory", List.of(player), List.of()),
+        Arguments.of("a screen with no slots", List.of(), List.of()));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("openedContainers")
+  void theContainerBehindAScreenIsNamedByEveryBlockItSpans(
+      String label, List<Inventory> shown, List<BlockPos> expected) {
+    List<Slot> slots = new ArrayList<>();
+    for (Inventory inventory : shown) {
+      slots.add(new Slot(inventory, 0, 0, 0));
+    }
+
+    assertEquals(expected, ViewedInventories.containersOf(slots));
   }
 }

@@ -31,6 +31,7 @@
     ],
     "fabric-gametest": [
       "com.grahambartley.totalstorage.gametest.ContainerOwnershipGameTest",
+      "com.grahambartley.totalstorage.gametest.ContainerSettingsOpenerGameTest",
       "com.grahambartley.totalstorage.gametest.SortCommandGameTest",
       "com.grahambartley.totalstorage.gametest.TerminalTagPanelServiceGameTest",
       "com.grahambartley.totalstorage.gametest.NetworkSortGameTest",

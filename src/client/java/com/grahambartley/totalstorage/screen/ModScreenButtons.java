@@ -5,7 +5,9 @@ import com.grahambartley.totalstorage.config.ScreenButtonAnchor;
 import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
 import com.grahambartley.totalstorage.sort.ScreenSortPolicy;
 import com.grahambartley.totalstorage.sort.SortableSlots;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
@@ -34,15 +36,14 @@ public final class ModScreenButtons {
     if (carried.isEmpty()) {
       return;
     }
-    final ScreenButtonLayout layout =
-        new ScreenButtonLayout(anchorFor(screen, carried.size()), carried.size());
     final List<ScreenIconButton> widgets =
         carried.stream().map(button -> widgetFor(screen, button)).toList();
-    place(screen, layout, carried, widgets);
+    final Map<Integer, ScreenButtonLayout> layouts = new HashMap<>();
+    place(screen, layouts, carried, widgets);
     Screens.getButtons(screen).addAll(widgets);
     ScreenEvents.beforeRender(screen)
         .register(
-            (rendered, context, mouseX, mouseY, delta) -> place(screen, layout, carried, widgets));
+            (rendered, context, mouseX, mouseY, delta) -> place(screen, layouts, carried, widgets));
   }
 
   private static boolean isSortable(ScreenHandler handler) {
@@ -82,17 +83,24 @@ public final class ModScreenButtons {
 
   private static void place(
       HandledScreen<?> screen,
-      ScreenButtonLayout layout,
+      Map<Integer, ScreenButtonLayout> layouts,
       List<ScreenButton> carried,
       List<ScreenIconButton> widgets) {
+    final int offered = (int) carried.stream().filter(ScreenButton::isOffered).count();
     final List<ScreenButtonSpot> spots =
-        layout.spots(
-            ScreenPanel.of(screen), screen.width, screen.height, effectsDrawnBeside(screen));
+        layouts
+            .computeIfAbsent(
+                offered, count -> new ScreenButtonLayout(anchorFor(screen, count), count))
+            .spots(ScreenPanel.of(screen), screen.width, screen.height, effectsDrawnBeside(screen));
+    int placed = 0;
     for (int index = 0; index < widgets.size(); index++) {
       final ScreenIconButton widget = widgets.get(index);
-      widget.setPosition(spots.get(index).x(), spots.get(index).y());
       widget.visible = carried.get(index).isOffered();
       widget.active = carried.get(index).isAvailable();
+      if (widget.visible) {
+        widget.setPosition(spots.get(placed).x(), spots.get(placed).y());
+        placed++;
+      }
     }
   }
 

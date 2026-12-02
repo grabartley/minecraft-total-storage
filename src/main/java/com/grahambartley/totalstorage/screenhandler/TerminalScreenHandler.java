@@ -2,6 +2,7 @@ package com.grahambartley.totalstorage.screenhandler;
 
 import com.grahambartley.totalstorage.ModScreenHandlers;
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
+import com.grahambartley.totalstorage.filter.SearchQuery;
 import com.grahambartley.totalstorage.listing.TerminalListingState;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import java.util.Objects;
@@ -13,9 +14,7 @@ import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
-public class TerminalScreenHandler extends ScreenHandler {
-  private static final double REACH = 4.0;
-
+public class TerminalScreenHandler extends ScreenHandler implements TerminalSettingsHost {
   private final TerminalOpenData data;
   private final TerminalListingState listing = new TerminalListingState();
   private final TerminalSettingsState settings = new TerminalSettingsState();
@@ -34,6 +33,17 @@ public class TerminalScreenHandler extends ScreenHandler {
     }
   }
 
+  @Override
+  public int syncId() {
+    return syncId;
+  }
+
+  @Override
+  public SearchQuery searchQuery() {
+    return listing.filter().query();
+  }
+
+  @Override
   public BlockPos terminal() {
     return data.terminal();
   }
@@ -42,10 +52,12 @@ public class TerminalScreenHandler extends ScreenHandler {
     return listing;
   }
 
+  @Override
   public TerminalSettingsState settings() {
     return settings;
   }
 
+  @Override
   public TerminalTagState tags() {
     return tagPanel;
   }

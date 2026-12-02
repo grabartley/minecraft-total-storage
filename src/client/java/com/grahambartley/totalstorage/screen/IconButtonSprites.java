@@ -21,6 +21,13 @@ public record IconButtonSprites(
           TerminalSprite.SORT_PRESSED,
           TerminalSprite.SORT_UNAVAILABLE);
 
+  public static final IconButtonSprites CONTAINER_SETTINGS =
+      new IconButtonSprites(
+          TerminalSprite.CONTAINER_SETTINGS,
+          TerminalSprite.CONTAINER_SETTINGS_HOVERED,
+          TerminalSprite.CONTAINER_SETTINGS_PRESSED,
+          TerminalSprite.CONTAINER_SETTINGS_UNAVAILABLE);
+
   public IconButtonSprites {
     Objects.requireNonNull(normal, "normal");
     Objects.requireNonNull(hovered, "hovered");

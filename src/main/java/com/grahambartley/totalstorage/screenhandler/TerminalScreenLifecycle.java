@@ -10,7 +10,7 @@ public final class TerminalScreenLifecycle {
     ServerLivingEntityEvents.AFTER_DEATH.register(
         (entity, damageSource) -> {
           if (entity instanceof ServerPlayerEntity player
-              && player.currentScreenHandler instanceof TerminalScreenHandler) {
+              && player.currentScreenHandler instanceof TerminalSettingsHost) {
             player.closeHandledScreen();
           }
         });

@@ -17,8 +17,6 @@ import com.grahambartley.totalstorage.network.TerminalTrustReplyPayload;
 import com.grahambartley.totalstorage.operation.ExpensiveOperation;
 import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.operation.TerminalNotice;
-import com.grahambartley.totalstorage.operation.TerminalOperationContext;
-import com.grahambartley.totalstorage.operation.TerminalOperationGate;
 import com.grahambartley.totalstorage.terminal.ContainerFilterService;
 import com.grahambartley.totalstorage.terminal.ContainerHighlightService;
 import com.grahambartley.totalstorage.terminal.ContainerNamingService;
@@ -72,7 +70,7 @@ public final class TerminalSettingsEdits {
     if (payload == null) {
       return false;
     }
-    final TerminalOperationContext context = administrable(player, payload.syncId());
+    final TerminalSettingsContext context = administrable(player, payload.syncId());
     if (context == null) {
       return false;
     }
@@ -92,7 +90,7 @@ public final class TerminalSettingsEdits {
     if (payload == null) {
       return false;
     }
-    final TerminalOperationContext context = administrable(player, payload.syncId());
+    final TerminalSettingsContext context = administrable(player, payload.syncId());
     if (context == null) {
       return false;
     }
@@ -105,7 +103,7 @@ public final class TerminalSettingsEdits {
     if (payload == null) {
       return TrustEditOutcome.DENIED;
     }
-    final TerminalOperationContext context = administrable(player, payload.syncId());
+    final TerminalSettingsContext context = administrable(player, payload.syncId());
     final TrustEditOutcome outcome =
         context == null ? TrustEditOutcome.DENIED : trustEdit(context, payload);
     if (ServerPlayNetworking.canSend(player, TerminalTrustReplyPayload.ID)) {
@@ -119,7 +117,7 @@ public final class TerminalSettingsEdits {
   }
 
   private static TrustEditOutcome trustEdit(
-      TerminalOperationContext context, TerminalTrustEditPayload payload) {
+      TerminalSettingsContext context, TerminalTrustEditPayload payload) {
     final TerminalTrustService trust = TerminalAccessControl.trust();
     return payload.trusted()
         ? trust.trustNamed(context.world(), context.terminal(), payload.player())
@@ -205,7 +203,7 @@ public final class TerminalSettingsEdits {
   }
 
   private boolean applied(
-      ServerPlayerEntity player, TerminalOperationContext context, RoleChangeOutcome outcome) {
+      ServerPlayerEntity player, TerminalSettingsContext context, RoleChangeOutcome outcome) {
     if (outcome == RoleChangeOutcome.DENIED) {
       return refused(player, TerminalMessages.notYours());
     }
@@ -245,7 +243,7 @@ public final class TerminalSettingsEdits {
   }
 
   private boolean rescan(ServerPlayerEntity player, int syncId) {
-    final TerminalOperationContext context = administrable(player, syncId);
+    final TerminalSettingsContext context = administrable(player, syncId);
     if (context == null) {
       return false;
     }
@@ -262,19 +260,19 @@ public final class TerminalSettingsEdits {
   }
 
   private static boolean onOpen(
-      ServerPlayerEntity player, int syncId, Predicate<TerminalOperationContext> action) {
-    return TerminalOperationGate.open(player, syncId).map(action::test).orElse(false);
+      ServerPlayerEntity player, int syncId, Predicate<TerminalSettingsContext> action) {
+    return TerminalSettingsGate.open(player, syncId).map(action::test).orElse(false);
   }
 
-  private boolean pushed(TerminalOperationContext context) {
+  private boolean pushed(TerminalSettingsContext context) {
     final TerminalAddress terminal = TerminalAddress.of(context.world(), context.terminal());
-    TerminalViewerSync.playersOn(context.world().getServer(), terminal).forEach(panels::refresh);
+    TerminalViewerSync.settingsViewersOn(context.world().getServer(), terminal)
+        .forEach(panels::refresh);
     return true;
   }
 
-  private TerminalOperationContext administrable(ServerPlayerEntity player, int syncId) {
-    final TerminalOperationContext context =
-        TerminalOperationGate.open(player, syncId).orElse(null);
+  private TerminalSettingsContext administrable(ServerPlayerEntity player, int syncId) {
+    final TerminalSettingsContext context = TerminalSettingsGate.open(player, syncId).orElse(null);
     if (context == null) {
       return null;
     }

@@ -110,7 +110,7 @@ public final class TerminalTagEdits {
 
   private void pushed(TerminalOperationContext context) {
     final TerminalAddress terminal = TerminalAddress.of(context.world(), context.terminal());
-    TerminalViewerSync.playersOn(context.world().getServer(), terminal)
+    TerminalViewerSync.settingsViewersOn(context.world().getServer(), terminal)
         .forEach(
             viewer -> {
               panels.refresh(viewer);

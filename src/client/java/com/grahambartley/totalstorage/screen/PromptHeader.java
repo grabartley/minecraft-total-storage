@@ -36,6 +36,28 @@ public final class PromptHeader {
         false);
   }
 
+  public static void draw(
+      DrawContext context,
+      TextRenderer textRenderer,
+      ItemStack item,
+      Text title,
+      Text detail,
+      int x,
+      int y,
+      int width) {
+    VanillaSprite.SLOT.draw(context, x, y, HEIGHT, HEIGHT);
+    context.drawItem(item, x + 1, y + 1);
+    final int textX = x + HEIGHT + GAP;
+    drawTitle(context, textRenderer, title, textX, y + 1, x + width - textX);
+    context.drawText(
+        textRenderer,
+        TrimmedText.toWidth(textRenderer, detail, x + width - textX),
+        textX,
+        y + 10,
+        VanillaPalette.opaque(VanillaPalette.MUTED),
+        false);
+  }
+
   public static void drawTitle(
       DrawContext context, TextRenderer textRenderer, Text title, int x, int y, int width) {
     context.drawText(

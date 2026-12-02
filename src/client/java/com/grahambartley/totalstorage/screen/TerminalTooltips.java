@@ -84,8 +84,7 @@ public final class TerminalTooltips {
         context,
         textRenderer,
         ContainerListView.tooltip(entry, tags),
-        ContainerListView.hints(
-            entry, view.mayAdminister(), settings.containerTargetAt(windowX, windowY)),
+        ContainerListView.hints(view.mayAdminister(), settings.containerTargetAt(windowX, windowY)),
         mouseX,
         mouseY);
   }

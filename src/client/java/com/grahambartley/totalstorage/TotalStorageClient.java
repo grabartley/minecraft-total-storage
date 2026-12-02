@@ -3,6 +3,7 @@ package com.grahambartley.totalstorage;
 import com.grahambartley.totalstorage.config.ClientPreferencesStore;
 import com.grahambartley.totalstorage.network.ModNetworkingClient;
 import com.grahambartley.totalstorage.render.ContainerHighlightRenderer;
+import com.grahambartley.totalstorage.screen.ContainerSettingsScreen;
 import com.grahambartley.totalstorage.screen.HintTooltip;
 import com.grahambartley.totalstorage.screen.ModKeyBindings;
 import com.grahambartley.totalstorage.screen.ModScreenButtons;
@@ -25,6 +26,7 @@ public class TotalStorageClient implements ClientModInitializer {
     ModScreenButtons.register();
     HintTooltip.register();
     HandledScreens.register(ModScreenHandlers.TERMINAL, TerminalScreen::new);
+    HandledScreens.register(ModScreenHandlers.CONTAINER_SETTINGS, ContainerSettingsScreen::new);
     ClientTickEvents.END_CLIENT_TICK.register(TotalStorageClient::pollQuickStack);
     ClientTickEvents.END_CLIENT_TICK.register(TotalStorageClient::pollSort);
   }

@@ -1,5 +1,6 @@
 package com.grahambartley.totalstorage.network;
 
+import com.grahambartley.totalstorage.screenhandler.ContainerSettingsOpener;
 import com.grahambartley.totalstorage.screenhandler.TerminalActions;
 import com.grahambartley.totalstorage.screenhandler.TerminalListingService;
 import com.grahambartley.totalstorage.screenhandler.TerminalSettingsEdits;
@@ -44,6 +45,10 @@ public final class TerminalSettingsNetworking {
     PayloadTypeRegistry.playC2S()
         .register(ContainerFilterEditPayload.ID, ContainerFilterEditPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ContainerLocatePayload.ID, ContainerLocatePayload.CODEC);
+    PayloadTypeRegistry.playC2S()
+        .register(ContainerSettingsRequestPayload.ID, ContainerSettingsRequestPayload.CODEC);
+    PayloadTypeRegistry.playS2C()
+        .register(ContainerSettingsOfferPayload.ID, ContainerSettingsOfferPayload.CODEC);
     PayloadTypeRegistry.playC2S()
         .register(TerminalTrustEditPayload.ID, TerminalTrustEditPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(TerminalActionPayload.ID, TerminalActionPayload.CODEC);
@@ -95,6 +100,12 @@ public final class TerminalSettingsNetworking {
         ContainerLocatePayload.ID,
         (payload, context) ->
             context.server().execute(() -> EDITS.locate(context.player(), payload)));
+    ServerPlayNetworking.registerGlobalReceiver(
+        ContainerSettingsRequestPayload.ID,
+        (payload, context) ->
+            context
+                .server()
+                .execute(() -> ContainerSettingsOpener.open(context.player(), payload)));
     ServerPlayNetworking.registerGlobalReceiver(
         TerminalActionPayload.ID,
         (payload, context) ->

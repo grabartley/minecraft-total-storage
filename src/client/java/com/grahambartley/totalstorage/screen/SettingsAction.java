@@ -7,9 +7,7 @@ public enum SettingsAction {
 
   LOCATE,
 
-  RENAME,
-
-  CHOOSE_TAGS,
+  EDIT,
 
   REFUSED,
 
