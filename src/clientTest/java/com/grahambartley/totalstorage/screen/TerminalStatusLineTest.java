@@ -19,6 +19,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.tooltip.HoveredTooltipPositioner;
 import net.minecraft.client.gui.tooltip.TooltipPositioner;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
@@ -103,6 +104,7 @@ class TerminalStatusLineTest {
   @Test
   void theTooltipShowsTheWholeMessageAtTheMouse() {
     final DrawContext context = mock(DrawContext.class);
+    when(context.getMatrices()).thenReturn(new MatrixStack());
     final TextRenderer textRenderer = textRendererMeasuring(10);
 
     TerminalStatusLine.drawTooltip(context, textRenderer, MESSAGE, 50, 60);
