@@ -40,7 +40,14 @@ public final class HintTooltip {
     if (components.isEmpty()) {
       return;
     }
-    context.drawTooltip(
-        textRenderer, components, mouseX, mouseY, HoveredTooltipPositioner.INSTANCE);
+    final var matrices = context.getMatrices();
+    matrices.push();
+    try {
+      matrices.translate(0.0F, 0.0F, PromptFrame.ELEVATION);
+      context.drawTooltip(
+          textRenderer, components, mouseX, mouseY, HoveredTooltipPositioner.INSTANCE);
+    } finally {
+      matrices.pop();
+    }
   }
 }
