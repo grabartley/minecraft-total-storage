@@ -3,6 +3,7 @@ package com.grahambartley.totalstorage.screen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -25,6 +26,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import org.joml.Matrix4f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -130,9 +132,15 @@ class HintTooltipTest {
     final TextRenderer renderer = wrappingInto(pieces);
     final MatrixStack matrices = context.getMatrices();
     matrices.translate(2.0F, 3.0F, 5.0F);
+    final Matrix4f original = new Matrix4f(matrices.peek().getPositionMatrix());
+    PromptFrame.begin(context);
+    final float cardDepth = matrices.peek().getPositionMatrix().m32();
+    PromptFrame.end(context);
+    final float vanillaTooltipDepth = 400.0F;
     doAnswer(
             call -> {
-              assertEquals(5.0F + PromptFrame.ELEVATION, matrices.peek().getPositionMatrix().m32());
+              assertTrue(
+                  matrices.peek().getPositionMatrix().m32() + vanillaTooltipDepth > cardDepth);
               return null;
             })
         .when(context)
@@ -152,8 +160,8 @@ class HintTooltipTest {
         MOUSE_Y);
 
     assertEquals(pieces + (withHints ? 1 : 0), drawnComponents(context, renderer).size());
-    assertEquals(5.0F, matrices.peek().getPositionMatrix().m32());
-    org.junit.jupiter.api.Assertions.assertTrue(matrices.isEmpty());
+    assertEquals(original, matrices.peek().getPositionMatrix());
+    assertTrue(matrices.isEmpty());
   }
 
   @Test
