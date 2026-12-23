@@ -202,6 +202,9 @@ How every part of the mod is meant to work is written down in the [product requi
 
 Total Storage is made by Vitória Vedana and Graham Bartley and released under the [MIT License](https://github.com/grabartley/minecraft-total-storage/blob/main/LICENSE).
 
+The mod icon is made from the [communication terminal](https://opengameart.org/content/communication-terminal-32x32) and
+[treasure chest](https://opengameart.org/content/16x16-treasure-chests) sprites by MoikMellah, both released under CC0.
+
 If you enjoy Total Storage, a star on GitHub or a coffee on Ko-fi helps a lot.
 
 <a href="https://ko-fi.com/grahambartley" rel="noopener nofollow ugc" target="_blank">
