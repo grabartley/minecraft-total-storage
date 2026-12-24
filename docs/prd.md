@@ -558,7 +558,7 @@ Concurrent writers exist whatever the player count. A hopper, a comparator, and 
 
 ### 7.4 Side separation
 
-How the boundary is kept in the source tree and verified at build time is an engineering standard, recorded in `docs/standards.md`.
+Client-only code lives in the client source set, and the `verifyMainSourceSideSafety` build check fails if server-safe code refers to it.
 
 | ID | Requirement |
 |---|---|
@@ -572,7 +572,7 @@ How the boundary is kept in the source tree and verified at build time is an eng
 
 ### 8.1 Item safety
 
-The property that decides whether the mod is safe in a modpack. How the suite is maintained as the code changes is an engineering standard, recorded in `docs/standards.md`.
+The property that decides whether the mod is safe in a modpack.
 
 | ID | Requirement |
 |---|---|
@@ -583,6 +583,7 @@ The property that decides whether the mod is safe in a modpack. How the suite is
 | SAFE-5 | A recorded container position is a hint, revalidated against the world before every extraction |
 | SAFE-6 | A request the network cannot meet is an ordinary race, handled with a resync rather than an error. Quiet means it is not an error and does not interrupt: the player is still told what happened, in the register GET-5 names |
 | SAFE-7 | Adversarial gametests assert conservation of total item count across containers, inventories, and the floor |
+| SAFE-8 | Every change to code that moves items adds a case to that suite, and a rollback is tested by forcing the failure |
 
 ### 8.2 Performance
 
@@ -636,6 +637,7 @@ Every screen the mod draws is a Minecraft screen. A player opens the terminal fr
 | UI-10 | A prompt opens as its own panel centred over the dimmed terminal, never inside it, and shows its keys, such as Enter and Esc, as keycaps |
 | UI-11 | On the terminal screen, a success says nothing beyond its sound and its visible result. A failure or partial result shows as one line in the terminal's status line, which replaces the "Inventory" label for a few seconds and gives the full message in a tooltip on hover. No status message is drawn over the item grid; prompts (UI-10) and the stale-view marker (FIND-7) are not status messages. Command and chat output keeps its reports, and a refusal caused by input in an open prompt stays in that prompt, as the trust and amount prompts do (ADR 0040) |
 | UI-12 | At every GUI scale A11Y-2 covers, every label, button and message fits in the Minecraft font without clipping or overlapping another control. A name too long for its row is shortened and shown in full on hover |
+| UI-13 | A message goes to exactly one place, chosen by the screen the action was started on. Started in the terminal, it goes to the status line, because the action bar is hidden behind an open terminal: grey for a partial result, dark red for a failure. Started from a container screen or with no screen open, it goes to the action bar, which shows failures only (ADR 0046). Output of a typed command goes to chat |
 
 ### 8.6 Compatibility
 
@@ -672,4 +674,4 @@ Conditions that must hold for a release, whatever the schedule.
 - **Project board**: what is built, what is in progress, and what is next. This document deliberately holds none of that.
 - **Issues and epics**: the working specification, authoritative on acceptance criteria and implementation detail.
 - **`docs/adr/`**: architecture decision records holding the reasoning behind these rules.
-- **`docs/standards.md`**: engineering standards shared across the mod family.
+- **[Shared mod standards](https://github.com/grabartley/grabartley-plugins/blob/main/plugins/minecraft-modding/standards.md)**: engineering standards shared across the mod family.
