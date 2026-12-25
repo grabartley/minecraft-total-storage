@@ -3,15 +3,20 @@ package com.grahambartley.totalstorage.operation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.totalstorage.MinecraftBootstrap;
 import java.util.List;
 import java.util.Optional;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
+@ExtendWith(MinecraftBootstrap.class)
 class OperationMessagesTest {
   private static final String PREFIX = "operation.total-storage.";
 
@@ -74,15 +79,58 @@ class OperationMessagesTest {
 
   @ParameterizedTest
   @EnumSource(DepositResult.class)
-  void everyDepositEndingThatCanBeBuiltHereIsAnsweredRatherThanFallingThrough(
-      DepositResult result) {
-    DepositOutcome ending = depositEnding(result);
-    if (ending == null) {
-      return;
-    }
+  void everyDepositEndingIsAnsweredRatherThanFallingThrough(DepositResult result) {
     assertEquals(
         result != DepositResult.DEPOSITED && result != DepositResult.RATE_LIMITED,
-        OperationMessages.forDeposit(ending).isPresent());
+        OperationMessages.forDeposit(depositEnding(result)).isPresent());
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "PARTIAL | deposit.partial | Stored 60 items, with no room for 4 Cobblestone",
+        "NO_SPACE | deposit.full | No room for 4 Cobblestone, the network is full",
+        "ONLY_FILTERED_SPACE | deposit.filtered_only"
+            + " | No room for 4 Cobblestone, the free space only takes filtered items",
+        "NO_FITTING_SPACE | deposit.unfitting"
+            + " | No room for 4 Cobblestone, the free slots will not hold them"
+      })
+  void aDepositThatLeftSomethingBehindNamesItAndSaysWhy(
+      DepositResult result, String key, String words) {
+    Optional<Text> line = OperationMessages.forDeposit(depositEnding(result));
+
+    assertEquals(PREFIX + key, keyOf(line));
+    assertEquals(words, line.orElseThrow().getString());
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "1 | 4 Cobblestone",
+        "2 | 4 Cobblestone, 3 Diamond",
+        "3 | 4 Cobblestone, 3 Diamond and 1 other kind",
+        "4 | 4 Cobblestone, 3 Diamond and 2 other kinds"
+      })
+  void onlyTheFirstTwoKindsLeftBehindAreNamedAndTheRestAreCounted(int kinds, String named) {
+    List<DepositLeftover> leftovers = leftovers(kinds);
+    long offered = leftovers.stream().mapToLong(DepositLeftover::amount).sum();
+
+    assertEquals(
+        "No room for " + named + ", the network is full",
+        OperationMessages.forDeposit(DepositOutcome.noSpace(offered, leftovers))
+            .orElseThrow()
+            .getString());
+  }
+
+  private static List<DepositLeftover> leftovers(int kinds) {
+    return List.of(
+            new DepositLeftover(ItemVariant.of(Items.COBBLESTONE), 4L),
+            new DepositLeftover(ItemVariant.of(Items.DIAMOND), 3L),
+            new DepositLeftover(ItemVariant.of(Items.OAK_LOG), 2L),
+            new DepositLeftover(ItemVariant.of(Items.BREAD), 1L))
+        .subList(0, kinds);
   }
 
   @Test
@@ -120,7 +168,10 @@ class OperationMessagesTest {
   private static DepositOutcome depositEnding(DepositResult result) {
     return switch (result) {
       case DEPOSITED -> DepositOutcome.stored(64L, 64L, List.of());
-      case PARTIAL, NO_SPACE, ONLY_FILTERED_SPACE, NO_FITTING_SPACE -> null;
+      case PARTIAL -> DepositOutcome.stored(64L, 60L, leftovers(1));
+      case NO_SPACE -> DepositOutcome.noSpace(4L, leftovers(1));
+      case ONLY_FILTERED_SPACE -> DepositOutcome.onlyFilteredSpace(4L, leftovers(1));
+      case NO_FITTING_SPACE -> DepositOutcome.noFittingSpace(4L, leftovers(1));
       case NOTHING_TO_DEPOSIT -> DepositOutcome.nothingToDeposit();
       case RATE_LIMITED -> DepositOutcome.rateLimited();
       case REFUSED -> DepositOutcome.refused();

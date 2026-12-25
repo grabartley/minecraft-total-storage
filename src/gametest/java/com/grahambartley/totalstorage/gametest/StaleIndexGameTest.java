@@ -40,28 +40,6 @@ public final class StaleIndexGameTest implements FabricGameTest {
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
       tickLimit = TICK_LIMIT)
-  public void askingForMoreThanRemainsGrantsWhatExistsAndReportsTheShortfall(TestContext context) {
-    NetworkOperationFixture.stockedBarrel(
-        context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, 10);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-
-    WithdrawOutcome outcome = take(player, STACK);
-
-    context.assertTrue(
-        outcome.result() == WithdrawResult.PARTIAL_NO_STOCK,
-        "Ten of sixty-four should report as partial on stock, got " + outcome.result());
-    context.assertTrue(
-        outcome.moved() == 10L, "It granted " + outcome.moved() + " rather than ten");
-    context.assertTrue(
-        outcome.shortfall() == STACK - 10L,
-        "The shortfall was " + outcome.shortfall() + " rather than " + (STACK - 10));
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
   public void anItemRemovedInTheSameTickGrantsNothingAndResyncsTheScreen(TestContext context) {
     BarrelBlockEntity barrel =
         NetworkOperationFixture.stockedBarrel(

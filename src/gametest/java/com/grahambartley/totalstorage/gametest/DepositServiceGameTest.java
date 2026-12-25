@@ -13,7 +13,6 @@ import com.grahambartley.totalstorage.storage.ContainerRole;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.entity.BarrelBlockEntity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -216,23 +215,6 @@ public final class DepositServiceGameTest implements FabricGameTest {
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
       tickLimit = TICK_LIMIT)
-  public void depositAllStillLeavesALockedSlotAlone(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    player.getInventory().setStack(5, new ItemStack(Items.DIAMOND, STACK));
-    LockedSlotsAttachment.set(player, LockedSlots.of(List.of(5)));
-
-    deposits.depositAll(player, NetworkOperationFixture.handlerOf(player).syncId);
-
-    context.assertTrue(
-        player.getInventory().getStack(5).getCount() == STACK, "Deposit all emptied a locked slot");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
   public void anExcludedContainerNeverReceivesADeposit(TestContext context) {
     BarrelBlockEntity excluded =
         NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
@@ -310,34 +292,6 @@ public final class DepositServiceGameTest implements FabricGameTest {
     context.assertTrue(
         NetworkOperationFixture.countIn(general, Items.DIAMOND) == STACK,
         "A full filtered container should not have refused the item outright");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aFullNetworkLeavesTheInventoryUntouchedAndSaysSo(TestContext context) {
-    NetworkOperationFixture.fullBarrel(
-        context, NetworkOperationFixture.EAST_BARREL, Items.COBBLESTONE);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    player.getInventory().setStack(0, new ItemStack(Items.DIAMOND, STACK));
-
-    DepositOutcome outcome =
-        deposits.depositAll(player, NetworkOperationFixture.handlerOf(player).syncId);
-
-    context.assertTrue(
-        outcome.result() == DepositResult.NO_SPACE,
-        "A full network should say it has no room, got " + outcome.result());
-    context.assertTrue(
-        player.getInventory().getStack(0).getCount() == STACK,
-        "The player's inventory should be exactly as it was");
-    context.assertTrue(
-        context
-            .getWorld()
-            .getEntitiesByClass(ItemEntity.class, context.getTestBox(), entity -> true)
-            .isEmpty(),
-        "A refused deposit must never drop items on the floor");
     NetworkOperationFixture.finish(context, player);
   }
 

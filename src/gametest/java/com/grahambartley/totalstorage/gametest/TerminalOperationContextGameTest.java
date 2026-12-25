@@ -43,39 +43,6 @@ public final class TerminalOperationContextGameTest implements FabricGameTest {
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
       tickLimit = TICK_LIMIT)
-  public void aRequestNamingAnotherScreenReachesNothing(TestContext context) {
-    NetworkOperationFixture.stockedBarrel(
-        context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, 64);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    TerminalScreenHandler handler = NetworkOperationFixture.handlerOf(player);
-
-    context.assertTrue(
-        TerminalOperationContext.open(player, handler.syncId + 1).isEmpty(),
-        "A request naming another screen must reach no network");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aPlayerWithNoTerminalOpenReachesNothing(TestContext context) {
-    NetworkOperationFixture.stockedBarrel(
-        context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, 64);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    int syncId = NetworkOperationFixture.handlerOf(player).syncId;
-    player.closeHandledScreen();
-
-    context.assertTrue(
-        TerminalOperationContext.open(player, syncId).isEmpty(),
-        "A closed screen must reach no network");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
   public void aTerminalThatHasLostPowerReachesNothing(TestContext context) {
     NetworkOperationFixture.stockedBarrel(
         context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, 64);

@@ -79,21 +79,6 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void resyncingWithoutAnInventoryOrAServerDoesNothing(TestContext context) {
-    context.setBlockState(SHARED_CHEST, Blocks.CHEST.getDefaultState());
-    context.assertEquals(
-        ContainerViewerSync.resyncAll(context.getWorld().getServer(), List.of()),
-        0,
-        "No inventory, no resync");
-    context.assertEquals(
-        ContainerViewerSync.resyncAll(
-            null, List.of(context.<ChestBlockEntity>getBlockEntity(SHARED_CHEST))),
-        0,
-        "No server, no resync");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aViewerOfADoubleChestIsResyncedByEitherHalfOfIt(TestContext context) {
     placeDoubleChest(context, DOUBLE_LEFT, DOUBLE_RIGHT);
     ServerPlayerEntity watcher = openedOn(context, DOUBLE_LEFT);

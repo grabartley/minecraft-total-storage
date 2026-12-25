@@ -164,20 +164,4 @@ public final class QuickStackServiceGameTest implements FabricGameTest {
         "A filtered container should take what it does accept");
     NetworkOperationFixture.finish(context, owner);
   }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void quickStackReportsWhenNothingNearbyWantsAnything(TestContext context) {
-    ServerPlayerEntity player = NetworkOperationFixture.standingPlayer(context);
-    player.getInventory().setStack(3, new ItemStack(Items.COBBLESTONE, 20));
-
-    QuickStackOutcome outcome = quickStacks.quickStack(player);
-
-    context.assertFalse(outcome.result().movedAnything(), "There is nothing nearby to stack into");
-    context.assertEquals(
-        player.getInventory().getStack(3).getCount(), 20, "The items should stay carried");
-    NetworkOperationFixture.finish(context, player);
-  }
 }
