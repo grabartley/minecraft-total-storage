@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.storage.NetworkEligibility;
 import java.util.Collection;
@@ -13,7 +12,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.registry.Registries;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -102,14 +100,12 @@ public final class NetworkEligibilityGameTest implements FabricGameTest {
 
   @GameTest(templateName = CONTAINER_PAD, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
   public void anOperatorCanAdmitABlockTheDefaultsDeny(TestContext context) {
-    MinecraftServer server = context.getWorld().getServer();
-    TotalStorageConfig original = ServerConfigService.current();
     context.setBlockState(CONTAINER, Blocks.FURNACE.getDefaultState());
 
     boolean before = isEligibleHere(context);
-    ServerConfigService.update(server, override(original, "minecraft:furnace", true));
+    override(context, Blocks.FURNACE, true);
     boolean after = isEligibleHere(context);
-    ServerConfigService.update(server, original);
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES);
 
     context.assertTrue(!before, "A furnace should be ineligible by default");
     context.assertTrue(after, "An operator override should admit the furnace with no restart");
@@ -118,14 +114,12 @@ public final class NetworkEligibilityGameTest implements FabricGameTest {
 
   @GameTest(templateName = CONTAINER_PAD, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
   public void anOperatorCanExcludeABlockTheDefaultsAdmit(TestContext context) {
-    MinecraftServer server = context.getWorld().getServer();
-    TotalStorageConfig original = ServerConfigService.current();
     context.setBlockState(CONTAINER, Blocks.BARREL.getDefaultState());
 
     boolean before = isEligibleHere(context);
-    ServerConfigService.update(server, override(original, "minecraft:barrel", false));
+    override(context, Blocks.BARREL, false);
     boolean after = isEligibleHere(context);
-    ServerConfigService.update(server, original);
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES);
 
     context.assertTrue(before, "A barrel should be eligible by default");
     context.assertTrue(!after, "An operator override should exclude the barrel with no restart");
@@ -134,13 +128,11 @@ public final class NetworkEligibilityGameTest implements FabricGameTest {
 
   @GameTest(templateName = CONTAINER_PAD, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
   public void withdrawingAnOverrideRestoresTheDefaultAnswerImmediately(TestContext context) {
-    MinecraftServer server = context.getWorld().getServer();
-    TotalStorageConfig original = ServerConfigService.current();
     context.setBlockState(CONTAINER, Blocks.BARREL.getDefaultState());
 
-    ServerConfigService.update(server, override(original, "minecraft:barrel", false));
+    override(context, Blocks.BARREL, false);
     boolean whileExcluded = isEligibleHere(context);
-    ServerConfigService.update(server, original);
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES);
     boolean afterWithdrawal = isEligibleHere(context);
 
     context.assertTrue(!whileExcluded, "The override should have excluded the barrel");
@@ -154,9 +146,11 @@ public final class NetworkEligibilityGameTest implements FabricGameTest {
     return eligibility.allowsBlockAt(context.getWorld(), context.getAbsolutePos(CONTAINER));
   }
 
-  private static TotalStorageConfig override(
-      TotalStorageConfig base, String blockId, boolean eligible) {
-    return base.withContainerEligibilityOverrides(Map.of(blockId, eligible));
+  private static void override(TestContext context, Block block, boolean eligible) {
+    ServerSettings.change(
+        context.getWorld(),
+        TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES,
+        Map.of(Registries.BLOCK.getId(block), eligible));
   }
 
   private static void placeDoubleChest(TestContext context) {

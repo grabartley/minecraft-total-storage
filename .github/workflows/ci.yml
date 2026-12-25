@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   checks:
-    uses: grabartley/minecraft-shared/.github/workflows/mod-ci.yml@v0.48.2+1.21.1
+    uses: grabartley/minecraft-shared/.github/workflows/mod-ci.yml@v0.49.0+1.21.1
     secrets: inherit
     with:
       mod-id: total-storage

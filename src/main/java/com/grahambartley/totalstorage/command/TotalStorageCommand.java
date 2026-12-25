@@ -1,9 +1,9 @@
 package com.grahambartley.totalstorage.command;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.access.TerminalAccessService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -12,9 +12,6 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 
 public final class TotalStorageCommand {
-  private static final String ROOT = "totalstorage";
-  private static final String ALIAS = "ts";
-
   private TotalStorageCommand() {}
 
   public static void register() {
@@ -23,20 +20,19 @@ public final class TotalStorageCommand {
   }
 
   static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-    final LiteralCommandNode<ServerCommandSource> root =
-        dispatcher.register(
-            CommandManager.literal(ROOT)
-                .executes(TotalStorageCommand::help)
-                .then(ConfigCommand.node())
-                .then(TerminalCommand.node())
-                .then(SortCommand.node())
-                .then(QuickStackCommand.node()));
     dispatcher.register(
-        CommandManager.literal(ALIAS).executes(TotalStorageCommand::help).redirect(root));
+        CommandManager.literal(TotalStorageConfig.COMMAND_ROOT)
+            .executes(TotalStorageCommand::help)
+            .then(
+                CommandManager.literal(TotalStorageConfig.COMMAND_GROUP)
+                    .then(EligibilityCommand.node()))
+            .then(TerminalCommand.node())
+            .then(SortCommand.node())
+            .then(QuickStackCommand.node()));
   }
 
   static boolean isOperator(ServerCommandSource source) {
-    return source.hasPermissionLevel(ServerConfigService.OP_PERMISSION_LEVEL);
+    return source.hasPermissionLevel(TerminalAccessService.OPERATOR_LEVEL);
   }
 
   private static int help(CommandContext<ServerCommandSource> context) {

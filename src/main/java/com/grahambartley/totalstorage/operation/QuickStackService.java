@@ -1,7 +1,8 @@
 package com.grahambartley.totalstorage.operation;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.ModSounds;
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.filter.FilterCandidate;
 import com.grahambartley.totalstorage.filter.FilterCandidateFactory;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
@@ -36,7 +37,7 @@ public final class QuickStackService {
     if (player == null || !(player.getWorld() instanceof ServerWorld world)) {
       return QuickStackOutcome.refused();
     }
-    if (!ServerConfigService.current().quickStackEnabled()) {
+    if (!WorldSettings.value(TotalStorageConfig.QUICK_STACK_ENABLED)) {
       return QuickStackOutcome.refused();
     }
     if (!OperationGuards.allows(player, ExpensiveOperation.QUICK_STACK)) {
@@ -44,7 +45,9 @@ public final class QuickStackService {
     }
     final List<QuickStackTarget> nearby =
         targets.around(
-            world, player.getBlockPos(), ServerConfigService.current().quickStackRadius());
+            world,
+            player.getBlockPos(),
+            WorldSettings.value(TotalStorageConfig.QUICK_STACK_RADIUS));
     final List<SingleSlotStorage<ItemVariant>> sources = PlayerSlots.unlocked(player);
     if (nearby.isEmpty() || sources.isEmpty()) {
       return QuickStackOutcome.nothingToStack();

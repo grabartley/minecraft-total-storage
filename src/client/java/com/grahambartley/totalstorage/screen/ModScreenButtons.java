@@ -1,7 +1,8 @@
 package com.grahambartley.totalstorage.screen;
 
-import com.grahambartley.totalstorage.config.ClientPreferencesStore;
+import com.grahambartley.shared.config.client.api.ClientSettings;
 import com.grahambartley.totalstorage.config.ScreenButtonAnchor;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
 import com.grahambartley.totalstorage.sort.ScreenSortPolicy;
 import com.grahambartley.totalstorage.sort.SortableSlots;
@@ -57,7 +58,7 @@ public final class ModScreenButtons {
   }
 
   private static ScreenButtonAnchor anchorFor(HandledScreen<?> screen, int carried) {
-    final ScreenButtonAnchor chosen = ClientPreferencesStore.current().screenButtonAnchor();
+    final ScreenButtonAnchor chosen = ClientSettings.value(TotalStorageConfig.SCREEN_BUTTON_ANCHOR);
     if (chosen != ScreenButtonAnchor.INSIDE_TOP_RIGHT) {
       return chosen;
     }

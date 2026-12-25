@@ -1,8 +1,6 @@
 package com.grahambartley.totalstorage.network;
 
-import com.grahambartley.totalstorage.config.ClientConfigMirror;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
-import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.filter.TagCombinationMode;
 import com.grahambartley.totalstorage.listing.ListingWindow;
 import com.grahambartley.totalstorage.operation.WithdrawDestination;
@@ -28,10 +26,6 @@ public final class ModNetworkingClient {
   public static void register() {
     ClientConfigurationNetworking.registerGlobalReceiver(
         ClientModPresencePayload.ID, (payload, context) -> {});
-    ClientPlayNetworking.registerGlobalReceiver(
-        ConfigSyncPayload.ID,
-        (payload, context) ->
-            context.client().execute(() -> ClientConfigMirror.accept(payload.config())));
     ClientPlayNetworking.registerGlobalReceiver(
         ListingPayload.ID,
         (payload, context) ->
@@ -103,7 +97,6 @@ public final class ModNetworkingClient {
         (client, world) -> ContainerHighlights.clear());
     ClientPlayConnectionEvents.DISCONNECT.register(
         (handler, client) -> {
-          ClientConfigMirror.clear();
           ScreenMirror.LISTING.closed();
           ScreenMirror.SETTINGS.closed();
           ScreenMirror.TAGS.closed();
@@ -122,10 +115,6 @@ public final class ModNetworkingClient {
 
   public static void sendFuzzySearch(boolean enabled) {
     ClientPlayNetworking.send(new FuzzySearchPayload(enabled));
-  }
-
-  public static void sendConfigEdit(TotalStorageConfig config) {
-    ClientPlayNetworking.send(new ConfigEditPayload(config));
   }
 
   public static void sendWithdrawRequest(

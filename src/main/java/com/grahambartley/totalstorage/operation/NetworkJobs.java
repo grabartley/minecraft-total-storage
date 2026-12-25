@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.operation;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.shared.config.api.WorldSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -57,7 +58,7 @@ public final class NetworkJobs {
     if (server == null || running.isEmpty()) {
       return;
     }
-    final int budget = ServerConfigService.current().movesPerTickBudget();
+    final int budget = WorldSettings.value(TotalStorageConfig.MOVES_PER_TICK_BUDGET);
     final Iterator<Map.Entry<TerminalAddress, Running>> jobs = running.entrySet().iterator();
     while (jobs.hasNext()) {
       final Map.Entry<TerminalAddress, Running> entry = jobs.next();

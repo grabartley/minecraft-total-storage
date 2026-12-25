@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage;
 
-import com.grahambartley.totalstorage.config.ClientPreferencesStore;
 import com.grahambartley.totalstorage.network.ModNetworkingClient;
 import com.grahambartley.totalstorage.render.ContainerHighlightRenderer;
 import com.grahambartley.totalstorage.screen.ContainerSettingsScreen;
@@ -18,7 +17,6 @@ import net.minecraft.client.option.KeyBinding;
 public class TotalStorageClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
-    ClientPreferencesStore.load();
     ModNetworkingClient.register();
     ContainerHighlightRenderer.register();
     ModKeyBindings.register();

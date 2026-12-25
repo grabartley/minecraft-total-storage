@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.access.TerminalCaller;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.tag.NetworkTagSet;
 import com.grahambartley.totalstorage.tag.TagSetFile;
@@ -22,6 +21,7 @@ import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 
 public final class TerminalTagTransferGameTest implements FabricGameTest {
@@ -38,7 +38,7 @@ public final class TerminalTagTransferGameTest implements FabricGameTest {
 
   @AfterBatch(batchId = BATCH)
   public void removeAnythingExported(ServerWorld world) {
-    delete(ServerConfigService.pathsFor(world.getServer()).getTagSetPath(EXPORT_NAME));
+    delete(exportPath(world));
   }
 
   @GameTest(
@@ -148,7 +148,7 @@ public final class TerminalTagTransferGameTest implements FabricGameTest {
   public void exportingThenImportingReproducesTheTagSet(TestContext context) {
     final ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
     NetworkOperationFixture.fileUnderCustomTag(context, "castle", "minecraft:stone");
-    final Path file = exportPath(context);
+    final Path file = exportPath(context.getWorld());
 
     final NetworkTagSet exported =
         transfers
@@ -233,8 +233,8 @@ public final class TerminalTagTransferGameTest implements FabricGameTest {
         .tags();
   }
 
-  private static Path exportPath(TestContext context) {
-    return ServerConfigService.pathsFor(context.getWorld().getServer()).getTagSetPath(EXPORT_NAME);
+  private static Path exportPath(ServerWorld world) {
+    return TagSetFile.pathIn(world.getServer().getSavePath(WorldSavePath.ROOT), EXPORT_NAME);
   }
 
   private static void delete(Path file) {

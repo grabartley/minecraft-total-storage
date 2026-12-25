@@ -1,7 +1,8 @@
 package com.grahambartley.totalstorage.operation;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.access.TerminalCaller;
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import com.grahambartley.totalstorage.terminal.TerminalMessages;
 import java.util.Objects;
@@ -71,7 +72,7 @@ public final class NetworkOperationService {
       TerminalAddress address,
       ExpensiveOperation operation) {
     final int containers = context.containers().size();
-    final int threshold = ServerConfigService.current().largeOperationContainers();
+    final int threshold = WorldSettings.value(TotalStorageConfig.LARGE_OPERATION_CONTAINERS);
     if (threshold <= 0 || containers < threshold) {
       return false;
     }

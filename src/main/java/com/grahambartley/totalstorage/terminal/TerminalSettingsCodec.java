@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.terminal;
 
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
-import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.storage.ContainerAssignmentCodec;
 import com.grahambartley.totalstorage.storage.ContainerAssignments;
 import com.grahambartley.totalstorage.tag.NetworkTagCodec;
@@ -17,8 +16,7 @@ import net.minecraft.util.Uuids;
 public final class TerminalSettingsCodec {
   private static final Codec<TerminalAccessMode> ACCESS_MODE =
       Codec.STRING.xmap(
-          id ->
-              TerminalAccessMode.fromId(id).orElse(TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE),
+          id -> TerminalAccessMode.fromId(id).orElse(TerminalSettings.DEFAULT_ACCESS_MODE),
           TerminalAccessMode::id);
 
   public static final Codec<TerminalSettings> CODEC =
@@ -30,8 +28,7 @@ public final class TerminalSettingsCodec {
                           .optionalFieldOf("radius", TerminalSettings.DEFAULT_RADIUS)
                           .forGetter(TerminalSettings::radius),
                       ACCESS_MODE
-                          .optionalFieldOf(
-                              "accessMode", TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE)
+                          .optionalFieldOf("accessMode", TerminalSettings.DEFAULT_ACCESS_MODE)
                           .forGetter(TerminalSettings::accessMode),
                       Uuids.INT_STREAM_CODEC
                           .optionalFieldOf("owner")

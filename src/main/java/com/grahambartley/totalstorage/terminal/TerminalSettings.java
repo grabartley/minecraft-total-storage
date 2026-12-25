@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.terminal;
 
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
-import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.storage.ContainerAssignment;
 import com.grahambartley.totalstorage.storage.ContainerAssignments;
 import com.grahambartley.totalstorage.storage.ContainerFilter;
@@ -23,15 +22,16 @@ public record TerminalSettings(
     Set<UUID> trusted,
     ContainerAssignments containers,
     NetworkTagSet tags) {
-  public static final int MIN_RADIUS = TotalStorageConfig.MAX_TERMINAL_RADIUS_MIN;
-  public static final int MAX_RADIUS = TotalStorageConfig.MAX_TERMINAL_RADIUS_MAX;
+  public static final int MIN_RADIUS = 1;
+  public static final int MAX_RADIUS = 64;
 
-  public static final int DEFAULT_RADIUS = TotalStorageConfig.DEFAULT_MAX_TERMINAL_RADIUS;
+  public static final int DEFAULT_RADIUS = 16;
+  public static final TerminalAccessMode DEFAULT_ACCESS_MODE = TerminalAccessMode.OWNER;
 
   private static final TerminalSettings DEFAULTS =
       new TerminalSettings(
           DEFAULT_RADIUS,
-          TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE,
+          DEFAULT_ACCESS_MODE,
           Optional.empty(),
           Set.of(),
           ContainerAssignments.empty(),
@@ -39,7 +39,7 @@ public record TerminalSettings(
 
   public TerminalSettings {
     radius = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, radius));
-    accessMode = accessMode == null ? TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE : accessMode;
+    accessMode = accessMode == null ? DEFAULT_ACCESS_MODE : accessMode;
     owner = owner == null ? Optional.empty() : owner;
     trusted = sanitizeTrusted(trusted);
     containers = containers == null ? ContainerAssignments.empty() : containers;

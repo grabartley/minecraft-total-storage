@@ -1,6 +1,6 @@
 # ADR 0019: Settings are described once, not wired twice
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0051](0051-settings-live-on-the-shared-config-module.md)
 - **Date:** 2026-08-29
 
 ## Context

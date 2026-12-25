@@ -1,7 +1,5 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.config.ConfigBuilder;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.lock.LockedSlots;
 import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
@@ -35,20 +33,12 @@ public final class QuickStackServiceGameTest implements FabricGameTest {
   @BeforeBatch(batchId = BATCH)
   public void clearCooldownsAndKeepQuickStackInsideTheStage(ServerWorld world) {
     OperationGuards.cooldowns().clear();
-    ServerConfigService.update(
-        world.getServer(),
-        ConfigBuilder.from(ServerConfigService.current())
-            .quickStackRadius(WITHIN_THE_STAGE)
-            .build());
+    ServerSettings.change(world, TotalStorageConfig.QUICK_STACK_RADIUS, WITHIN_THE_STAGE);
   }
 
   @AfterBatch(batchId = BATCH)
   public void restoreQuickStackRadius(ServerWorld world) {
-    ServerConfigService.update(
-        world.getServer(),
-        ConfigBuilder.from(ServerConfigService.current())
-            .quickStackRadius(TotalStorageConfig.DEFAULT_QUICK_STACK_RADIUS)
-            .build());
+    ServerSettings.restore(world, TotalStorageConfig.QUICK_STACK_RADIUS);
   }
 
   @GameTest(

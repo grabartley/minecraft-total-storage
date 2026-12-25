@@ -1,7 +1,5 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.config.ConfigBuilder;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.operation.DepositOutcome;
 import com.grahambartley.totalstorage.operation.DepositResult;
@@ -54,16 +52,17 @@ public final class OperationGuardsGameTest implements FabricGameTest {
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
     player.getInventory().setStack(0, new ItemStack(Items.DIAMOND, STACK));
     int syncId = NetworkOperationFixture.handlerOf(player).syncId;
-    TotalStorageConfig original = ServerConfigService.current();
 
     DepositOutcome second;
     try {
-      withCooldown(context, 10);
+      ServerSettings.change(
+          context.getWorld(), TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS, 10);
       deposits.depositAll(player, syncId);
       player.getInventory().setStack(0, new ItemStack(Items.COBBLESTONE, STACK));
       second = deposits.depositAll(player, syncId);
     } finally {
-      restore(context, original);
+      ServerSettings.restore(
+          context.getWorld(), TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS);
     }
 
     context.assertTrue(
@@ -87,16 +86,17 @@ public final class OperationGuardsGameTest implements FabricGameTest {
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
     player.getInventory().setStack(0, new ItemStack(Items.DIAMOND, STACK));
     int syncId = NetworkOperationFixture.handlerOf(player).syncId;
-    TotalStorageConfig original = ServerConfigService.current();
 
     DepositOutcome second;
     try {
-      withCooldown(context, 0);
+      ServerSettings.change(
+          context.getWorld(), TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS, 0);
       deposits.depositAll(player, syncId);
       player.getInventory().setStack(0, new ItemStack(Items.COBBLESTONE, STACK));
       second = deposits.depositAll(player, syncId);
     } finally {
-      restore(context, original);
+      ServerSettings.restore(
+          context.getWorld(), TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS);
     }
 
     context.assertTrue(
@@ -114,13 +114,12 @@ public final class OperationGuardsGameTest implements FabricGameTest {
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
     player.getInventory().setStack(0, new ItemStack(Items.COBBLESTONE, 8));
     player.getInventory().setStack(PlayerSlots.HOTBAR_SLOTS, new ItemStack(Items.OAK_LOG, 8));
-    TotalStorageConfig original = ServerConfigService.current();
 
     try {
-      withHotbarSkipped(context, true);
+      ServerSettings.change(context.getWorld(), TotalStorageConfig.DEPOSIT_ALL_SKIPS_HOTBAR, true);
       deposits.depositAll(player, NetworkOperationFixture.handlerOf(player).syncId);
     } finally {
-      restore(context, original);
+      ServerSettings.restore(context.getWorld(), TotalStorageConfig.DEPOSIT_ALL_SKIPS_HOTBAR);
     }
 
     context.assertTrue(
@@ -130,23 +129,5 @@ public final class OperationGuardsGameTest implements FabricGameTest {
         player.getInventory().getStack(PlayerSlots.HOTBAR_SLOTS).isEmpty(),
         "The main inventory should still have been emptied");
     NetworkOperationFixture.finish(context, player);
-  }
-
-  private static void withHotbarSkipped(TestContext context, boolean skip) {
-    ServerConfigService.update(
-        context.getWorld().getServer(),
-        ConfigBuilder.from(ServerConfigService.current()).depositAllSkipsHotbar(skip).build());
-  }
-
-  private static void withCooldown(TestContext context, int ticks) {
-    ServerConfigService.update(
-        context.getWorld().getServer(),
-        ConfigBuilder.from(ServerConfigService.current())
-            .expensiveOperationCooldownTicks(ticks)
-            .build());
-  }
-
-  private static void restore(TestContext context, TotalStorageConfig original) {
-    ServerConfigService.update(context.getWorld().getServer(), original);
   }
 }

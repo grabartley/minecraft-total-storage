@@ -33,7 +33,6 @@ public final class ModNetworking {
   public static void register() {
     PayloadTypeRegistry.playC2S().register(LockTogglePayload.ID, LockTogglePayload.CODEC);
     PayloadTypeRegistry.playC2S().register(FuzzySearchPayload.ID, FuzzySearchPayload.CODEC);
-    PayloadTypeRegistry.playC2S().register(ConfigEditPayload.ID, ConfigEditPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(SortRequestPayload.ID, SortRequestPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ListingRequestPayload.ID, ListingRequestPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(WithdrawRequestPayload.ID, WithdrawRequestPayload.CODEC);
@@ -42,7 +41,6 @@ public final class ModNetworking {
         .register(DepositAllRequestPayload.ID, DepositAllRequestPayload.CODEC);
     PayloadTypeRegistry.playC2S()
         .register(QuickStackRequestPayload.ID, QuickStackRequestPayload.CODEC);
-    PayloadTypeRegistry.playS2C().register(ConfigSyncPayload.ID, ConfigSyncPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(ListingPayload.ID, ListingPayload.CODEC);
 
     ServerPlayNetworking.registerGlobalReceiver(
@@ -64,12 +62,6 @@ public final class ModNetworking {
                         SortFeedback.report(
                             context.player(),
                             SORTING.sortFromButton(context.player(), payload.syncId()))));
-    ServerPlayNetworking.registerGlobalReceiver(
-        ConfigEditPayload.ID,
-        (payload, context) ->
-            context
-                .server()
-                .execute(() -> ConfigSync.handleEdit(context.player(), payload.config())));
 
     ServerPlayNetworking.registerGlobalReceiver(
         ListingRequestPayload.ID,
@@ -103,6 +95,5 @@ public final class ModNetworking {
             context.server().execute(() -> QUICK_STACKS.quickStackFromButton(context.player())));
 
     TerminalSettingsNetworking.register();
-    ConfigSync.register();
   }
 }

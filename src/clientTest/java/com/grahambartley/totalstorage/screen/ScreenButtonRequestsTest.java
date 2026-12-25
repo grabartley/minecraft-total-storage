@@ -3,46 +3,52 @@ package com.grahambartley.totalstorage.screen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mockStatic;
 
-import com.grahambartley.totalstorage.config.ClientConfigMirror;
-import com.grahambartley.totalstorage.config.ClientPreferences;
-import com.grahambartley.totalstorage.config.ClientPreferencesStore;
-import com.grahambartley.totalstorage.config.ConfigBuilder;
+import com.grahambartley.shared.config.client.api.ClientSettings;
+import com.grahambartley.shared.config.client.api.SyncedSettings;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
-import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
 
 class ScreenButtonRequestsTest {
   private static final int SYNC_ID = 3;
 
-  @TempDir private Path folder;
+  private MockedStatic<SyncedSettings> server;
+  private MockedStatic<ClientSettings> client;
 
   @BeforeEach
-  @AfterEach
   void startWithNothingHeardFromTheServer() {
-    ClientConfigMirror.clear();
-    showSortButton(ClientPreferences.DEFAULT_SORT_BUTTON_VISIBLE);
+    server = mockStatic(SyncedSettings.class);
+    client = mockStatic(ClientSettings.class);
+    showSortButton(true);
+  }
+
+  @AfterEach
+  void releaseTheSettings() {
+    server.close();
+    client.close();
   }
 
   private void showSortButton(boolean visible) {
-    assertTrue(
-        ClientPreferencesStore.save(
-            folder.resolve("client.json"),
-            ClientPreferences.defaults().withSortButtonVisible(visible)));
+    client
+        .when(() -> ClientSettings.value(TotalStorageConfig.SORT_BUTTON_VISIBLE))
+        .thenReturn(visible);
   }
 
-  private static void serverAllows(boolean quickStack, boolean sort) {
-    ClientConfigMirror.accept(
-        ConfigBuilder.from(TotalStorageConfig.defaults())
-            .quickStackEnabled(quickStack)
-            .sortButtonEnabled(sort)
-            .build());
+  private void serverAllows(boolean quickStack, boolean sort) {
+    server.when(() -> SyncedSettings.received(TotalStorageConfig.SPEC)).thenReturn(true);
+    server
+        .when(() -> SyncedSettings.value(TotalStorageConfig.QUICK_STACK_ENABLED))
+        .thenReturn(quickStack);
+    server
+        .when(() -> SyncedSettings.value(TotalStorageConfig.SORT_BUTTON_ENABLED))
+        .thenReturn(sort);
   }
 
   @Test

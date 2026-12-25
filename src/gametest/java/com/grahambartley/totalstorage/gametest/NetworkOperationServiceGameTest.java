@@ -1,7 +1,5 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.config.ConfigBuilder;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.operation.NetworkOperationService;
 import com.grahambartley.totalstorage.operation.NetworkOperations;
@@ -30,14 +28,12 @@ public final class NetworkOperationServiceGameTest implements FabricGameTest {
     OperationGuards.cooldowns().clear();
     NetworkOperations.jobs().clear();
     NetworkOperations.confirmations().clear();
-    apply(
-        world,
-        ConfigBuilder.from(TotalStorageConfig.defaults()).expensiveOperationCooldownTicks(0));
+    ServerSettings.change(world, TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS, 0);
   }
 
   @AfterBatch(batchId = BATCH)
   public void restoreConfig(ServerWorld world) {
-    apply(world, ConfigBuilder.from(TotalStorageConfig.defaults()));
+    ServerSettings.restore(world, TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS);
     NetworkOperations.jobs().clear();
     NetworkOperations.confirmations().clear();
   }
@@ -71,9 +67,7 @@ public final class NetworkOperationServiceGameTest implements FabricGameTest {
   public void aLargeNetworkAsksBeforeItStarts(TestContext context) {
     scatteredNetwork(context);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    apply(
-        context.getWorld(),
-        ConfigBuilder.from(ServerConfigService.current()).largeOperationContainers(1));
+    ServerSettings.change(context.getWorld(), TotalStorageConfig.LARGE_OPERATION_CONTAINERS, 1);
     int syncId = NetworkOperationFixture.handlerOf(owner).syncId;
 
     OperationStart asked = operations.sortNetwork(owner, syncId);
@@ -85,10 +79,7 @@ public final class NetworkOperationServiceGameTest implements FabricGameTest {
     context.assertTrue(
         confirmed == OperationStart.STARTED, "Asking again should start it, got " + confirmed);
     NetworkOperations.jobs().cancel(context.getWorld().getServer(), terminalAt(context), owner);
-    apply(
-        context.getWorld(),
-        ConfigBuilder.from(ServerConfigService.current())
-            .largeOperationContainers(TotalStorageConfig.DEFAULT_LARGE_OPERATION_CONTAINERS));
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.LARGE_OPERATION_CONTAINERS);
     NetworkOperationFixture.finish(context, owner);
   }
 
@@ -99,9 +90,8 @@ public final class NetworkOperationServiceGameTest implements FabricGameTest {
   public void aRateLimitedRequestNeverReachesTheNetwork(TestContext context) {
     scatteredNetwork(context);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    apply(
-        context.getWorld(),
-        ConfigBuilder.from(ServerConfigService.current()).expensiveOperationCooldownTicks(200));
+    ServerSettings.change(
+        context.getWorld(), TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS, 200);
     int syncId = NetworkOperationFixture.handlerOf(owner).syncId;
     operations.consolidate(owner, syncId);
     NetworkOperations.jobs().cancel(context.getWorld().getServer(), terminalAt(context), owner);
@@ -114,9 +104,8 @@ public final class NetworkOperationServiceGameTest implements FabricGameTest {
     context.assertFalse(
         NetworkOperations.jobs().isRunning(terminalAt(context)),
         "A rate limited request must not start a job");
-    apply(
-        context.getWorld(),
-        ConfigBuilder.from(ServerConfigService.current()).expensiveOperationCooldownTicks(0));
+    ServerSettings.change(
+        context.getWorld(), TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS, 0);
     NetworkOperationFixture.finish(context, owner);
   }
 
@@ -151,9 +140,5 @@ public final class NetworkOperationServiceGameTest implements FabricGameTest {
   private static TerminalAddress terminalAt(TestContext context) {
     return TerminalAddress.of(
         context.getWorld(), context.getAbsolutePos(NetworkOperationFixture.TERMINAL));
-  }
-
-  private static void apply(ServerWorld world, ConfigBuilder config) {
-    ServerConfigService.update(world.getServer(), config.build());
   }
 }

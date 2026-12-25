@@ -21,6 +21,14 @@ class TagSetFileTest {
   private static final NetworkTagSet CASTLE =
       new NetworkTagSet(List.of(NetworkTag.custom("castle", "Castle", Set.of("minecraft:stone"))));
 
+  @ParameterizedTest
+  @ValueSource(strings = {"world", "world/."})
+  void aTagSetIsKeptInsideTheWorld(String world) {
+    assertEquals(
+        Path.of("world", "total-storage", "tag-sets", "base.json"),
+        TagSetFile.pathIn(Path.of(world), "base"));
+  }
+
   @Test
   void aTagSetSurvivesBeingWrittenAndReadBack(@TempDir Path folder) {
     final Path file = folder.resolve("sets").resolve("base.json");

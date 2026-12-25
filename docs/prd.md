@@ -400,15 +400,15 @@ An operator configures every behaviour from the console, with no client mod and 
 
 | ID | Requirement |
 |---|---|
-| CFG-1 | Server config is an immutable record persisted as JSON per world, not globally |
+| CFG-1 | Server config is persisted as JSON per world, not globally |
 | CFG-2 | A missing file yields defaults and writes them; a malformed file falls back, logs clearly, and is preserved rather than overwritten |
 | CFG-3 | Out-of-range values are clamped on load rather than rejected, so a bad edit never stops a server starting |
-| CFG-4 | Every setting is reachable from the command tree, rooted at `/totalstorage` with the alias `/ts`, with tab completion for names and values. Most sit under `config list`, `get`, `set`, and `reset`, with bare `config` listing them; container eligibility has its own verbs |
-| CFG-5 | Mutating config commands require permission level 2; console execution works for all of them |
+| CFG-4 | Every setting is reachable from the command tree, rooted at `/totalstorage` with the alias `/ts`, with tab completion for names and values. They sit under `config list`, `get`, `set`, and `reset`, with bare `config` listing them; container eligibility also has its own verbs for changing one block (ADR 0051) |
+| CFG-5 | Mutating config commands require permission level 2, in singleplayer too, and are hidden from anyone without it; console execution works for all of them |
 | CFG-6 | Value validation reports the valid range rather than silently clamping at the command |
 | CFG-7 | Config syncs to clients on join and on change |
 | CFG-8 | Every per-network setting reachable from the interface is also reachable by command, targeting a terminal by position |
-| CFG-9 | Every server-wide setting described in the settings model is editable from a Mod Menu screen, read-only for non-operators rather than hidden; a refused write says why rather than failing to parse; container eligibility overrides stay command-only, being a set keyed by block rather than one value (ADR 0019) |
+| CFG-9 | Every server-wide setting described in the settings model is editable from a Mod Menu screen, read-only for non-operators rather than hidden. The owner of a singleplayer world can edit them there with cheats off. Container eligibility overrides are a list of blocks on the same screen (ADR 0051) |
 | CFG-10 | Expensive operations are rate limited per player and per operation, with feedback naming the operation (ADR 0031) |
 | CFG-11 | Every server-to-client list payload is capped, and either paged or truncated, rather than built unbounded |
 | CFG-12 | Hitting a cap or budget logs once, not once per occurrence |
@@ -478,7 +478,7 @@ The server config sets the default mode for newly placed terminals, owner-locked
 | Enumerate a network's membership | Only if they may open it | Only if they may open it | Yes | Yes |
 | Change a network's settings by command | No | No | Own terminals | Any terminal |
 | Read server config, by command or screen | Yes | Yes | Yes | Yes |
-| Change server config, by command or screen | No | No | No | Yes, level 2 |
+| Change server config, by command or screen | No | No | No | Yes, level 2. A singleplayer world's owner can on the screen without it |
 | `/ts sort`, `/ts quickstack` | Yes | Yes | Yes | Yes |
 | Sort a container they have open | Yes | Yes | Yes | Yes |
 | Lock their own slots | Yes | Yes | Yes | Yes |

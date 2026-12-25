@@ -7,8 +7,6 @@ import com.grahambartley.totalstorage.access.TerminalAccessService;
 import com.grahambartley.totalstorage.access.TerminalTrustService;
 import com.grahambartley.totalstorage.access.TerminalViewers;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
-import com.grahambartley.totalstorage.config.ConfigBuilder;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
@@ -264,14 +262,13 @@ public final class TerminalAccessGameTest implements FabricGameTest {
 
   @GameTest(templateName = CONTAINER_PAD, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
   public void theServerDefaultDecidesWhatANewTerminalStartsAs(TestContext context) {
-    TotalStorageConfig original = ServerConfigService.current();
     setServerDefault(context, TerminalAccessMode.OPEN);
     ServerPlayerEntity owner = player(context);
 
     ownedBy(context, owner);
 
     TerminalAccessMode placed = terminal(context).settings().accessMode();
-    restore(context, original);
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE);
     context.assertTrue(
         placed == TerminalAccessMode.OPEN,
         "A server that has opened its terminals up should not need telling twice, got " + placed);
@@ -280,7 +277,6 @@ public final class TerminalAccessGameTest implements FabricGameTest {
 
   @GameTest(templateName = CONTAINER_PAD, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
   public void changingTheServerDefaultLeavesExistingTerminalsAlone(TestContext context) {
-    TotalStorageConfig original = ServerConfigService.current();
     ServerPlayerEntity owner = player(context);
     ServerPlayerEntity stranger = player(context);
     ownedBy(context, owner);
@@ -288,7 +284,7 @@ public final class TerminalAccessGameTest implements FabricGameTest {
     setServerDefault(context, TerminalAccessMode.OPEN);
 
     boolean strangerLetIn = access().allows(context.getWorld(), absolute(context), stranger);
-    restore(context, original);
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE);
     context.assertFalse(
         strangerLetIn,
         "A terminal placed before the default moved must keep the mode it was placed with");
@@ -315,7 +311,7 @@ public final class TerminalAccessGameTest implements FabricGameTest {
         .getOpList()
         .add(
             new OperatorEntry(
-                player.getGameProfile(), ServerConfigService.OP_PERMISSION_LEVEL, false));
+                player.getGameProfile(), TerminalAccessService.OPERATOR_LEVEL, false));
   }
 
   private static void deop(TestContext context, ServerPlayerEntity player) {
@@ -353,13 +349,8 @@ public final class TerminalAccessGameTest implements FabricGameTest {
   }
 
   private static void setServerDefault(TestContext context, TerminalAccessMode mode) {
-    ServerConfigService.update(
-        server(context),
-        ConfigBuilder.from(ServerConfigService.current()).defaultTerminalAccessMode(mode).build());
-  }
-
-  private static void restore(TestContext context, TotalStorageConfig original) {
-    ServerConfigService.update(server(context), original);
+    ServerSettings.change(
+        context.getWorld(), TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE, mode);
   }
 
   private static TerminalBlockEntity terminal(TestContext context) {

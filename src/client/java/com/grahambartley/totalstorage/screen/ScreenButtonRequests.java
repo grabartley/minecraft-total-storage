@@ -1,7 +1,8 @@
 package com.grahambartley.totalstorage.screen;
 
-import com.grahambartley.totalstorage.config.ClientConfigMirror;
-import com.grahambartley.totalstorage.config.ClientPreferencesStore;
+import com.grahambartley.shared.config.client.api.ClientSettings;
+import com.grahambartley.shared.config.client.api.SyncedSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.network.ModNetworkingClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
@@ -10,11 +11,11 @@ public final class ScreenButtonRequests {
   private ScreenButtonRequests() {}
 
   public static boolean isQuickStackOffered() {
-    return ClientConfigMirror.hasReceived();
+    return SyncedSettings.received(TotalStorageConfig.SPEC);
   }
 
   public static boolean isQuickStackAvailable() {
-    return ClientConfigMirror.current().quickStackEnabled();
+    return SyncedSettings.value(TotalStorageConfig.QUICK_STACK_ENABLED);
   }
 
   public static void sendQuickStack() {
@@ -24,15 +25,16 @@ public final class ScreenButtonRequests {
   }
 
   public static boolean isSortAvailable() {
-    return ClientConfigMirror.hasReceived() && ClientConfigMirror.current().sortButtonEnabled();
+    return SyncedSettings.received(TotalStorageConfig.SPEC)
+        && SyncedSettings.value(TotalStorageConfig.SORT_BUTTON_ENABLED);
   }
 
   public static boolean isSortOffered() {
-    return isSortAvailable() && ClientPreferencesStore.current().sortButtonVisible();
+    return isSortAvailable() && ClientSettings.value(TotalStorageConfig.SORT_BUTTON_VISIBLE);
   }
 
   public static boolean maySortBeOffered() {
-    return !ClientConfigMirror.hasReceived() || isSortOffered();
+    return !SyncedSettings.received(TotalStorageConfig.SPEC) || isSortOffered();
   }
 
   public static boolean sendSort(int syncId) {

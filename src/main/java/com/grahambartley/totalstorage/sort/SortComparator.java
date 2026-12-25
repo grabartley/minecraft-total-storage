@@ -1,7 +1,8 @@
 package com.grahambartley.totalstorage.sort;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.config.SortOrdering;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import java.util.Comparator;
 import java.util.Objects;
 
@@ -9,7 +10,7 @@ public final class SortComparator {
   private SortComparator() {}
 
   public static Comparator<SortCandidate> configured() {
-    return forOrdering(ServerConfigService.current().sortOrdering());
+    return forOrdering(WorldSettings.value(TotalStorageConfig.SORT_ORDERING));
   }
 
   public static Comparator<SortCandidate> forOrdering(SortOrdering ordering) {

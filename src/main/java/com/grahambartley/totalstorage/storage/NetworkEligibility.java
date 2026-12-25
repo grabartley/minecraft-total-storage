@@ -1,8 +1,9 @@
 package com.grahambartley.totalstorage.storage;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.TotalStorage;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.block.Block;
@@ -18,23 +19,22 @@ public final class NetworkEligibility {
   private static final TagKey<Block> NETWORK_INELIGIBLE =
       TagKey.of(RegistryKeys.BLOCK, Identifier.of(TotalStorage.MOD_ID, "network_ineligible"));
 
-  private final Supplier<TotalStorageConfig> config;
+  private final Supplier<Map<Identifier, Boolean>> overrides;
 
   public NetworkEligibility() {
-    this(ServerConfigService::current);
+    this(() -> WorldSettings.value(TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES));
   }
 
-  public NetworkEligibility(Supplier<TotalStorageConfig> config) {
-    this.config = Objects.requireNonNull(config, "config");
+  public NetworkEligibility(Supplier<Map<Identifier, Boolean>> overrides) {
+    this.overrides = Objects.requireNonNull(overrides, "overrides");
   }
 
   public boolean allowsBlockAt(World world, BlockPos pos) {
     Objects.requireNonNull(world, "world");
     Objects.requireNonNull(pos, "pos");
     final BlockState state = world.getBlockState(pos);
-    return config
+    return overrides
         .get()
-        .containerEligibilityOverrideFor(Registries.BLOCK.getId(state.getBlock()))
-        .orElse(!state.isIn(NETWORK_INELIGIBLE));
+        .getOrDefault(Registries.BLOCK.getId(state.getBlock()), !state.isIn(NETWORK_INELIGIBLE));
   }
 }

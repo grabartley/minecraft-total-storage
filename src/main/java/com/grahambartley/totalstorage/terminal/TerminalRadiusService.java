@@ -1,7 +1,8 @@
 package com.grahambartley.totalstorage.terminal;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.server.world.ServerWorld;
@@ -31,6 +32,6 @@ public final class TerminalRadiusService {
   }
 
   private static int serverMaximum() {
-    return ServerConfigService.current().maxTerminalRadius();
+    return WorldSettings.value(TotalStorageConfig.MAX_TERMINAL_RADIUS);
   }
 }

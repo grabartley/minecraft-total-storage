@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.operation;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.shared.config.api.WorldSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -28,7 +29,7 @@ public final class OperationGuards {
     if (player == null || player.getServer() == null) {
       return Optional.empty();
     }
-    final int cooldown = ServerConfigService.current().expensiveOperationCooldownTicks();
+    final int cooldown = WorldSettings.value(TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS);
     final long tick = player.getServer().getTicks();
     if (COOLDOWNS.claim(player.getUuid(), operation, tick, cooldown)) {
       return Optional.empty();

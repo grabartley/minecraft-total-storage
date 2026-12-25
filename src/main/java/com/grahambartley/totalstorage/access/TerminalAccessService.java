@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.access;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import com.grahambartley.totalstorage.terminal.TerminalLookup;
 import com.grahambartley.totalstorage.terminal.TerminalMessages;
@@ -14,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class TerminalAccessService {
+  public static final int OPERATOR_LEVEL = 2;
+
   private static final Logger LOGGER = LoggerFactory.getLogger(TerminalAccessService.class);
 
   private final TerminalViewers viewers;
@@ -71,7 +72,6 @@ public final class TerminalAccessService {
     if (player == null || player.getServer() == null) {
       return false;
     }
-    return player.getServer().getPermissionLevel(player.getGameProfile())
-        >= ServerConfigService.OP_PERMISSION_LEVEL;
+    return player.getServer().getPermissionLevel(player.getGameProfile()) >= OPERATOR_LEVEL;
   }
 }

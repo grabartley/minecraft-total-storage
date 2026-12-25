@@ -5,19 +5,18 @@ import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.text.Text;
 
-public enum TerminalAccessMode implements ConfigChoice {
+public enum TerminalAccessMode {
   OWNER,
   TRUSTED,
   OPEN;
 
-  @Override
   public String id() {
     return name().toLowerCase(Locale.ROOT);
   }
 
-  @Override
   public Text displayName() {
-    return Text.translatable("screen." + TotalStorage.MOD_ID + ".terminal.access." + id());
+    return Text.translatable(
+        "config." + TotalStorage.MOD_ID + ".defaults.defaultTerminalAccessMode." + id());
   }
 
   public static Optional<TerminalAccessMode> fromId(String id) {

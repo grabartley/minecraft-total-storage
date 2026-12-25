@@ -1,25 +1,26 @@
 package com.grahambartley.totalstorage.screenhandler;
 
-import com.grahambartley.totalstorage.config.ServerConfigChanges;
-import com.grahambartley.totalstorage.config.ServerConfigListener;
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.lifecycle.NextTick;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
 import net.minecraft.server.MinecraftServer;
 
-public final class TerminalPanelRefresh implements ServerConfigListener {
+public final class TerminalPanelRefresh {
   private static final Object PENDING = new Object();
 
+  private TerminalPanelRefresh() {}
+
   public static void register() {
-    ServerConfigChanges.subscribe(new TerminalPanelRefresh());
+    WorldSettings.onChange(
+        TotalStorageConfig.MAX_TERMINAL_RADIUS, (server, radius) -> refreshNextTick(server));
+    WorldSettings.onChange(
+        TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES,
+        (server, overrides) -> refreshNextTick(server));
   }
 
-  @Override
-  public void serverConfigChanged(MinecraftServer server, TotalStorageConfig config) {
-    if (server == null || config == null) {
-      return;
-    }
+  private static void refreshNextTick(MinecraftServer server) {
     NextTick.queue().submit(PENDING, () -> refreshEveryViewer(server));
   }
 
