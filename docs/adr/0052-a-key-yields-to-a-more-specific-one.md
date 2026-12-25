@@ -28,14 +28,16 @@ Quick stack and sort each have two sets of conditions:
 
 One set for the world alone and one for the screen alone was rejected. In the world the binding would be exactly as narrow as the other mod's key. That is a tie: both keys show in red, and which one works depends on the order Minecraft holds them in.
 
-Registering with no conditions was rejected too. The binding would then claim its key in screens where it does nothing, and tie with every vanilla key a player moves onto it.
+Registering with no conditions was rejected too. The binding would then lose its own screens to any key that applies in every screen, and tie with every vanilla key a player moves onto it.
 
 ## Consequences
 
-Deposit all, quick stack and sort work in their screens beside any other mod, unless that mod claims the same key for the same screen or a narrower one. No code names another mod.
+Deposit all, quick stack and sort work in their screens beside any other mod, unless that mod claims the same key for the same screen or a narrower one, or its conditions tie with ours, as a key that depends only on the held item does. No code names another mod.
 
 Accepted drawback: when another mod registers `V` or `B` through `controls` for the world, quick stack or sort needs a screen open, the inventory button or its command, until the player picks another key.
 
-Accepted drawback: a key with no conditions on `V` or `B` does not work in the world, and the controls screen does not mark it, because quick stack and sort are narrower. That covers every vanilla key a player moves there and every key from a mod that does not use `controls`. The player has to pick another key for one of them.
+Accepted drawback: a key with no conditions does not work where one of ours applies on the same key: in the terminal on `R`, in the world and the inventory on `V`, and in the world and every container screen on `B`. The controls screen does not mark it, because ours are narrower. That covers every vanilla key a player moves there and every key from a mod that does not use `controls`. The player has to pick another key for one of them.
 
 Accepted drawback: the controls screen marks quick stack or sort in red beside a key that applies in every screen, because their first sets of conditions tie. Quick stack and sort still get the press in their screens.
+
+Accepted drawback: if a player puts deposit all and sort on one key, deposit all gets it in the terminal and sort gets it everywhere else, and the controls screen does not mark them.

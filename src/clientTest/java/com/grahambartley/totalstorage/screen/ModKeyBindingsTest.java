@@ -42,6 +42,7 @@ class ModKeyBindingsTest {
   private static MockedStatic<MinecraftClient> running;
   private static KeyBinding worldPower;
   private static KeyBinding anyScreenTalk;
+  private static KeyBinding unconditioned;
 
   private enum Place {
     WORLD(null),
@@ -99,6 +100,7 @@ class ModKeyBindingsTest {
     ModKeyBindings.register();
     worldPower = anotherModsKey("power", Conditions.inWorld());
     anyScreenTalk = anotherModsKey("talk", Conditions.screen(Screen.class));
+    unconditioned = anotherModsKey("unconditioned");
   }
 
   @AfterAll
@@ -114,6 +116,7 @@ class ModKeyBindingsTest {
     when(CLIENT.player.getOffHandStack()).thenReturn(ItemStack.EMPTY);
     worldPower.setBoundKey(InputUtil.UNKNOWN_KEY);
     anyScreenTalk.setBoundKey(InputUtil.UNKNOWN_KEY);
+    unconditioned.setBoundKey(InputUtil.UNKNOWN_KEY);
     KeyBinding.updateKeysByCode();
     KeyBinding.unpressAll();
   }
@@ -159,8 +162,6 @@ class ModKeyBindingsTest {
 
   @ParameterizedTest(name = "{0} in {1}: {2}")
   @CsvSource({
-    "DEPOSIT_ALL, TERMINAL, true",
-    "DEPOSIT_ALL, INVENTORY, false",
     "QUICK_STACK, INVENTORY, true",
     "QUICK_STACK, CHEST, false",
     "SORT, TERMINAL, true",
@@ -168,13 +169,42 @@ class ModKeyBindingsTest {
     "SORT, CHEST, true",
     "SORT, CHAT, false"
   })
-  void anotherModsKeyForEveryScreenLeavesOurScreensAlone(
-      Action action, Place place, boolean applies) {
-    share(anyScreenTalk, action);
+  void aKeyForEveryScreenLeavesOurScreensAloneEvenWhenMinecraftWouldPickIt(
+      WorldKey ours, Place place, boolean applies) {
+    shareAsMinecraftsPick(anyScreenTalk, ours);
+    CLIENT.currentScreen = place.open();
+
+    assertEquals(applies, ours.action.applies());
+    assertEquals(!applies, matches(anyScreenTalk, ours.action));
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({"TERMINAL, true", "INVENTORY, false"})
+  void aKeyForEveryScreenLeavesDepositAllInTheTerminal(Place place, boolean applies) {
+    share(anyScreenTalk, Action.DEPOSIT_ALL);
+    CLIENT.currentScreen = place.open();
+
+    assertEquals(applies, Action.DEPOSIT_ALL.applies());
+    assertEquals(!applies, matches(anyScreenTalk, Action.DEPOSIT_ALL));
+  }
+
+  @ParameterizedTest(name = "{0} in {1}: {2}")
+  @CsvSource({
+    "DEPOSIT_ALL, WORLD, false",
+    "DEPOSIT_ALL, TERMINAL, true",
+    "QUICK_STACK, WORLD, true",
+    "QUICK_STACK, INVENTORY, true",
+    "QUICK_STACK, CHEST, false",
+    "SORT, WORLD, true",
+    "SORT, CHEST, true",
+    "SORT, CHAT, false"
+  })
+  void aKeyWithNoConditionsWorksOnlyWhereOursDoesNot(Action action, Place place, boolean applies) {
+    share(unconditioned, action);
     CLIENT.currentScreen = place.open();
 
     assertEquals(applies, action.applies());
-    assertEquals(!applies, anyScreenTalk.matchesKey(action.key.getCode(), SCAN_CODE));
+    assertEquals(!applies, matches(unconditioned, action));
   }
 
   @ParameterizedTest
@@ -206,11 +236,21 @@ class ModKeyBindingsTest {
     assertTrue(worldPower.wasPressed());
   }
 
-  private static KeyBinding anotherModsKey(String name, Condition condition) {
+  private static KeyBinding anotherModsKey(String name, Condition... conditions) {
     return Controls.register(
         new KeyBinding(
             "key.another-mod." + name, GLFW.GLFW_KEY_UNKNOWN, "key.categories.another-mod"),
-        condition);
+        conditions);
+  }
+
+  private static boolean matches(KeyBinding theirs, Action action) {
+    return theirs.matchesKey(action.key.getCode(), SCAN_CODE);
+  }
+
+  private static void shareAsMinecraftsPick(KeyBinding theirs, WorldKey ours) {
+    ours.binding.get().setBoundKey(InputUtil.UNKNOWN_KEY);
+    share(theirs, ours.action);
+    ours.binding.get().setBoundKey(ours.action.key);
   }
 
   private static void share(KeyBinding theirs, Action action) {
