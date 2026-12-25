@@ -30,6 +30,16 @@ mod {
 	neverBundledModIds.add 'total-storage_gametest'
 }
 
+configurations {
+	clientTestImplementation.extendsFrom testImplementation
+}
+
+sourceSets {
+	clientTest {
+		runtimeClasspath = output + configurations.clientTestRuntimeClasspath + sourceSets.client.runtimeClasspath + sourceSets.test.output
+	}
+}
+
 dependencies {
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
