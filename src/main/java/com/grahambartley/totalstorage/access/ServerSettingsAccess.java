@@ -30,13 +30,16 @@ public final class ServerSettingsAccess {
         player);
   }
 
+  public static boolean mayEdit(boolean operator, boolean dedicated, boolean host) {
+    return operator || (!dedicated && host);
+  }
+
   private static boolean decide(
       boolean operator, @Nullable MinecraftServer server, @Nullable ServerPlayerEntity player) {
     if (server == null || player == null) {
       return operator;
     }
     final GameProfile profile = player.getGameProfile();
-    return ServerSettingsAccessRule.mayEdit(
-        operator, server.isDedicated(), profile != null && server.isHost(profile));
+    return mayEdit(operator, server.isDedicated(), profile != null && server.isHost(profile));
   }
 }

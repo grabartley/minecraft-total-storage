@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.command;
 
-import com.grahambartley.totalstorage.tag.TagSkipSummary;
 import com.grahambartley.totalstorage.tag.TagSkips;
 import com.grahambartley.totalstorage.text.CountedNoun;
 import net.minecraft.text.Text;
@@ -44,7 +43,7 @@ public final class TagSetMessages {
             "Brought %s across and skipped %s: %s",
             CountedNoun.TAGS.of(imported),
             skips.total(),
-            TagSkipSummary.of(skips));
+            skips.describe());
   }
 
   public static Text importedNothing(TagSkips skips) {
@@ -54,7 +53,7 @@ public final class TagSetMessages {
             "imported.all-skipped",
             "Skipped every one of the %s: %s",
             CountedNoun.TAGS.of(skips.total()),
-            TagSkipSummary.of(skips));
+            skips.describe());
   }
 
   public static Text transferRefused() {

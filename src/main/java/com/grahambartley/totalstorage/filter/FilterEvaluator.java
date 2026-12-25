@@ -28,7 +28,31 @@ public final class FilterEvaluator {
     if (!matchesAnyModId(candidate.modId(), query.modIdTerms())) {
       return MatchStrength.NONE;
     }
-    return SearchRanking.of(candidate, query, filter.fuzzy());
+    return rankOf(candidate, query, filter.fuzzy());
+  }
+
+  private static MatchStrength rankOf(FilterCandidate candidate, SearchQuery query, boolean fuzzy) {
+    MatchStrength weakest = MatchStrength.EXACT;
+    for (final String term : query.nameTerms()) {
+      final MatchStrength strength = termStrength(candidate, term, fuzzy);
+      if (strength.compareTo(weakest) > 0) {
+        weakest = strength;
+      }
+    }
+    return weakest;
+  }
+
+  private static MatchStrength termStrength(FilterCandidate candidate, String term, boolean fuzzy) {
+    if (FilterText.hasNamespace(term)) {
+      return MatchStrength.literal(candidate.identifier(), term);
+    }
+    return MatchStrength.best(
+        nameStrength(candidate.displayName(), term, fuzzy),
+        nameStrength(candidate.path(), term, fuzzy));
+  }
+
+  private static MatchStrength nameStrength(String name, String term, boolean fuzzy) {
+    return fuzzy ? MatchStrength.of(name, term) : MatchStrength.literal(name, term);
   }
 
   private static boolean matchesAnyTag(Set<String> tags, String term) {

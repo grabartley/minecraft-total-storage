@@ -4,8 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.totalstorage.index.NetworkIndex;
 import com.grahambartley.totalstorage.index.NetworkIndexBuilder;
-import com.grahambartley.totalstorage.index.NetworkIndexOrdering;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
+import com.grahambartley.totalstorage.index.NetworkIndexEntry;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -93,10 +92,10 @@ class ContainerOccupancyTest {
         .add("cobblestone", 64L, COBBLE_CHEST)
         .add("cobblestone", 32L, MIXED_CHEST)
         .add("torch", 8L, MIXED_CHEST)
-        .build(NetworkIndexOrdering.byKey(Function.identity()));
+        .build(NetworkIndexEntry.byKey(Function.identity()));
   }
 
   private static StorageOrigin at(int x) {
-    return new BlockStorageOrigin(OVERWORLD, new BlockPos(x, 64, 0));
+    return new StorageOrigin(OVERWORLD, new BlockPos(x, 64, 0));
   }
 }

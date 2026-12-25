@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Objects;
 import net.minecraft.client.font.TextHandler;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.text.OrderedText;
@@ -12,38 +11,30 @@ import net.minecraft.util.Language;
 import net.minecraft.util.math.MathHelper;
 
 public final class TrimmedText {
+  private static final StringVisitable ELLIPSIS = StringVisitable.plain("...");
+
   private TrimmedText() {}
 
   public static OrderedText toWidth(TextRenderer textRenderer, Text text, int width) {
-    return Language.getInstance().reorder(EllipsisTrim.toWidth(text, width, roomOf(textRenderer)));
+    Objects.requireNonNull(text, "text");
+    return Language.getInstance().reorder(trim(textRenderer.getTextHandler(), text, width));
   }
 
-  public static List<OrderedText> toLines(
-      TextRenderer textRenderer, String text, int width, int maxLines) {
-    return Language.getInstance()
-        .reorder(EllipsisTrim.toLines(text, width, maxLines, roomOf(textRenderer)));
+  private static StringVisitable trim(TextHandler handler, StringVisitable text, int width) {
+    if (width <= 0) {
+      return StringVisitable.EMPTY;
+    }
+    if (widthOf(handler, text) <= width) {
+      return text;
+    }
+    final int kept = width - widthOf(handler, ELLIPSIS);
+    if (kept <= 0) {
+      return StringVisitable.EMPTY;
+    }
+    return StringVisitable.concat(handler.trimToWidth(text, kept, Style.EMPTY), ELLIPSIS);
   }
 
-  private static EllipsisTrim.TextRoom roomOf(TextRenderer textRenderer) {
-    return new HandlerRoom(textRenderer.getTextHandler());
-  }
-
-  record HandlerRoom(TextHandler handler) implements EllipsisTrim.TextRoom {
-    @Override
-    public int widthOf(StringVisitable text) {
-      return MathHelper.ceil(handler.getWidth(text));
-    }
-
-    @Override
-    public StringVisitable trimmedTo(StringVisitable text, int width) {
-      return handler.trimToWidth(text, width, Style.EMPTY);
-    }
-
-    @Override
-    public List<Integer> lineStarts(String text, int width) {
-      final List<Integer> starts = new ArrayList<>();
-      handler.wrapLines(text, width, Style.EMPTY, false, (style, start, end) -> starts.add(start));
-      return starts;
-    }
+  private static int widthOf(TextHandler handler, StringVisitable text) {
+    return MathHelper.ceil(handler.getWidth(text));
   }
 }

@@ -2,10 +2,12 @@ package com.grahambartley.totalstorage.operation;
 
 import com.grahambartley.totalstorage.filter.FilterCandidateFactory;
 import com.grahambartley.totalstorage.index.NetworkIndex;
+import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
 import com.grahambartley.totalstorage.storage.StorageProviderResolver;
+import com.grahambartley.totalstorage.terminal.TerminalLookup;
 import com.grahambartley.totalstorage.terminal.TerminalSettings;
 import java.util.HashMap;
 import java.util.List;
@@ -23,7 +25,7 @@ public final class DepositPlan {
   private final StorageProviderResolver resolver;
   private final Map<StorageOrigin, Optional<Storage<ItemVariant>>> storages = new HashMap<>();
 
-  DepositPlan(
+  private DepositPlan(
       ServerWorld world,
       BlockPos terminal,
       TerminalSettings settings,
@@ -37,6 +39,19 @@ public final class DepositPlan {
         new DepositOrder<>(
             terminal, containers, settings, new ContainerOccupancy<>(index), candidates::of);
     this.resolver = Objects.requireNonNull(resolver, "resolver");
+  }
+
+  public static DepositPlan of(ServerWorld world, BlockPos terminal, NetworkMembership network) {
+    Objects.requireNonNull(terminal, "terminal");
+    Objects.requireNonNull(network, "network");
+    return new DepositPlan(
+        world,
+        terminal,
+        TerminalLookup.settingsAt(world, terminal).orElseGet(TerminalSettings::defaults),
+        network.containersByPosition(),
+        network.index(),
+        new StorageProviderResolver(),
+        new FilterCandidateFactory());
   }
 
   public List<StorageOrigin> destinationsFor(ItemVariant variant) {

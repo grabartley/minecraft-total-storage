@@ -24,8 +24,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class StorageProviderTest {
   private static final RegistryKey<World> OVERWORLD =
       RegistryKey.of(RegistryKeys.WORLD, Identifier.of("minecraft", "overworld"));
-  private static final StorageOrigin ORIGIN =
-      new BlockStorageOrigin(OVERWORLD, new BlockPos(0, 64, 0));
+  private static final StorageOrigin ORIGIN = new StorageOrigin(OVERWORLD, new BlockPos(0, 64, 0));
 
   private static StorageProvider providerOver(Storage<ItemVariant> storage) {
     return new StorageProvider(ORIGIN, storage, ContainerRole.DEFAULT);

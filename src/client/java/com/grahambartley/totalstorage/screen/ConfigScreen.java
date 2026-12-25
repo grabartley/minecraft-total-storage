@@ -1,6 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
-import com.grahambartley.totalstorage.access.ServerSettingsAccessRule;
+import com.grahambartley.totalstorage.access.ServerSettingsAccess;
 import com.grahambartley.totalstorage.config.ClientConfigMirror;
 import com.grahambartley.totalstorage.config.ClientPreferences;
 import com.grahambartley.totalstorage.config.ClientPreferencesStore;
@@ -54,7 +54,7 @@ public final class ConfigScreen extends Screen {
       return false;
     }
     final boolean ownsTheWorld = client.isInSingleplayer();
-    return ServerSettingsAccessRule.mayEdit(
+    return ServerSettingsAccess.mayEdit(
         client.player.hasPermissionLevel(ServerConfigService.OP_PERMISSION_LEVEL),
         !ownsTheWorld,
         ownsTheWorld);

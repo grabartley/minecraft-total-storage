@@ -4,6 +4,7 @@ import com.grahambartley.totalstorage.ModSounds;
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import java.util.OptionalInt;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -12,6 +13,16 @@ import net.minecraft.util.math.BlockPos;
 
 public final class TerminalOpener {
   private TerminalOpener() {}
+
+  public static void register() {
+    ServerLivingEntityEvents.AFTER_DEATH.register(
+        (entity, damageSource) -> {
+          if (entity instanceof ServerPlayerEntity player
+              && player.currentScreenHandler instanceof TerminalSettingsHost) {
+            player.closeHandledScreen();
+          }
+        });
+  }
 
   public static TerminalOpenState open(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
     final TerminalOpenState state = TerminalOpenGuard.checkForOpening(world, pos, player);

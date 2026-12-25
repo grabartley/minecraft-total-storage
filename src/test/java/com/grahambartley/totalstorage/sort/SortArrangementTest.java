@@ -2,6 +2,7 @@ package com.grahambartley.totalstorage.sort;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.config.SortOrdering;
@@ -11,10 +12,15 @@ import com.grahambartley.totalstorage.transaction.OperationResult;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class SortArrangementTest {
   private static final int STACK = 64;
@@ -22,7 +28,7 @@ class SortArrangementTest {
   private static final Comparator<SortCandidate> BY_REGISTRY_ID =
       SortComparator.forOrdering(SortOrdering.REGISTRY_ID);
 
-  private static final SortCandidates<String> CANDIDATES =
+  private static final BiFunction<String, Long, SortCandidate> CANDIDATES =
       (variant, count) -> TestCandidates.of(PresetTag.STONE, variant, "", variant, count, STACK);
 
   private static List<FakeSlot> container(int slots) {
@@ -161,5 +167,130 @@ class SortArrangementTest {
 
     assertTrue(result.rolledBack());
     assertEquals(4L, totalIn(slots));
+  }
+
+  @Test
+  void mergingOverflowsIntoAFullStackAndARemainder() {
+    assertEquals(
+        List.of("minecraft:cobblestone x64", "minecraft:cobblestone x26"),
+        stacksOf(
+            planFor(
+                holding("minecraft:cobblestone", 60L, "minecraft:cobblestone", 30L),
+                SortOrdering.REGISTRY_ID)));
+  }
+
+  @Test
+  void differentVariantsAreNeverMergedAndFollowTheOrderingRatherThanTheirSlots() {
+    assertEquals(
+        List.of("minecraft:andesite x10", "minecraft:cobblestone x10"),
+        stacksOf(
+            planFor(
+                holding("minecraft:cobblestone", 10L, "minecraft:andesite", 10L),
+                SortOrdering.REGISTRY_ID)));
+  }
+
+  @Test
+  void categoryOutranksIdentifierSoItemsStayGroupedByPreset() {
+    assertEquals(
+        List.of("minecraft:oak_log x1", "minecraft:andesite x1"),
+        stacksOf(
+            planFor(
+                holding("minecraft:andesite", 1L, "minecraft:oak_log", 1L),
+                SortOrdering.REGISTRY_ID)));
+  }
+
+  @Test
+  void aMergedItemRespectsItsOwnStackLimitRatherThanSixtyFour() {
+    assertEquals(
+        List.of("minecraft:golden_apple x16", "minecraft:golden_apple x4"),
+        stacksOf(
+            planFor(
+                holding("minecraft:golden_apple", 10L, "minecraft:golden_apple", 10L),
+                SortOrdering.REGISTRY_ID)));
+  }
+
+  @ParameterizedTest
+  @EnumSource(SortOrdering.class)
+  void everyOrderingConservesEachItemWithoutNeedingMoreStacks(SortOrdering ordering) {
+    SortPlan<String> plan = planFor(messy(), ordering);
+
+    Map<String, Long> kept =
+        plan.stacks().stream()
+            .collect(
+                Collectors.groupingBy(
+                    SortHolding::variant, Collectors.summingLong(SortHolding::count)));
+    assertEquals(
+        Map.of(
+            "minecraft:cobblestone", 80L, "minecraft:oak_log", 5L, "minecraft:golden_apple", 23L),
+        kept);
+    assertEquals(108L, plan.total());
+    assertTrue(plan.size() <= messy().size());
+  }
+
+  @ParameterizedTest
+  @EnumSource(SortOrdering.class)
+  void arrangingAnArrangementChangesNothing(SortOrdering ordering) {
+    SortPlan<String> once = planFor(messy(), ordering);
+    List<FakeSlot> arranged = container(once.size());
+    for (int slot = 0; slot < once.size(); slot++) {
+      arranged.get(slot).set(once.stacks().get(slot).variant(), once.stacks().get(slot).count());
+    }
+
+    assertEquals(stacksOf(once), stacksOf(planFor(arranged, ordering)));
+  }
+
+  @Test
+  void aPlanCannotBeChangedByCallers() {
+    SortPlan<String> plan = planFor(messy(), SortOrdering.REGISTRY_ID);
+
+    assertThrows(UnsupportedOperationException.class, () -> plan.stacks().remove(0));
+  }
+
+  @Test
+  void arrangingWithoutSlotsOrAnOrderingIsRejected() {
+    List<FakeSlot> slots = container(1);
+
+    assertThrows(
+        NullPointerException.class,
+        () -> SortArrangement.of(null, STACK, CANDIDATES, BY_REGISTRY_ID));
+    assertThrows(
+        NullPointerException.class, () -> SortArrangement.of(slots, STACK, CANDIDATES, null));
+  }
+
+  private static List<FakeSlot> messy() {
+    List<FakeSlot> slots = container(5);
+    slots.get(0).set("minecraft:cobblestone", 40L);
+    slots.get(1).set("minecraft:oak_log", 5L);
+    slots.get(2).set("minecraft:cobblestone", 40L);
+    slots.get(3).set("minecraft:golden_apple", 7L);
+    slots.get(4).set("minecraft:golden_apple", 16L);
+    return slots;
+  }
+
+  private static List<FakeSlot> holding(
+      String first, long firstCount, String second, long secondCount) {
+    List<FakeSlot> slots = container(2);
+    slots.get(0).set(first, firstCount);
+    slots.get(1).set(second, secondCount);
+    return slots;
+  }
+
+  private static SortPlan<String> planFor(List<FakeSlot> slots, SortOrdering ordering) {
+    return SortArrangement.of(
+        slots, STACK, SortArrangementTest::catalogued, SortComparator.forOrdering(ordering));
+  }
+
+  private static SortCandidate catalogued(String variant, long count) {
+    return switch (variant) {
+      case "minecraft:oak_log" ->
+          TestCandidates.of(PresetTag.WOOD, variant, "", variant, count, STACK);
+      case "minecraft:golden_apple" ->
+          TestCandidates.of(PresetTag.FOOD, variant, "", variant, count, 16);
+      default -> TestCandidates.of(PresetTag.STONE, variant, "", variant, count, STACK);
+    };
+  }
+
+  private static List<String> stacksOf(SortPlan<String> plan) {
+    return plan.stacks().stream().map(stack -> stack.variant() + " x" + stack.count()).toList();
   }
 }

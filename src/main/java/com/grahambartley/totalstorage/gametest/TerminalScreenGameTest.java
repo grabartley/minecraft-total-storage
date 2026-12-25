@@ -7,7 +7,6 @@ import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
 import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
 import com.grahambartley.totalstorage.screenhandler.TerminalOpenData;
-import com.grahambartley.totalstorage.screenhandler.TerminalOpenDataCodec;
 import com.grahambartley.totalstorage.screenhandler.TerminalPermission;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenFactory;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenHandler;
@@ -279,7 +278,7 @@ public final class TerminalScreenGameTest implements FabricGameTest {
   private static int openPayloadSize(TestContext context, ServerPlayerEntity player) {
     RegistryByteBuf buffer =
         new RegistryByteBuf(Unpooled.buffer(), context.getWorld().getRegistryManager());
-    TerminalOpenDataCodec.INSTANCE.encode(buffer, openDataFor(context, player));
+    TerminalOpenData.CODEC.encode(buffer, openDataFor(context, player));
     return buffer.readableBytes();
   }
 

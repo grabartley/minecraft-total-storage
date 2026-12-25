@@ -72,7 +72,8 @@ public final class TagAssignmentPrompt {
   }
 
   public static HintLine bulkKeys(int matching) {
-    return HintLine.of(HintLine.key("shift"), HintLine.words(TagText.bulkHint(matching)));
+    return HintLine.of(
+        HintLine.key("shift"), HintLine.words(TerminalScreenText.tagBulkHint(matching)));
   }
 
   private void drawRows(

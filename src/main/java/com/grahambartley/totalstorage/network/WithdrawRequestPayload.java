@@ -2,10 +2,10 @@ package com.grahambartley.totalstorage.network;
 
 import com.grahambartley.totalstorage.TotalStorage;
 import com.grahambartley.totalstorage.lock.LockedSlots;
-import com.grahambartley.totalstorage.operation.ItemStackLimits;
 import com.grahambartley.totalstorage.operation.WithdrawDestination;
 import java.util.Objects;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.minecraft.item.Item;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
@@ -15,7 +15,7 @@ public record WithdrawRequestPayload(
     int syncId, ItemVariant variant, int amount, WithdrawDestination destination)
     implements CustomPayload {
 
-  public static final int MAX_AMOUNT = LockedSlots.SLOT_COUNT * ItemStackLimits.MAX_STACK_SIZE;
+  public static final int MAX_AMOUNT = LockedSlots.SLOT_COUNT * Item.MAX_MAX_COUNT;
 
   public static final CustomPayload.Id<WithdrawRequestPayload> ID =
       new CustomPayload.Id<>(Identifier.of(TotalStorage.MOD_ID, "withdraw_request"));

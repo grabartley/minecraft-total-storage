@@ -64,8 +64,8 @@ loom {
 
 sourceSets {
 	clientTest {
-		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
-		runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output
+		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output + sourceSets.test.output
+		runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output + sourceSets.test.output
 	}
 }
 
@@ -88,11 +88,13 @@ dependencies {
 	testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
 	testImplementation "com.puppycrawl.tools:checkstyle:${project.checkstyle_version}"
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 	testImplementation 'org.mockito:mockito-core:5.10.0'
 	testImplementation 'org.mockito:mockito-junit-jupiter:5.10.0'
 
 	clientTestImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
 	clientTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	clientTestImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 	clientTestImplementation 'org.mockito:mockito-core:5.10.0'
 	clientTestImplementation 'org.mockito:mockito-junit-jupiter:5.10.0'
 }

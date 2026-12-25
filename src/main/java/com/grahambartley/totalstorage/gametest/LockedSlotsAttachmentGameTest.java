@@ -1,5 +1,6 @@
 package com.grahambartley.totalstorage.gametest;
 
+import com.grahambartley.totalstorage.lock.LockToggleOutcome;
 import com.grahambartley.totalstorage.lock.LockedSlots;
 import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
 import java.util.List;
@@ -17,6 +18,8 @@ public final class LockedSlotsAttachmentGameTest implements FabricGameTest {
   private static final String BATCH = "locked-slots";
   private static final int TICK_LIMIT = 20;
   private static final int LOCKED_SLOT = 3;
+  private static final int FIRST_ARMOUR_SLOT = 36;
+  private static final int OFFHAND_SLOT = 40;
   private static final List<Integer> SPREAD = List.of(0, LOCKED_SLOT, 35);
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -118,32 +121,6 @@ public final class LockedSlotsAttachmentGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void togglingASlotStoresTheNewSetOnThePlayer(TestContext context) {
-    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-
-    LockedSlotsAttachment.toggle(player, LOCKED_SLOT);
-    boolean lockedAfterFirstToggle = LockedSlotsAttachment.get(player).isLocked(LOCKED_SLOT);
-    LockedSlotsAttachment.toggle(player, LOCKED_SLOT);
-
-    context.assertTrue(lockedAfterFirstToggle, "The first toggle should lock the slot");
-    context.assertTrue(
-        LockedSlotsAttachment.get(player).isEmpty(), "The second toggle should unlock it again");
-    disconnectAndComplete(context, player);
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aSlotBeyondTheMainInventoryIsNeverStoredOnThePlayer(TestContext context) {
-    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-
-    LockedSlotsAttachment.toggle(player, LockedSlots.LAST_SLOT + 1);
-
-    context.assertTrue(
-        LockedSlotsAttachment.get(player).isEmpty(),
-        "Armour and offhand slots are out of range and should never be stored");
-    disconnectAndComplete(context, player);
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void theLockableRangeCoversTheMainInventoryAndNothingElse(TestContext context) {
     ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 
@@ -160,6 +137,98 @@ public final class LockedSlotsAttachmentGameTest implements FabricGameTest {
     context.assertTrue(
         player.getInventory().offHand.stream().allMatch(ItemStack::isEmpty),
         "The lockable range should stop before the offhand");
+    disconnectAndComplete(context, player);
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void togglingAnEmptySlotLocksItOnThePlayer(TestContext context) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+
+    LockToggleOutcome outcome = LockedSlotsAttachment.toggle(player, LOCKED_SLOT);
+
+    context.assertTrue(
+        outcome == LockToggleOutcome.LOCKED, "First toggle should lock but reported " + outcome);
+    context.assertTrue(
+        LockedSlotsAttachment.get(player).isLocked(LOCKED_SLOT),
+        "The lock should be readable from the player straight away");
+    disconnectAndComplete(context, player);
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void togglingTheSameSlotAgainUnlocksIt(TestContext context) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    LockedSlotsAttachment.toggle(player, LOCKED_SLOT);
+
+    LockToggleOutcome outcome = LockedSlotsAttachment.toggle(player, LOCKED_SLOT);
+
+    context.assertTrue(
+        outcome == LockToggleOutcome.UNLOCKED,
+        "Second toggle should unlock but reported " + outcome);
+    context.assertTrue(
+        LockedSlotsAttachment.get(player).isEmpty(),
+        "Unlocking the only locked slot should leave nothing locked");
+    disconnectAndComplete(context, player);
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anArmourSlotIndexIsRejectedAndLeavesExistingLocksAlone(TestContext context) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    LockedSlotsAttachment.set(player, LockedSlots.of(List.of(2, 7)));
+
+    LockToggleOutcome outcome = LockedSlotsAttachment.toggle(player, FIRST_ARMOUR_SLOT);
+
+    context.assertTrue(
+        outcome == LockToggleOutcome.REJECTED,
+        "Armour is outside the lockable range but reported " + outcome);
+    context.assertTrue(
+        LockedSlotsAttachment.get(player).equals(LockedSlots.of(List.of(2, 7))),
+        "A rejected toggle must not disturb the locks the player already had");
+    disconnectAndComplete(context, player);
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anOffhandSlotIndexIsRejected(TestContext context) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+
+    LockToggleOutcome outcome = LockedSlotsAttachment.toggle(player, OFFHAND_SLOT);
+
+    context.assertTrue(
+        outcome == LockToggleOutcome.REJECTED,
+        "The offhand is outside the lockable range but reported " + outcome);
+    context.assertTrue(
+        LockedSlotsAttachment.get(player).isEmpty(), "A rejected toggle must lock nothing");
+    disconnectAndComplete(context, player);
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aForgedIndexFarOutsideTheInventoryIsRejected(TestContext context) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+
+    context.assertTrue(
+        LockedSlotsAttachment.toggle(player, Integer.MAX_VALUE) == LockToggleOutcome.REJECTED,
+        "A huge index should be rejected");
+    context.assertTrue(
+        LockedSlotsAttachment.toggle(player, -1) == LockToggleOutcome.REJECTED,
+        "A negative index should be rejected");
+    context.assertTrue(
+        LockedSlotsAttachment.get(player).isEmpty(), "Forged indices must lock nothing");
+    disconnectAndComplete(context, player);
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void everySlotTheInventoryOffersCanBeLocked(TestContext context) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+
+    for (int slot = LockedSlots.FIRST_SLOT; slot <= LockedSlots.LAST_SLOT; slot++) {
+      context.assertTrue(
+          LockedSlotsAttachment.toggle(player, slot) == LockToggleOutcome.LOCKED,
+          "Slot " + slot + " should be lockable");
+    }
+
+    context.assertEquals(
+        LockedSlotsAttachment.get(player).count(),
+        LockedSlots.SLOT_COUNT,
+        "Every inventory slot should end up locked");
     disconnectAndComplete(context, player);
   }
 

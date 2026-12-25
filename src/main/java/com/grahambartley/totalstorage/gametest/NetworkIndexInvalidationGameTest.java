@@ -1,23 +1,26 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.index.NetworkIndexSession;
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
+import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
 import com.grahambartley.totalstorage.storage.ContainerDiscoveryScan;
 import com.grahambartley.totalstorage.storage.ScanRegion;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 public final class NetworkIndexInvalidationGameTest implements FabricGameTest {
@@ -36,7 +39,7 @@ public final class NetworkIndexInvalidationGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void dropListenersLeftBehindByEarlierBatches(ServerWorld world) {
-    ContainerMutations.registry().clear();
+    ContainerMutationRegistry.shared().clear();
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
@@ -51,6 +54,41 @@ public final class NetworkIndexInvalidationGameTest implements FabricGameTest {
     long diamonds = session.index().countOf(ItemVariant.of(Items.DIAMOND));
     context.assertTrue(
         diamonds == 5L, "Hand placement should reach the listing, found " + diamonds);
+    session.end();
+    context.complete();
+  }
+
+  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
+  public void stacksDifferingOnlyByComponentsStaySeparateEntries(TestContext context) {
+    ItemStack named = new ItemStack(Items.DIAMOND_SWORD);
+    named.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Sting"));
+    stockBarrel(context, WATCHED, new ItemStack(Items.DIAMOND_SWORD), named);
+    NetworkIndexSession<ItemVariant> session = poweredSession(context);
+
+    int variants = session.index().variantCount();
+
+    context.assertTrue(
+        variants == 2, "A renamed sword should not merge with a plain one, found " + variants);
+    session.end();
+    context.complete();
+  }
+
+  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
+  public void entriesAreOrderedByRegistryIdentifier(TestContext context) {
+    stockBarrel(
+        context,
+        WATCHED,
+        new ItemStack(Items.TORCH, 5),
+        new ItemStack(Items.DIAMOND, 12),
+        new ItemStack(Items.COBBLESTONE, 64));
+    NetworkIndexSession<ItemVariant> session = poweredSession(context);
+
+    List<Item> ordered =
+        session.index().entries().stream().map(entry -> entry.variant().getItem()).toList();
+
+    context.assertTrue(
+        ordered.equals(List.of(Items.COBBLESTONE, Items.DIAMOND, Items.TORCH)),
+        "Expected registry identifier order, found " + ordered);
     session.end();
     context.complete();
   }
@@ -152,14 +190,14 @@ public final class NetworkIndexInvalidationGameTest implements FabricGameTest {
     NetworkIndexSession<ItemVariant> session = poweredSession(context);
     session.index();
     context.assertTrue(
-        ContainerMutations.registry().isWatched(originOf(context, WATCHED)),
+        ContainerMutationRegistry.shared().isWatched(originOf(context, WATCHED)),
         "A powered terminal should be listening");
 
     session.end();
 
     context.assertTrue(
-        !ContainerMutations.registry().isWatched(originOf(context, WATCHED))
-            && !ContainerMutations.registry().isWatched(originOf(context, ALSO_WATCHED)),
+        !ContainerMutationRegistry.shared().isWatched(originOf(context, WATCHED))
+            && !ContainerMutationRegistry.shared().isWatched(originOf(context, ALSO_WATCHED)),
         "An unpowered terminal should be listening to nothing");
     context.assertTrue(session.index().isEmpty(), "An unpowered terminal should hold no index");
     context.complete();
@@ -192,13 +230,13 @@ public final class NetworkIndexInvalidationGameTest implements FabricGameTest {
 
   private static AtomicInteger countMutationsOf(TestContext context, BlockPos pos) {
     AtomicInteger mutations = new AtomicInteger();
-    ContainerMutations.registry()
+    ContainerMutationRegistry.shared()
         .watch(originOf(context, pos), origin -> mutations.incrementAndGet());
     return mutations;
   }
 
   private static StorageOrigin originOf(TestContext context, BlockPos pos) {
-    return BlockStorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
+    return StorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
   }
 
   private static void stockBarrel(TestContext context, BlockPos pos, ItemStack... stacks) {

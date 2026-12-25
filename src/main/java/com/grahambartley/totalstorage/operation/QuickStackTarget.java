@@ -6,6 +6,7 @@ import com.grahambartley.totalstorage.storage.ContainerAssignment;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
 import com.grahambartley.totalstorage.tag.NetworkTagSet;
+import com.grahambartley.totalstorage.transaction.StorageTransfers;
 import java.util.Objects;
 import java.util.Set;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
@@ -22,7 +23,7 @@ public final class QuickStackTarget {
     this.provider = Objects.requireNonNull(provider, "provider");
     this.assignment = assignment == null ? ContainerAssignment.DEFAULT : assignment;
     this.tags = tags == null ? NetworkTagSet.defaults() : tags;
-    this.held = HeldResources.of(provider.storage());
+    this.held = StorageTransfers.heldIn(provider.storage());
   }
 
   public static QuickStackTarget of(

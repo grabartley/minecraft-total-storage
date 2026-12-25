@@ -91,7 +91,7 @@ public final class TagNamePrompt {
         TerminalScreenText.of(isRenaming() ? "tags.rename.title" : "tags.create.title"),
         entry.text(),
         TerminalScreenText.of("tags.name.placeholder"),
-        refusal.isAccepted() ? null : TagNameRefusalText.of(refusal),
+        refusal.isAccepted() ? null : TerminalScreenText.tagNameRefusal(refusal),
         TextPromptPanel.saveKeys(),
         originX,
         originY);

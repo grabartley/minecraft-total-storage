@@ -1,11 +1,10 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
+import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
+import com.grahambartley.totalstorage.operation.LiveStorages;
 import com.grahambartley.totalstorage.operation.NetworkMutation;
 import com.grahambartley.totalstorage.operation.PlayerSlots;
 import com.grahambartley.totalstorage.operation.TerminalOperationContext;
-import com.grahambartley.totalstorage.operation.TerminalOperationGate;
-import com.grahambartley.totalstorage.operation.WithdrawSources;
 import com.grahambartley.totalstorage.transaction.OperationResult;
 import com.grahambartley.totalstorage.transaction.StorageTransfers;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -28,7 +27,7 @@ public final class NetworkMutationGameTest implements FabricGameTest {
     NetworkOperationFixture.stockedBarrel(
         context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, STACK);
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    int watchedBefore = ContainerMutations.registry().watchedContainerCount();
+    int watchedBefore = ContainerMutationRegistry.shared().watchedContainerCount();
 
     TerminalOperationContext operating = contextOf(player);
     OperationResult<Long> result =
@@ -37,11 +36,15 @@ public final class NetworkMutationGameTest implements FabricGameTest {
             transaction ->
                 OperationResult.committed(
                     StorageTransfers.gather(
-                        new WithdrawSources()
-                            .holding(
+                        new LiveStorages()
+                            .of(
                                 operating.world(),
-                                operating.network(),
-                                ItemVariant.of(Items.DIAMOND)),
+                                operating
+                                    .network()
+                                    .index()
+                                    .entry(ItemVariant.of(Items.DIAMOND))
+                                    .orElseThrow()
+                                    .origins()),
                         PlayerSlots.unlockedStorage(player),
                         ItemVariant.of(Items.DIAMOND),
                         STACK,
@@ -60,7 +63,7 @@ public final class NetworkMutationGameTest implements FabricGameTest {
     NetworkOperationFixture.stockedBarrel(
         context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, STACK);
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    int watchedBefore = ContainerMutations.registry().watchedContainerCount();
+    int watchedBefore = ContainerMutationRegistry.shared().watchedContainerCount();
 
     OperationResult<Long> result =
         NetworkMutation.run(
@@ -82,7 +85,7 @@ public final class NetworkMutationGameTest implements FabricGameTest {
     NetworkOperationFixture.stockedBarrel(
         context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, STACK);
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    int watchedBefore = ContainerMutations.registry().watchedContainerCount();
+    int watchedBefore = ContainerMutationRegistry.shared().watchedContainerCount();
 
     OperationResult<Long> result =
         NetworkMutation.run(
@@ -95,18 +98,18 @@ public final class NetworkMutationGameTest implements FabricGameTest {
 
   private static void assertNothingLeftListening(TestContext context, int watchedBefore) {
     context.assertTrue(
-        ContainerMutations.registry().watchedContainerCount() == watchedBefore,
+        ContainerMutationRegistry.shared().watchedContainerCount() == watchedBefore,
         "A witness outlived the operation that opened it, the registry went from "
             + watchedBefore
             + " to "
-            + ContainerMutations.registry().watchedContainerCount());
+            + ContainerMutationRegistry.shared().watchedContainerCount());
     context.assertTrue(
-        ContainerMutations.registry().watchedEverywhereCount() == 0,
+        ContainerMutationRegistry.shared().watchedEverywhereCount() == 0,
         "A listener was left hearing about every container on the server");
   }
 
   private static TerminalOperationContext contextOf(ServerPlayerEntity player) {
-    return TerminalOperationGate.open(player, NetworkOperationFixture.handlerOf(player).syncId)
+    return TerminalOperationContext.open(player, NetworkOperationFixture.handlerOf(player).syncId)
         .orElseThrow();
   }
 }

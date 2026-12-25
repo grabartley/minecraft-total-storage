@@ -70,10 +70,6 @@ public final class NetworkIndexCache<V> {
     }
   }
 
-  public boolean isTracking(StorageOrigin origin) {
-    return contents.containsKey(origin);
-  }
-
   public NetworkIndex<V> index() {
     if (stale.isEmpty() && !remerge) {
       return index;
@@ -93,10 +89,6 @@ public final class NetworkIndexCache<V> {
 
   public boolean isStale() {
     return !stale.isEmpty() || remerge;
-  }
-
-  public int trackedContainerCount() {
-    return contents.size();
   }
 
   public int recomputeCount() {

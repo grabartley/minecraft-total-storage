@@ -5,11 +5,11 @@ import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
 import com.grahambartley.totalstorage.index.NetworkIndexSession;
 import com.grahambartley.totalstorage.lifecycle.ContainerLifecycleRegistry;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerDiscoveryScan;
 import com.grahambartley.totalstorage.storage.ContainerFilter;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.storage.ScanRegion;
+import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.terminal.ContainerRoleEviction;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -184,7 +184,7 @@ public final class ContainerRoleEvictionGameTest implements FabricGameTest {
     final ContainerRoleEviction eviction = new ContainerRoleEviction(context.getWorld(), away);
 
     eviction.containerRemoved(
-        new BlockStorageOrigin(context.getWorld().getRegistryKey(), absolute(context, BARREL)));
+        new StorageOrigin(context.getWorld().getRegistryKey(), absolute(context, BARREL)));
 
     context.assertFalse(
         context.getWorld().getChunkManager().isChunkLoaded(awayChunk.x, awayChunk.z),

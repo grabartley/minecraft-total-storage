@@ -3,8 +3,11 @@ package com.grahambartley.totalstorage.sort;
 import com.grahambartley.totalstorage.transaction.OperationResult;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 
@@ -14,7 +17,7 @@ public final class SortArrangement {
   public static <V> SortPlan<V> of(
       List<? extends SingleSlotStorage<V>> slots,
       int slotCapacity,
-      SortCandidates<V> candidates,
+      BiFunction<V, Long, SortCandidate> candidates,
       Comparator<SortCandidate> ordering) {
     Objects.requireNonNull(slots, "slots");
     Objects.requireNonNull(candidates, "candidates");
@@ -27,12 +30,12 @@ public final class SortArrangement {
       }
       final V variant = slot.getResource();
       holdings.add(
-          new SortHolding<>(variant, candidates.of(variant, amount).cappedAt(slotCapacity)));
+          new SortHolding<>(variant, candidates.apply(variant, amount).cappedAt(slotCapacity)));
     }
     if (holdings.isEmpty()) {
       return SortPlan.nothing();
     }
-    return new SortPlan<>(SortLayout.arrange(holdings, ordering), SortLayout.totalOf(holdings));
+    return new SortPlan<>(arrange(holdings, ordering), totalOf(holdings));
   }
 
   public static <V> boolean matches(List<? extends SingleSlotStorage<V>> slots, SortPlan<V> plan) {
@@ -68,6 +71,33 @@ public final class SortArrangement {
       return emptied;
     }
     return refill(slots, plan, transaction);
+  }
+
+  private static <V> List<SortHolding<V>> arrange(
+      List<SortHolding<V>> holdings, Comparator<SortCandidate> comparator) {
+    final List<SortHolding<V>> merged = mergeByVariant(holdings);
+    merged.sort(Comparator.comparing(SortHolding::candidate, comparator));
+    final List<SortHolding<V>> stacks = new ArrayList<>(merged.size());
+    for (final SortHolding<V> holding : merged) {
+      stacks.addAll(holding.split());
+    }
+    return List.copyOf(stacks);
+  }
+
+  private static <V> long totalOf(List<SortHolding<V>> holdings) {
+    long total = 0L;
+    for (final SortHolding<V> holding : holdings) {
+      total += holding.count();
+    }
+    return total;
+  }
+
+  private static <V> List<SortHolding<V>> mergeByVariant(List<SortHolding<V>> holdings) {
+    final Map<V, SortHolding<V>> merged = new LinkedHashMap<>();
+    for (final SortHolding<V> holding : holdings) {
+      merged.merge(holding.variant(), holding, SortHolding::plus);
+    }
+    return new ArrayList<>(merged.values());
   }
 
   private static <V> OperationResult<Long> empty(

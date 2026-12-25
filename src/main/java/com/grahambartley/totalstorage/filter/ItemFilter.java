@@ -17,16 +17,8 @@ public record ItemFilter(
     this(activeTags, combinationMode, query, false);
   }
 
-  public static ItemFilter ofTags(TagCombinationMode combinationMode, Set<String> activeTags) {
-    return new ItemFilter(activeTags, combinationMode, SearchQuery.EMPTY);
-  }
-
   public static ItemFilter ofQuery(SearchQuery query) {
     return new ItemFilter(Set.of(), TagCombinationMode.DEFAULT, query);
-  }
-
-  public static ItemFilter ofSearch(String raw) {
-    return new ItemFilter(Set.of(), TagCombinationMode.DEFAULT, SearchQueryParser.parse(raw));
   }
 
   public ItemFilter withFuzzy(boolean wanted) {

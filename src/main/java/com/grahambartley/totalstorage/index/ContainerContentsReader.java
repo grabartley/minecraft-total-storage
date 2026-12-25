@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.index;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
 import com.grahambartley.totalstorage.storage.StorageProviderResolver;
@@ -28,12 +27,11 @@ public final class ContainerContentsReader
 
   @Override
   public Map<ItemVariant, Long> apply(StorageOrigin origin) {
-    if (!(origin instanceof BlockStorageOrigin blockOrigin)
-        || !blockOrigin.worldKey().equals(world.getRegistryKey())) {
+    if (!origin.worldKey().equals(world.getRegistryKey())) {
       return Map.of();
     }
     return resolver
-        .resolve(world, blockOrigin.pos())
+        .resolve(world, origin.pos())
         .map(ContainerContentsReader::contentsOf)
         .orElseGet(Map::of);
   }

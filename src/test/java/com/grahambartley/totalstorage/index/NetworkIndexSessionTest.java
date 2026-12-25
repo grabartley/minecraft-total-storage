@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,7 +21,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class NetworkIndexSessionTest {
   private static final Comparator<NetworkIndexEntry<String>> BY_NAME =
-      NetworkIndexOrdering.byKey(Function.identity());
+      NetworkIndexEntry.byKey(Function.identity());
   private static final StorageOrigin FIRST = TestOrigins.at(0);
   private static final StorageOrigin SECOND = TestOrigins.at(1);
   private static final StorageOrigin OUTSIDE = TestOrigins.at(99);
@@ -393,7 +392,7 @@ class NetworkIndexSessionTest {
   }
 
   private static BlockPos positionOf(StorageOrigin origin) {
-    return ((BlockStorageOrigin) origin).pos();
+    return origin.pos();
   }
 
   @ParameterizedTest(name = "{0} containers")

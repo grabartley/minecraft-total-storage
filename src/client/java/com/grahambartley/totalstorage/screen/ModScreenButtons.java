@@ -32,7 +32,8 @@ public final class ModScreenButtons {
 
   private static void addEveryButtonThisScreenCarries(HandledScreen<?> screen) {
     final List<ScreenButton> carried =
-        ScreenButtons.of(screen instanceof InventoryScreen, isSortable(screen.getScreenHandler()));
+        ScreenButton.carriedBy(
+            screen instanceof InventoryScreen, isSortable(screen.getScreenHandler()));
     if (carried.isEmpty()) {
       return;
     }
@@ -41,7 +42,7 @@ public final class ModScreenButtons {
     final Map<Integer, ScreenButtonLayout> layouts = new HashMap<>();
     place(screen, layouts, carried, widgets);
     Screens.getButtons(screen).addAll(widgets);
-    ScreenEvents.remove(screen).register(removed -> ContainerSettingsMirror.clear());
+    ScreenEvents.remove(screen).register(removed -> ScreenReply.CONTAINER_SETTINGS.clear());
     ScreenEvents.beforeRender(screen)
         .register(
             (rendered, context, mouseX, mouseY, delta) -> place(screen, layouts, carried, widgets));
@@ -50,7 +51,7 @@ public final class ModScreenButtons {
   private static boolean isSortable(ScreenHandler handler) {
     final PlayerEntity player = MinecraftClient.getInstance().player;
     return player != null
-        && SortRequests.mayBeOffered()
+        && ScreenButtonRequests.maySortBeOffered()
         && ScreenSortPolicy.allowsHandler(handler)
         && SortableSlots.resolve(handler, player, LockedSlotsAttachment.get(player)).isPresent();
   }
@@ -63,18 +64,18 @@ public final class ModScreenButtons {
     if (carried > 1) {
       return ScreenButtonAnchor.OUTSIDE_TOP_RIGHT;
     }
-    return ScreenButtonBand.isClear(ScreenPanel.of(screen), slotCorners(screen))
+    return ScreenButtonLayout.isBandClear(ScreenPanel.of(screen), slotCorners(screen))
         ? chosen
         : ScreenButtonAnchor.OUTSIDE_TOP_RIGHT;
   }
 
-  private static List<ScreenButtonSpot> slotCorners(HandledScreen<?> screen) {
+  private static List<ScreenButtonLayout.Spot> slotCorners(HandledScreen<?> screen) {
     final ScreenPanel panel = ScreenPanel.of(screen);
     return screen.getScreenHandler().slots.stream().map(slot -> cornerOf(panel, slot)).toList();
   }
 
-  private static ScreenButtonSpot cornerOf(ScreenPanel panel, Slot slot) {
-    return new ScreenButtonSpot(panel.x() + slot.x - 1, panel.y() + slot.y - 1);
+  private static ScreenButtonLayout.Spot cornerOf(ScreenPanel panel, Slot slot) {
+    return new ScreenButtonLayout.Spot(panel.x() + slot.x - 1, panel.y() + slot.y - 1);
   }
 
   private static ScreenIconButton widgetFor(HandledScreen<?> screen, ScreenButton button) {
@@ -88,10 +89,10 @@ public final class ModScreenButtons {
       List<ScreenButton> carried,
       List<ScreenIconButton> widgets) {
     final List<Integer> places =
-        ScreenButtons.placesOf(carried.stream().map(ScreenButton::isOffered).toList());
+        ScreenButtonLayout.placesOf(carried.stream().map(ScreenButton::isOffered).toList());
     final int offered =
-        (int) places.stream().filter(place -> place != ScreenButtons.NO_PLACE).count();
-    final List<ScreenButtonSpot> spots =
+        (int) places.stream().filter(place -> place != ScreenButtonLayout.NO_PLACE).count();
+    final List<ScreenButtonLayout.Spot> spots =
         layouts
             .computeIfAbsent(
                 offered, count -> new ScreenButtonLayout(anchorFor(screen, count), count))
@@ -99,7 +100,7 @@ public final class ModScreenButtons {
     for (int index = 0; index < widgets.size(); index++) {
       final ScreenIconButton widget = widgets.get(index);
       final int place = places.get(index);
-      widget.visible = place != ScreenButtons.NO_PLACE;
+      widget.visible = place != ScreenButtonLayout.NO_PLACE;
       widget.active = carried.get(index).isAvailable();
       if (widget.visible) {
         widget.setPosition(spots.get(place).x(), spots.get(place).y());

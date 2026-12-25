@@ -28,7 +28,7 @@ Expensive operations are paced by a per-player, per-operation cooldown, and a re
 
 **Nothing half-happens.** A refused operation is refused before it looks at a container. A rate limit that moved some items would cost a player their stuff in exchange for protecting the server, which is not a trade the mod is entitled to make.
 
-The arithmetic lives in `OperationCooldowns`, which holds no clock and reads no config; the tick and the cooldown are handed in. `OperationGuards` supplies both and turns a refusal into a line of text. That split is what lets every boundary be proven without a running server, which matters because a cooldown one tick out eats every other legitimate click and is invisible in anything but an exact test.
+The arithmetic lives in the `claim` and `remaining` methods of `OperationGuards`, which hold no clock and read no config; the tick and the cooldown are handed in. Its static `refuse` method supplies both and turns a refusal into a line of text. That split is what lets every boundary be proven without a running server, which matters because a cooldown one tick out eats every other legitimate click and is invisible in anything but an exact test.
 
 ## Consequences
 

@@ -1,6 +1,9 @@
 package com.grahambartley.totalstorage.screen;
 
 public final class ListingScroll {
+  private static final int ROWS_PER_NOTCH = 3;
+  private static final int GRID_ROWS_PER_NOTCH = 1;
+
   private final int columns;
   private final int visibleRows;
 
@@ -61,5 +64,22 @@ public final class ListingScroll {
 
   public int firstIndex() {
     return topRow * columns;
+  }
+
+  public static int rowsFor(double verticalAmount) {
+    return rowsFor(verticalAmount, ROWS_PER_NOTCH);
+  }
+
+  public static int gridRowsFor(double verticalAmount) {
+    return rowsFor(verticalAmount, GRID_ROWS_PER_NOTCH);
+  }
+
+  private static int rowsFor(double verticalAmount, int rowsPerNotch) {
+    if (verticalAmount == 0.0) {
+      return 0;
+    }
+    final int notches = Math.max(1, (int) Math.round(Math.abs(verticalAmount)));
+    final int rows = notches * rowsPerNotch;
+    return verticalAmount > 0.0 ? -rows : rows;
   }
 }

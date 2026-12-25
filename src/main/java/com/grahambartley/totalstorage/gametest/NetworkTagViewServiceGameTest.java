@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.filter.ItemFilter;
+import com.grahambartley.totalstorage.filter.SearchQuery;
 import com.grahambartley.totalstorage.tag.PresetTag;
 import com.grahambartley.totalstorage.terminal.NetworkTagEntry;
 import com.grahambartley.totalstorage.terminal.NetworkTagView;
@@ -148,7 +149,9 @@ public final class NetworkTagViewServiceGameTest implements FabricGameTest {
 
     final NetworkTagEntry wideOpen = customTag(viewFor(owner, Optional.empty()), "castle");
     final NetworkTagEntry searched =
-        customTag(viewFor(owner, Optional.empty(), ItemFilter.ofSearch("diamond")), "castle");
+        customTag(
+            viewFor(owner, Optional.empty(), ItemFilter.ofQuery(SearchQuery.parse("diamond"))),
+            "castle");
 
     context.assertTrue(
         wideOpen.matchingItems() == 2,
@@ -171,7 +174,8 @@ public final class NetworkTagViewServiceGameTest implements FabricGameTest {
     final ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
     NetworkOperationFixture.fileUnderCustomTag(context, "castle", "minecraft:cobblestone");
 
-    final NetworkTagView view = viewFor(owner, Optional.empty(), ItemFilter.ofSearch("diamond"));
+    final NetworkTagView view =
+        viewFor(owner, Optional.empty(), ItemFilter.ofQuery(SearchQuery.parse("diamond")));
     final NetworkTagEntry castle = customTag(view, "castle");
 
     context.assertTrue(castle.isEmptyHere(), "A tag with no matches should read as empty");

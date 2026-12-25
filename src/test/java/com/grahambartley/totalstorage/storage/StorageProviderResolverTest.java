@@ -52,7 +52,7 @@ class StorageProviderResolverTest {
     StorageProvider provider =
         resolverFinding(new FakeSlottedStorage(27)).resolve(world, POS).orElseThrow();
 
-    assertEquals(new BlockStorageOrigin(OVERWORLD, POS), provider.origin());
+    assertEquals(new StorageOrigin(OVERWORLD, POS), provider.origin());
   }
 
   @Test
@@ -98,7 +98,7 @@ class StorageProviderResolverTest {
 
     cursor.set(0, 0, 0);
 
-    assertEquals(new BlockStorageOrigin(OVERWORLD, POS), provider.origin());
+    assertEquals(new StorageOrigin(OVERWORLD, POS), provider.origin());
   }
 
   @Test
@@ -136,7 +136,7 @@ class StorageProviderResolverTest {
     StorageProvider held = resolver.resolve(world, POS).orElseThrow();
 
     next.set(fresh);
-    StorageProvider revalidated = resolver.revalidate(world, held).orElseThrow();
+    StorageProvider revalidated = resolver.resolve(world, held.origin(), held.role()).orElseThrow();
 
     assertSame(fresh, revalidated.storage());
   }
@@ -146,7 +146,9 @@ class StorageProviderResolverTest {
     StorageProviderResolver resolver = resolverFinding(new FakeSlottedStorage(27));
     StorageProvider held = resolver.resolve(world, POS, ContainerRole.EXCLUDED).orElseThrow();
 
-    assertEquals(ContainerRole.EXCLUDED, resolver.revalidate(world, held).orElseThrow().role());
+    assertEquals(
+        ContainerRole.EXCLUDED,
+        resolver.resolve(world, held.origin(), held.role()).orElseThrow().role());
   }
 
   @Test
@@ -157,7 +159,7 @@ class StorageProviderResolverTest {
 
     next.set(null);
 
-    assertTrue(resolver.revalidate(world, held).isEmpty());
+    assertTrue(resolver.resolve(world, held.origin(), held.role()).isEmpty());
   }
 
   @Test
@@ -167,13 +169,6 @@ class StorageProviderResolverTest {
     World otherWorld = mock(World.class);
     when(otherWorld.getRegistryKey()).thenReturn(NETHER);
 
-    assertTrue(resolver.revalidate(otherWorld, held).isEmpty());
-  }
-
-  @Test
-  void revalidatingANullProviderIsRejected() {
-    StorageProviderResolver resolver = resolverFinding(new FakeSlottedStorage(27));
-
-    assertThrows(NullPointerException.class, () -> resolver.revalidate(world, null));
+    assertTrue(resolver.resolve(otherWorld, held.origin(), held.role()).isEmpty());
   }
 }

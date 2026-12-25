@@ -100,9 +100,7 @@ public final class ContainerCard {
           ModNetworkingClient.sendRoleEdit(
               syncId,
               container,
-              left
-                  ? ContainerRoleCycle.next(entry.role())
-                  : ContainerRoleCycle.previous(entry.role()));
+              left ? EnumCycle.next(entry.role()) : EnumCycle.previous(entry.role()));
         }
       }
       case RENAME -> {

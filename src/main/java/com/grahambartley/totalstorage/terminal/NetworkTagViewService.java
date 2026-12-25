@@ -2,15 +2,18 @@ package com.grahambartley.totalstorage.terminal;
 
 import com.grahambartley.totalstorage.access.TerminalAccessRules;
 import com.grahambartley.totalstorage.access.TerminalAccessService;
+import com.grahambartley.totalstorage.filter.FilterCandidate;
+import com.grahambartley.totalstorage.filter.FilterText;
 import com.grahambartley.totalstorage.filter.ItemFilter;
 import com.grahambartley.totalstorage.filter.NetworkFilterCandidates;
 import com.grahambartley.totalstorage.network.PayloadCapLog;
 import com.grahambartley.totalstorage.tag.NetworkTag;
 import com.grahambartley.totalstorage.tag.NetworkTagSet;
-import com.grahambartley.totalstorage.tag.NetworkTagTally;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
@@ -38,17 +41,17 @@ public final class NetworkTagViewService {
       return NetworkTagView.pending();
     }
     final NetworkTagSet tags = settings.tags();
-    final NetworkTagTally tally =
-        NetworkTagTally.of(NetworkTagCandidates.of(world, terminal, tags, narrowing));
+    final Map<String, Integer> carried =
+        countByTag(NetworkTagCandidates.of(world, terminal, tags, narrowing));
     return new NetworkTagView(
         TerminalAccessRules.mayAdminister(
             settings, player.getUuid(), TerminalAccessService.isOperator(player)),
-        entriesOf(tags, tally),
+        entriesOf(tags, carried),
         subject == null ? Optional.empty() : subject,
         subjectTags(tags, subject));
   }
 
-  private static List<NetworkTagEntry> entriesOf(NetworkTagSet tags, NetworkTagTally tally) {
+  private static List<NetworkTagEntry> entriesOf(NetworkTagSet tags, Map<String, Integer> carried) {
     final List<NetworkTagEntry> entries = new ArrayList<>(tags.all().size());
     for (final NetworkTag tag : tags.all()) {
       if (entries.size() >= NetworkTagView.MAX_TAGS) {
@@ -61,7 +64,7 @@ public final class NetworkTagViewService {
               tag.displayName(),
               tag.immutable(),
               tag.items().size(),
-              tally.countOf(tag.id())));
+              carried.getOrDefault(FilterText.tagId(tag.id()), 0)));
     }
     return List.copyOf(entries);
   }
@@ -71,5 +74,15 @@ public final class NetworkTagViewService {
       return Set.of();
     }
     return new LinkedHashSet<>(new NetworkFilterCandidates(tags).of(subject.get()).tags());
+  }
+
+  private static Map<String, Integer> countByTag(Iterable<FilterCandidate> candidates) {
+    final Map<String, Integer> carried = new HashMap<>();
+    for (final FilterCandidate candidate : candidates) {
+      for (final String tag : candidate.tags()) {
+        carried.merge(tag, 1, Integer::sum);
+      }
+    }
+    return carried;
   }
 }

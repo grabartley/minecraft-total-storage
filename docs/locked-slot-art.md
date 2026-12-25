@@ -48,13 +48,13 @@ The shape is a padlock silhouette rather than a letter or an abstract mark, so i
 
 ## Alt Ring
 
-Holding Alt in any screen that shows the player inventory, the terminal or not, shows which slots can be locked. `LockHintRing` draws a dotted ring, one pixel on and one off, inset 2 pixels inside every lockable slot that is not locked yet, in white at about 55% opacity (`0x8CFFFFFF`). A locked slot gets no ring, and in the terminal it keeps its badge instead. The ring is drawn over the item, so it shows on full and empty slots alike, and it is only there while Alt is held, so it never clutters the screen.
+Holding Alt in any screen that shows the player inventory, the terminal or not, shows which slots can be locked. `LockedSlotOverlay` draws a dotted ring, one pixel on and one off, inset 2 pixels inside every lockable slot that is not locked yet, in white at about 55% opacity (`0x8CFFFFFF`). A locked slot gets no ring, and in the terminal it keeps its badge instead. The ring is drawn over the item, so it shows on full and empty slots alike, and it is only there while Alt is held, so it never clutters the screen.
 
 While Alt is held, a locked item's tooltip also adds a line with the badge, "Locked: sorting and deposits skip it", and a keycap hint for Alt plus click to unlock it, Option plus click on a Mac. Without Alt the tooltip is the vanilla one.
 
 ## Tint
 
-`LockedSlotTint.LOCKED` is `0x60FFAA00`: amber at 38% opacity. It is drawn only in the terminal, and only for a player who turned it on.
+The tint `LockedSlotOverlay` draws is `0x60FFAA00`: amber at 38% opacity. It is drawn only in the terminal, and only for a player who turned it on.
 
 Amber is the vanilla language for a soft warning, and the alpha is deliberately low. At full strength the tint floods the empty pixels around the item and the slot stops reading as a slot; at this strength it is a wash that groups locked slots into a visible region while every item on top of it stays its own colour. The badge is legible at any tint strength, so the tint is free to stay quiet.
 

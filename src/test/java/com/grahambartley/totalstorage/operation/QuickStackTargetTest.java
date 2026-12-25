@@ -5,10 +5,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.totalstorage.filter.FilterCandidate;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerAssignment;
 import com.grahambartley.totalstorage.storage.ContainerFilter;
 import com.grahambartley.totalstorage.storage.ContainerRole;
+import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
 import com.grahambartley.totalstorage.tag.NetworkTagSet;
 import java.util.List;
@@ -16,7 +16,6 @@ import java.util.Set;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
@@ -49,15 +48,15 @@ class QuickStackTargetTest {
   void aTargetAcceptsWhatItsAssignmentAccepts(
       ContainerAssignment assignment, String itemId, boolean expected) {
     QuickStackTarget target =
-        QuickStackTarget.of(providerHolding(List.of()), assignment, NetworkTagSet.defaults());
+        QuickStackTarget.of(emptyProvider(), assignment, NetworkTagSet.defaults());
 
     assertEquals(expected, target.accepts(new FilterCandidate(itemId, itemId, Set.of())));
   }
 
   @SuppressWarnings("unchecked")
-  private static StorageProvider providerHolding(List<StorageView<ItemVariant>> views) {
+  private static StorageProvider emptyProvider() {
     Storage<ItemVariant> storage = mock(Storage.class);
-    when(storage.nonEmptyViews()).thenReturn(views);
-    return StorageProvider.of(new BlockStorageOrigin(OVERWORLD, new BlockPos(1, 64, 1)), storage);
+    when(storage.nonEmptyViews()).thenReturn(List.of());
+    return StorageProvider.of(new StorageOrigin(OVERWORLD, new BlockPos(1, 64, 1)), storage);
   }
 }

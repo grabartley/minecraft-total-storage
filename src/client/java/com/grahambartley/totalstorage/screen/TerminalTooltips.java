@@ -55,7 +55,7 @@ public final class TerminalTooltips {
     }
     final ItemStack stack = row.variant().toStack();
     final List<Text> lines = new ArrayList<>(Screen.getTooltipFromItem(client, stack));
-    lines.addAll(ListingTooltip.extraLines(row));
+    lines.addAll(TerminalScreenText.listingDetails(row));
     HintTooltip.draw(
         context,
         textRenderer,

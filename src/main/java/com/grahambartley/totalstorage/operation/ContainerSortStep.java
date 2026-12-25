@@ -1,11 +1,10 @@
 package com.grahambartley.totalstorage.operation;
 
 import com.grahambartley.totalstorage.lifecycle.LoadedChunks;
-import com.grahambartley.totalstorage.sort.ConfiguredSortOrder;
+import com.grahambartley.totalstorage.sort.SortComparator;
 import com.grahambartley.totalstorage.sort.StorageSort;
 import com.grahambartley.totalstorage.sort.StorageSortOutcome;
 import com.grahambartley.totalstorage.sort.StorageSortResult;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
@@ -30,8 +29,7 @@ public final class ContainerSortStep {
   public StorageSortResult sortOne(NetworkOperationContext context, StorageOrigin origin) {
     Objects.requireNonNull(context, "context");
     Objects.requireNonNull(origin, "origin");
-    if (!(origin instanceof BlockStorageOrigin block)
-        || !LoadedChunks.holds(context.world(), block.pos())) {
+    if (!LoadedChunks.holds(context.world(), origin.pos())) {
       return StorageSortResult.of(StorageSortOutcome.GONE);
     }
     final ContainerRole role = context.roleFor(origin);
@@ -46,8 +44,7 @@ public final class ContainerSortStep {
             context.server(),
             List.of(origin),
             context.actor(),
-            transaction ->
-                settle(sorter.sort(provider, ConfiguredSortOrder.current(), transaction)))
+            transaction -> settle(sorter.sort(provider, SortComparator.configured(), transaction)))
         .orElse(StorageSortResult.of(StorageSortOutcome.FAILED));
   }
 

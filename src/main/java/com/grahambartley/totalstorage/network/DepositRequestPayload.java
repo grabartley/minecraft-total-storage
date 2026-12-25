@@ -2,7 +2,7 @@ package com.grahambartley.totalstorage.network;
 
 import com.grahambartley.totalstorage.TotalStorage;
 import com.grahambartley.totalstorage.operation.DepositSource;
-import com.grahambartley.totalstorage.operation.ItemStackLimits;
+import net.minecraft.item.Item;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
@@ -11,7 +11,7 @@ import net.minecraft.util.Identifier;
 public record DepositRequestPayload(int syncId, DepositSource source, int slot, int amount)
     implements CustomPayload {
 
-  public static final int MAX_AMOUNT = ItemStackLimits.MAX_STACK_SIZE;
+  public static final int MAX_AMOUNT = Item.MAX_MAX_COUNT;
 
   public static final CustomPayload.Id<DepositRequestPayload> ID =
       new CustomPayload.Id<>(Identifier.of(TotalStorage.MOD_ID, "deposit_request"));

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.ArrayList;
 import java.util.List;
@@ -117,12 +116,13 @@ class ContainerMutationRegistryTest {
   }
 
   @Test
-  void poweringOffDropsEveryContainerThatTerminalWatched() {
+  void aListenerThatStopsWatchingEverythingLeavesTheRegistryIdle() {
     RecordingListener listener = new RecordingListener();
     registry.watch(originAt(OVERWORLD, CHEST), listener);
     registry.watch(originAt(OVERWORLD, BARREL), listener);
 
-    registry.unwatchAll(listener);
+    registry.unwatch(originAt(OVERWORLD, CHEST), listener);
+    registry.unwatch(originAt(OVERWORLD, BARREL), listener);
 
     assertTrue(registry.isIdle());
     registry.publish(OVERWORLD, CHEST);
@@ -131,23 +131,9 @@ class ContainerMutationRegistryTest {
   }
 
   @Test
-  void poweringOffOneTerminalLeavesAnotherOnTheSameContainer() {
-    RecordingListener staying = new RecordingListener();
-    RecordingListener leaving = new RecordingListener();
-    registry.watch(originAt(OVERWORLD, CHEST), staying);
-    registry.watch(originAt(OVERWORLD, CHEST), leaving);
-
-    registry.unwatchAll(leaving);
-    registry.publish(OVERWORLD, CHEST);
-
-    assertEquals(1, staying.changed.size());
-    assertTrue(registry.isWatched(originAt(OVERWORLD, CHEST)));
-  }
-
-  @Test
   void aListenerMayStopWatchingWhileBeingNotified() {
     RecordingListener listener = new RecordingListener();
-    listener.onChange = () -> registry.unwatchAll(listener);
+    listener.onChange = () -> registry.unwatch(originAt(OVERWORLD, CHEST), listener);
     registry.watch(originAt(OVERWORLD, CHEST), listener);
 
     registry.publish(OVERWORLD, CHEST);
@@ -254,7 +240,7 @@ class ContainerMutationRegistryTest {
   }
 
   private static StorageOrigin originAt(RegistryKey<World> worldKey, BlockPos pos) {
-    return new BlockStorageOrigin(worldKey, pos);
+    return new StorageOrigin(worldKey, pos);
   }
 
   private static final class RecordingListener implements ContainerMutationListener {

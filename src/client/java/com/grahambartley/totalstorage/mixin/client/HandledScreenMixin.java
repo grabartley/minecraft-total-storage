@@ -1,16 +1,10 @@
 package com.grahambartley.totalstorage.mixin.client;
 
-import com.grahambartley.totalstorage.lock.LockClicks;
-import com.grahambartley.totalstorage.lock.LockGesture;
-import com.grahambartley.totalstorage.lock.LockHintRing;
-import com.grahambartley.totalstorage.lock.LockTooltipLines;
-import com.grahambartley.totalstorage.lock.LockedSlotBadge;
 import com.grahambartley.totalstorage.lock.LockedSlotOverlay;
 import com.grahambartley.totalstorage.lock.LockedSlotState;
 import com.grahambartley.totalstorage.screen.ModKeyBindings;
-import com.grahambartley.totalstorage.screen.QuickStackRequests;
+import com.grahambartley.totalstorage.screen.ScreenButtonRequests;
 import com.grahambartley.totalstorage.screen.ScreenKeyboardFocus;
-import com.grahambartley.totalstorage.screen.SortRequests;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
@@ -39,10 +33,10 @@ public abstract class HandledScreenMixin {
   @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
   private void totalStorage$toggleLockInsteadOfMovingItems(
       double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> callback) {
-    if (!LockGesture.isLockToggle(button, Screen.hasAltDown())) {
+    if (!LockedSlotState.isLockToggle(button, Screen.hasAltDown())) {
       return;
     }
-    LockClicks.requestToggle(getSlotAt(mouseX, mouseY));
+    LockedSlotState.requestToggle(getSlotAt(mouseX, mouseY));
     callback.setReturnValue(true);
   }
 
@@ -53,7 +47,7 @@ public abstract class HandledScreenMixin {
         || !ModKeyBindings.isQuickStack(keyCode, scanCode)) {
       return;
     }
-    QuickStackRequests.send();
+    ScreenButtonRequests.sendQuickStack();
     callback.setReturnValue(true);
   }
 
@@ -64,7 +58,8 @@ public abstract class HandledScreenMixin {
         || ScreenKeyboardFocus.isTyping(((HandledScreen<?>) (Object) this).getFocused())) {
       return;
     }
-    if (SortRequests.send(((HandledScreen<?>) (Object) this).getScreenHandler().syncId)) {
+    if (ScreenButtonRequests.sendSort(
+        ((HandledScreen<?>) (Object) this).getScreenHandler().syncId)) {
       callback.setReturnValue(true);
     }
   }
@@ -72,16 +67,16 @@ public abstract class HandledScreenMixin {
   @Inject(method = "drawSlot", at = @At("HEAD"))
   private void totalStorage$paintLockedSlots(
       DrawContext context, Slot slot, CallbackInfo callback) {
-    LockedSlotOverlay.draw(
+    LockedSlotOverlay.drawTint(
         context, (Screen) (Object) this, LockedSlotState.isLocked(slot), slot.x, slot.y);
   }
 
   @Inject(method = "drawSlot", at = @At("TAIL"))
   private void totalStorage$badgeLockedSlots(
       DrawContext context, Slot slot, CallbackInfo callback) {
-    LockedSlotBadge.draw(
-        context, (Screen) (Object) this, LockedSlotState.isLocked(slot), slot.x, slot.y);
-    LockHintRing.draw(context, slot, Screen.hasAltDown());
+    final boolean locked = LockedSlotState.isLocked(slot);
+    LockedSlotOverlay.drawBadge(context, (Screen) (Object) this, locked, slot.x, slot.y);
+    LockedSlotOverlay.drawLockableRing(context, slot, locked, Screen.hasAltDown());
   }
 
   @ModifyArg(
@@ -93,10 +88,10 @@ public abstract class HandledScreenMixin {
                   "Lnet/minecraft/client/gui/DrawContext;drawTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;Ljava/util/Optional;II)V"),
       index = 1)
   private List<Text> totalStorage$explainALockInText(List<Text> lines) {
-    if (!LockTooltipLines.applies(focusedSlot, Screen.hasAltDown())) {
+    if (!LockedSlotState.explainsLock(focusedSlot, Screen.hasAltDown())) {
       return lines;
     }
-    return LockTooltipLines.withText(
+    return LockedSlotOverlay.tooltipLines(
         lines, focusedSlot.getStack().getTooltipData().isPresent(), MinecraftClient.IS_SYSTEM_MAC);
   }
 
@@ -109,9 +104,9 @@ public abstract class HandledScreenMixin {
                   "Lnet/minecraft/client/gui/DrawContext;drawTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;Ljava/util/Optional;II)V"),
       index = 2)
   private Optional<TooltipData> totalStorage$explainALock(Optional<TooltipData> data) {
-    if (!LockTooltipLines.applies(focusedSlot, Screen.hasAltDown())) {
+    if (!LockedSlotState.explainsLock(focusedSlot, Screen.hasAltDown())) {
       return data;
     }
-    return LockTooltipLines.withHints(data, MinecraftClient.IS_SYSTEM_MAC);
+    return LockedSlotOverlay.tooltipData(data, MinecraftClient.IS_SYSTEM_MAC);
   }
 }

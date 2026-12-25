@@ -24,10 +24,6 @@ public record TagPanelRequestPayload(int syncId, boolean open, Optional<ItemVari
     return new TagPanelRequestPayload(syncId, true, Optional.empty());
   }
 
-  public static TagPanelRequestPayload closed(int syncId) {
-    return new TagPanelRequestPayload(syncId, false, Optional.empty());
-  }
-
   public static TagPanelRequestPayload forItem(int syncId, ItemVariant subject) {
     return new TagPanelRequestPayload(syncId, true, Optional.ofNullable(subject));
   }

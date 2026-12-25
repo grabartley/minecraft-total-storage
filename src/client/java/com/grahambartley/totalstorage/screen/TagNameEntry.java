@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
 import com.grahambartley.totalstorage.tag.TagNameRule;
-import org.lwjgl.glfw.GLFW;
 
 public final class TagNameEntry {
   private final PromptEntryBuffer buffer;
@@ -19,20 +18,11 @@ public final class TagNameEntry {
   }
 
   public PromptKey keyPressed(int keyCode, boolean selectAllHeld) {
-    if (selectAllHeld && keyCode == GLFW.GLFW_KEY_A) {
-      return buffer.selectAll() ? PromptKey.HANDLED : PromptKey.REFUSED;
-    }
-    return switch (keyCode) {
-      case GLFW.GLFW_KEY_ESCAPE -> PromptKey.CANCEL;
-      case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER ->
-          isReady() ? PromptKey.CONFIRM : PromptKey.REFUSED;
-      case GLFW.GLFW_KEY_BACKSPACE -> buffer.backspace() ? PromptKey.HANDLED : PromptKey.REFUSED;
-      default -> PromptKey.HANDLED;
-    };
+    return buffer.keyPressed(keyCode, selectAllHeld, isReady());
   }
 
   public PromptKey charTyped(char typedCharacter) {
-    return append(typedCharacter) ? PromptKey.HANDLED : PromptKey.REFUSED;
+    return PromptKey.edited(append(typedCharacter));
   }
 
   public boolean append(char typedCharacter) {

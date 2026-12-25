@@ -7,8 +7,7 @@ import com.grahambartley.totalstorage.screen.ContainerSettingsScreen;
 import com.grahambartley.totalstorage.screen.HintTooltip;
 import com.grahambartley.totalstorage.screen.ModKeyBindings;
 import com.grahambartley.totalstorage.screen.ModScreenButtons;
-import com.grahambartley.totalstorage.screen.QuickStackRequests;
-import com.grahambartley.totalstorage.screen.SortRequests;
+import com.grahambartley.totalstorage.screen.ScreenButtonRequests;
 import com.grahambartley.totalstorage.screen.TerminalScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -37,7 +36,7 @@ public class TotalStorageClient implements ClientModInitializer {
       return;
     }
     while (quickStack.wasPressed()) {
-      QuickStackRequests.send();
+      ScreenButtonRequests.sendQuickStack();
     }
   }
 
@@ -51,7 +50,7 @@ public class TotalStorageClient implements ClientModInitializer {
       pressed = true;
     }
     if (pressed && client.currentScreen == null && client.player != null) {
-      SortRequests.send(client.player.playerScreenHandler.syncId);
+      ScreenButtonRequests.sendSort(client.player.playerScreenHandler.syncId);
     }
   }
 }

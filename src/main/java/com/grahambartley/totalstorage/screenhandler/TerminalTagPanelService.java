@@ -30,7 +30,7 @@ public final class TerminalTagPanelService {
       return closed(player, payload.syncId());
     }
     final TerminalSettingsContext context =
-        TerminalSettingsGate.open(player, payload.syncId()).orElse(null);
+        TerminalSettingsContext.open(player, payload.syncId()).orElse(null);
     if (context == null) {
       return false;
     }
@@ -91,7 +91,7 @@ public final class TerminalTagPanelService {
       return false;
     }
     final Optional<TerminalSettingsHost> host =
-        TerminalSettingsGate.hostOf(player.currentScreenHandler, syncId);
+        TerminalSettingsContext.hostOf(player.currentScreenHandler, syncId);
     host.ifPresent(open -> open.tags().closed());
     return host.isPresent();
   }

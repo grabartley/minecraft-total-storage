@@ -1,6 +1,6 @@
 package com.grahambartley.totalstorage.mixin;
 
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
+import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -19,6 +19,6 @@ public abstract class BlockEntityMixin {
 
   @Inject(method = "markDirty()V", at = @At("TAIL"))
   private void totalStorage$publishContainerMutation(CallbackInfo ci) {
-    ContainerMutations.publish(world, pos);
+    ContainerMutationRegistry.containerChanged(world, pos);
   }
 }

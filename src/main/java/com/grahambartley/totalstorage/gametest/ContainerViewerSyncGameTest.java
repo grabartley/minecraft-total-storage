@@ -1,8 +1,9 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
+import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
 import com.grahambartley.totalstorage.screenhandler.ContainerViewerSync;
 import com.grahambartley.totalstorage.sort.ContainerSortService;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
@@ -25,9 +26,7 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
 
   private static final BlockPos SHARED_CHEST = new BlockPos(3, 1, 3);
   private static final BlockPos OTHER_CHEST = new BlockPos(1, 1, 1);
-
   private static final BlockPos DOUBLE_LEFT = new BlockPos(1, 1, 5);
-
   private static final BlockPos DOUBLE_RIGHT = new BlockPos(2, 1, 5);
   private static final BlockPos OTHER_DOUBLE_LEFT = new BlockPos(4, 1, 5);
   private static final BlockPos OTHER_DOUBLE_RIGHT = new BlockPos(5, 1, 5);
@@ -41,7 +40,7 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
     ServerPlayerEntity watcher = openedOn(context, SHARED_CHEST);
     Inventory chest = context.getBlockEntity(SHARED_CHEST);
 
-    int resynced = ContainerViewerSync.resync(context.getWorld().getServer(), chest);
+    int resynced = ContainerViewerSync.resyncAll(context.getWorld().getServer(), List.of(chest));
 
     context.assertEquals(resynced, 2, "Both viewers of one chest should be resynced");
     finish(context, sorter, watcher);
@@ -55,7 +54,7 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
     ServerPlayerEntity elsewhere = openedOn(context, OTHER_CHEST);
     Inventory chest = context.getBlockEntity(SHARED_CHEST);
 
-    int resynced = ContainerViewerSync.resync(context.getWorld().getServer(), chest);
+    int resynced = ContainerViewerSync.resyncAll(context.getWorld().getServer(), List.of(chest));
 
     context.assertEquals(resynced, 1, "Only the viewers of the sorted chest should be resynced");
     finish(context, sorter, elsewhere);
@@ -83,11 +82,12 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
   public void resyncingWithoutAnInventoryOrAServerDoesNothing(TestContext context) {
     context.setBlockState(SHARED_CHEST, Blocks.CHEST.getDefaultState());
     context.assertEquals(
-        ContainerViewerSync.resync(context.getWorld().getServer(), null),
+        ContainerViewerSync.resyncAll(context.getWorld().getServer(), List.of()),
         0,
         "No inventory, no resync");
     context.assertEquals(
-        ContainerViewerSync.resync(null, context.getBlockEntity(SHARED_CHEST)),
+        ContainerViewerSync.resyncAll(
+            null, List.of(context.<ChestBlockEntity>getBlockEntity(SHARED_CHEST))),
         0,
         "No server, no resync");
     context.complete();
@@ -99,11 +99,13 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
     ServerPlayerEntity watcher = openedOn(context, DOUBLE_LEFT);
 
     int byLeft =
-        ContainerViewerSync.resync(
-            context.getWorld().getServer(), context.<ChestBlockEntity>getBlockEntity(DOUBLE_LEFT));
+        ContainerViewerSync.resyncAll(
+            context.getWorld().getServer(),
+            List.of(context.<ChestBlockEntity>getBlockEntity(DOUBLE_LEFT)));
     int byRight =
-        ContainerViewerSync.resync(
-            context.getWorld().getServer(), context.<ChestBlockEntity>getBlockEntity(DOUBLE_RIGHT));
+        ContainerViewerSync.resyncAll(
+            context.getWorld().getServer(),
+            List.of(context.<ChestBlockEntity>getBlockEntity(DOUBLE_RIGHT)));
 
     context.assertEquals(byLeft, 1, "The left half should have resynced the screen over both");
     context.assertEquals(byRight, 1, "The right half should have resynced the screen over both");
@@ -117,8 +119,9 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
     ServerPlayerEntity watcher = openedOn(context, OTHER_DOUBLE_LEFT);
 
     int resynced =
-        ContainerViewerSync.resync(
-            context.getWorld().getServer(), context.<ChestBlockEntity>getBlockEntity(DOUBLE_LEFT));
+        ContainerViewerSync.resyncAll(
+            context.getWorld().getServer(),
+            List.of(context.<ChestBlockEntity>getBlockEntity(DOUBLE_LEFT)));
 
     context.assertEquals(resynced, 0, "A viewer of another double chest should hear nothing");
     finish(context, watcher);
@@ -140,7 +143,7 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
         revisionOf(watcher) > before,
         "The other player at the double chest was left looking at the old layout");
     context.assertTrue(
-        ContainerMutations.registry().watchedEverywhereCount() == 0,
+        ContainerMutationRegistry.shared().watchedEverywhereCount() == 0,
         "A sort left a listener hearing about every container on the server");
     finish(context, sorter, watcher);
   }

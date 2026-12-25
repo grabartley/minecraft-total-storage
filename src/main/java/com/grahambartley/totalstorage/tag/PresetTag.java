@@ -1,9 +1,13 @@
 package com.grahambartley.totalstorage.tag;
 
 import com.grahambartley.totalstorage.TotalStorage;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 public enum PresetTag {
   BUILDING_BLOCKS,
@@ -47,5 +51,18 @@ public enum PresetTag {
       }
     }
     return Optional.empty();
+  }
+
+  public static Set<PresetTag> assign(Collection<PresetTag> matched) {
+    EnumSet<PresetTag> assigned = EnumSet.noneOf(PresetTag.class);
+    for (PresetTag preset : matched) {
+      if (preset != null && preset != PresetTag.FALLBACK) {
+        assigned.add(preset);
+      }
+    }
+    if (assigned.isEmpty()) {
+      assigned.add(PresetTag.FALLBACK);
+    }
+    return Collections.unmodifiableSet(assigned);
   }
 }

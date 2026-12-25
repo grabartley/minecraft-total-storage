@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.index;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -17,7 +16,7 @@ final class TestOrigins {
   private TestOrigins() {}
 
   static StorageOrigin at(int x) {
-    return new BlockStorageOrigin(OVERWORLD, new BlockPos(x, 64, 0));
+    return new StorageOrigin(OVERWORLD, new BlockPos(x, 64, 0));
   }
 
   static StorageOrigin[] chain(int count) {

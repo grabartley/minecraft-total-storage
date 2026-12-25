@@ -75,7 +75,8 @@ public final class NetworkEligibilityGameTest implements FabricGameTest {
   private void assertClassification(TestContext context, Block block, boolean expected) {
     context.setBlockState(CONTAINER, block.getDefaultState());
 
-    boolean actual = eligibility.isEligible(context.getWorld(), context.getAbsolutePos(CONTAINER));
+    boolean actual =
+        eligibility.allowsBlockAt(context.getWorld(), context.getAbsolutePos(CONTAINER));
 
     context.assertTrue(
         actual == expected,
@@ -90,20 +91,12 @@ public final class NetworkEligibilityGameTest implements FabricGameTest {
   public void aDoubleChestIsEligibleFromEitherHalf(TestContext context) {
     placeDoubleChest(context);
 
-    boolean left = eligibility.isEligible(context.getWorld(), context.getAbsolutePos(CHEST_LEFT));
-    boolean right = eligibility.isEligible(context.getWorld(), context.getAbsolutePos(CHEST_RIGHT));
+    boolean left =
+        eligibility.allowsBlockAt(context.getWorld(), context.getAbsolutePos(CHEST_LEFT));
+    boolean right =
+        eligibility.allowsBlockAt(context.getWorld(), context.getAbsolutePos(CHEST_RIGHT));
 
     context.assertTrue(left && right, "Both halves of a double chest should be eligible");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = CLASSIFY_BATCH, tickLimit = TICK_LIMIT)
-  public void aPositionHoldingNoContainerIsNotEligible(TestContext context) {
-    context.setBlockState(CONTAINER, Blocks.STONE.getDefaultState());
-
-    context.assertTrue(
-        !eligibility.isEligible(context.getWorld(), context.getAbsolutePos(CONTAINER)),
-        "A block with no item storage should never be eligible");
     context.complete();
   }
 
@@ -158,7 +151,7 @@ public final class NetworkEligibilityGameTest implements FabricGameTest {
   }
 
   private boolean isEligibleHere(TestContext context) {
-    return eligibility.isEligible(context.getWorld(), context.getAbsolutePos(CONTAINER));
+    return eligibility.allowsBlockAt(context.getWorld(), context.getAbsolutePos(CONTAINER));
   }
 
   private static TotalStorageConfig override(

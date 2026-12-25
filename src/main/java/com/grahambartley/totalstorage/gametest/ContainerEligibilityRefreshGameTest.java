@@ -27,17 +27,17 @@ public final class ContainerEligibilityRefreshGameTest implements FabricGameTest
 
   @BeforeBatch(batchId = ADMIT_BATCH)
   public void seedBeforeAdmitting(ServerWorld world) {
-    ContainerEligibilityRefresh.seedFrom(ServerConfigService.current());
+    ContainerEligibilityRefresh.shared().seed(ServerConfigService.current());
   }
 
   @BeforeBatch(batchId = WITHDRAW_BATCH)
   public void seedBeforeWithdrawing(ServerWorld world) {
-    ContainerEligibilityRefresh.seedFrom(ServerConfigService.current());
+    ContainerEligibilityRefresh.shared().seed(ServerConfigService.current());
   }
 
   @BeforeBatch(batchId = UNTOUCHED_BATCH)
   public void seedBeforeLeavingEligibilityAlone(ServerWorld world) {
-    ContainerEligibilityRefresh.seedFrom(ServerConfigService.current());
+    ContainerEligibilityRefresh.shared().seed(ServerConfigService.current());
   }
 
   @GameTest(

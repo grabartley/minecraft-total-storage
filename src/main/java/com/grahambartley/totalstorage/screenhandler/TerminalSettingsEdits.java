@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.screenhandler;
 
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
-import com.grahambartley.totalstorage.access.TerminalAdmin;
 import com.grahambartley.totalstorage.access.TerminalCaller;
 import com.grahambartley.totalstorage.access.TerminalTrustService;
 import com.grahambartley.totalstorage.access.TrustEditOutcome;
@@ -15,6 +14,7 @@ import com.grahambartley.totalstorage.network.TerminalRadiusEditPayload;
 import com.grahambartley.totalstorage.network.TerminalTrustEditPayload;
 import com.grahambartley.totalstorage.network.TerminalTrustReplyPayload;
 import com.grahambartley.totalstorage.operation.ExpensiveOperation;
+import com.grahambartley.totalstorage.operation.NetworkOperationService;
 import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.operation.TerminalNotice;
 import com.grahambartley.totalstorage.terminal.ContainerFilterService;
@@ -39,31 +39,14 @@ import net.minecraft.util.math.BlockPos;
 
 public final class TerminalSettingsEdits {
   private final TerminalSettingsService panels;
-  private final ContainerRoleService roles;
-  private final TerminalRadiusService radius;
-  private final ContainerNamingService names;
-  private final ContainerFilterService filters;
+  private final ContainerRoleService roles = new ContainerRoleService();
+  private final TerminalRadiusService radius = new TerminalRadiusService(TerminalNetworks.power());
+  private final ContainerNamingService names = new ContainerNamingService();
+  private final ContainerFilterService filters = new ContainerFilterService();
+  private final NetworkOperationService operations = new NetworkOperationService();
 
   public TerminalSettingsEdits(TerminalSettingsService panels) {
-    this(panels, new ContainerRoleService(), new TerminalRadiusService(TerminalNetworks.power()));
-  }
-
-  public TerminalSettingsEdits(
-      TerminalSettingsService panels, ContainerRoleService roles, TerminalRadiusService radius) {
-    this(panels, roles, radius, new ContainerNamingService(), new ContainerFilterService());
-  }
-
-  public TerminalSettingsEdits(
-      TerminalSettingsService panels,
-      ContainerRoleService roles,
-      TerminalRadiusService radius,
-      ContainerNamingService names,
-      ContainerFilterService filters) {
     this.panels = Objects.requireNonNull(panels, "panels");
-    this.roles = Objects.requireNonNull(roles, "roles");
-    this.radius = Objects.requireNonNull(radius, "radius");
-    this.names = Objects.requireNonNull(names, "names");
-    this.filters = Objects.requireNonNull(filters, "filters");
   }
 
   public boolean setRadius(ServerPlayerEntity player, TerminalRadiusEditPayload payload) {
@@ -228,7 +211,8 @@ public final class TerminalSettingsEdits {
     return switch (payload.action()) {
       case HIGHLIGHT -> highlight(player, payload.syncId());
       case RESCAN -> rescan(player, payload.syncId());
-      case SORT_NETWORK, CONSOLIDATE -> false;
+      case SORT_NETWORK -> operations.sortNetwork(player, payload.syncId()).happened();
+      case CONSOLIDATE -> operations.consolidate(player, payload.syncId()).happened();
     };
   }
 
@@ -265,7 +249,7 @@ public final class TerminalSettingsEdits {
 
   private static boolean onOpen(
       ServerPlayerEntity player, int syncId, Predicate<TerminalSettingsContext> action) {
-    return TerminalSettingsGate.open(player, syncId)
+    return TerminalSettingsContext.open(player, syncId)
         .filter(TerminalSettingsContext::coversTheWholeTerminal)
         .map(action::test)
         .orElse(false);
@@ -276,7 +260,7 @@ public final class TerminalSettingsEdits {
       int syncId,
       BlockPos container,
       Predicate<TerminalSettingsContext> action) {
-    return TerminalSettingsGate.open(player, syncId)
+    return TerminalSettingsContext.open(player, syncId)
         .filter(context -> context.covers(container))
         .map(action::test)
         .orElse(false);
@@ -291,13 +275,13 @@ public final class TerminalSettingsEdits {
 
   private TerminalSettingsContext administrable(ServerPlayerEntity player, int syncId) {
     final TerminalSettingsContext context =
-        TerminalSettingsGate.open(player, syncId)
+        TerminalSettingsContext.open(player, syncId)
             .filter(TerminalSettingsContext::coversTheWholeTerminal)
             .orElse(null);
     if (context == null) {
       return null;
     }
-    if (TerminalAdmin.mayAdminister(context.world(), context.terminal(), player)) {
+    if (TerminalCaller.of(player).mayAdminister(context.world(), context.terminal())) {
       return context;
     }
     refused(player, TerminalMessages.notYours());

@@ -1,8 +1,7 @@
 package com.grahambartley.totalstorage.network;
 
-import com.grahambartley.totalstorage.lock.LockToggleService;
+import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
 import com.grahambartley.totalstorage.operation.DepositService;
-import com.grahambartley.totalstorage.operation.QuickStackFeedback;
 import com.grahambartley.totalstorage.operation.QuickStackService;
 import com.grahambartley.totalstorage.operation.WithdrawService;
 import com.grahambartley.totalstorage.screenhandler.FuzzySearchService;
@@ -48,7 +47,7 @@ public final class ModNetworking {
 
     ServerPlayNetworking.registerGlobalReceiver(
         LockTogglePayload.ID,
-        (payload, context) -> LockToggleService.toggle(context.player(), payload.slot()));
+        (payload, context) -> LockedSlotsAttachment.toggle(context.player(), payload.slot()));
     ServerPlayNetworking.registerGlobalReceiver(
         FuzzySearchPayload.ID,
         (payload, context) ->
@@ -101,12 +100,7 @@ public final class ModNetworking {
     ServerPlayNetworking.registerGlobalReceiver(
         QuickStackRequestPayload.ID,
         (payload, context) ->
-            context
-                .server()
-                .execute(
-                    () ->
-                        QuickStackFeedback.report(
-                            context.player(), QUICK_STACKS.quickStack(context.player()))));
+            context.server().execute(() -> QUICK_STACKS.quickStackFromButton(context.player())));
 
     TerminalSettingsNetworking.register();
     ConfigSync.register();

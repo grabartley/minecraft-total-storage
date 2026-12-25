@@ -4,9 +4,15 @@ import com.grahambartley.totalstorage.access.TrustEditOutcome;
 import com.grahambartley.totalstorage.network.TerminalTrustReplyPayload;
 import com.grahambartley.totalstorage.terminal.NetworkSettingsView;
 import java.util.List;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.PlayerSkinDrawer;
+import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.util.DefaultSkinHelper;
+import net.minecraft.client.util.SkinTextures;
 import net.minecraft.text.Text;
+import net.minecraft.util.Uuids;
 
 public final class TrustPrompt {
   public static final int REMOVE_WIDTH = 44;
@@ -199,7 +205,7 @@ public final class TrustPrompt {
       PromptField.drawRefusal(
           context,
           textRenderer,
-          TrustPromptText.refusal(refusal, refusedName),
+          TerminalScreenText.trustRefusal(refusal, refusedName),
           left,
           originY + REFUSAL_TOP,
           PromptFrame.CONTENT_WIDTH);
@@ -246,7 +252,7 @@ public final class TrustPrompt {
       }
       final int top = originY + LIST.rowY(visible);
       final String player = trusted.get(index);
-      PlayerHeads.draw(context, player, left + 3, top + (ROW_HEIGHT - HEAD_SIZE) / 2, HEAD_SIZE);
+      drawHead(context, player, left + 3, top + (ROW_HEIGHT - HEAD_SIZE) / 2, HEAD_SIZE);
       final int nameLeft = left + 3 + HEAD_SIZE + 4;
       context.drawText(
           textRenderer,
@@ -269,5 +275,19 @@ public final class TrustPrompt {
           VanillaPalette.opaque(VanillaPalette.BUTTON_TEXT),
           true);
     }
+  }
+
+  private static void drawHead(DrawContext context, String player, int x, int y, int size) {
+    PlayerSkinDrawer.draw(context, skinOf(MinecraftClient.getInstance(), player), x, y, size);
+  }
+
+  private static SkinTextures skinOf(MinecraftClient client, String player) {
+    if (client.getNetworkHandler() != null) {
+      final PlayerListEntry online = client.getNetworkHandler().getPlayerListEntry(player);
+      if (online != null) {
+        return online.getSkinTextures();
+      }
+    }
+    return DefaultSkinHelper.getSkinTextures(Uuids.getOfflinePlayerUuid(player));
   }
 }

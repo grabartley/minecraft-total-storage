@@ -2,8 +2,6 @@ package com.grahambartley.totalstorage.index;
 
 import com.grahambartley.totalstorage.mutation.ContainerMutationListener;
 import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerScanResult;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
@@ -38,9 +36,9 @@ public final class NetworkIndexSession<V> implements ContainerMutationListener {
 
   public static NetworkIndexSession<ItemVariant> forWorld(World world) {
     return new NetworkIndexSession<>(
-        ContainerMutations.registry(),
+        ContainerMutationRegistry.shared(),
         new ContainerContentsReader(world),
-        NetworkIndexOrdering.byKey(new ItemVariantSortKey()));
+        NetworkIndexEntry.byKey(new ItemVariantSortKey()));
   }
 
   public void begin(ContainerScanResult scan) {
@@ -94,11 +92,7 @@ public final class NetworkIndexSession<V> implements ContainerMutationListener {
       return List.of();
     }
     final List<StorageOrigin> dropping =
-        watched.stream()
-            .filter(
-                origin ->
-                    origin instanceof BlockStorageOrigin block && block.isIn(worldKey, chunkPos))
-            .toList();
+        watched.stream().filter(origin -> origin.isIn(worldKey, chunkPos)).toList();
     dropping.forEach(this::drop);
     return dropping;
   }

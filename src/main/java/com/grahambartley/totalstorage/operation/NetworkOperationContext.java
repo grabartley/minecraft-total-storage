@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.operation;
 
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
@@ -50,12 +49,6 @@ public record NetworkOperationContext(ServerWorld world, BlockPos terminal, UUID
   }
 
   public ContainerRole roleFor(StorageOrigin origin) {
-    return roleOf(settings(), origin);
-  }
-
-  private static ContainerRole roleOf(TerminalSettings settings, StorageOrigin origin) {
-    return origin instanceof BlockStorageOrigin block
-        ? settings.roleFor(block.pos())
-        : ContainerRole.DEFAULT;
+    return settings().roleFor(origin.pos());
   }
 }

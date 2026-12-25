@@ -14,7 +14,7 @@ public final class ScreenIconButton extends ClickableWidget {
   private boolean held;
 
   public ScreenIconButton(IconButtonSprites sprites, Text label, Runnable onPress) {
-    super(0, 0, ScreenButtonRow.SIZE, ScreenButtonRow.SIZE, label);
+    super(0, 0, ScreenButtonLayout.SIZE, ScreenButtonLayout.SIZE, label);
     this.sprites = Objects.requireNonNull(sprites, "sprites");
     this.onPress = Objects.requireNonNull(onPress, "onPress");
     setTooltip(Tooltip.of(label));

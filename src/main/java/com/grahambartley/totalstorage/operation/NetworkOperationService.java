@@ -1,6 +1,6 @@
 package com.grahambartley.totalstorage.operation;
 
-import com.grahambartley.totalstorage.access.TerminalAdmin;
+import com.grahambartley.totalstorage.access.TerminalCaller;
 import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import com.grahambartley.totalstorage.terminal.TerminalMessages;
@@ -34,11 +34,12 @@ public final class NetworkOperationService {
       int syncId,
       ExpensiveOperation operation,
       Function<NetworkOperationContext, NetworkJob> jobFor) {
-    final TerminalOperationContext open = TerminalOperationGate.open(player, syncId).orElse(null);
+    final TerminalOperationContext open =
+        TerminalOperationContext.open(player, syncId).orElse(null);
     if (open == null) {
       return OperationStart.REFUSED;
     }
-    if (!TerminalAdmin.mayAdminister(open.world(), open.terminal(), player)) {
+    if (!TerminalCaller.of(player).mayAdminister(open.world(), open.terminal())) {
       TerminalNotice.failed(player, TerminalMessages.notYours());
       return OperationStart.NOT_ALLOWED;
     }

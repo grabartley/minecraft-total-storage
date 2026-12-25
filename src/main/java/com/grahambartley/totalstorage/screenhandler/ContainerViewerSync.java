@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.screenhandler;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -16,10 +15,6 @@ import net.minecraft.server.world.ServerWorld;
 public final class ContainerViewerSync {
   private ContainerViewerSync() {}
 
-  public static int resync(MinecraftServer server, Inventory inventory) {
-    return inventory == null ? 0 : resyncAll(server, Set.of(inventory));
-  }
-
   public static int resyncOrigins(MinecraftServer server, Collection<StorageOrigin> origins) {
     return resyncAll(server, inventoriesOf(server, origins));
   }
@@ -31,11 +26,8 @@ public final class ContainerViewerSync {
     }
     final List<Inventory> inventories = new ArrayList<>(origins.size());
     for (final StorageOrigin origin : origins) {
-      if (!(origin instanceof BlockStorageOrigin block)) {
-        continue;
-      }
-      final ServerWorld world = server.getWorld(block.worldKey());
-      if (world != null && world.getBlockEntity(block.pos()) instanceof Inventory inventory) {
+      final ServerWorld world = server.getWorld(origin.worldKey());
+      if (world != null && world.getBlockEntity(origin.pos()) instanceof Inventory inventory) {
         inventories.add(inventory);
       }
     }

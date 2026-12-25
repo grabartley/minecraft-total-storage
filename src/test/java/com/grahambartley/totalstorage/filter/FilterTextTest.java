@@ -46,38 +46,21 @@ class FilterTextTest {
   }
 
   @Test
-  void normaliseAllNormalisesEveryEntry() {
-    assertEquals(Set.of("ores", "tools"), FilterText.normaliseAll(List.of("Ores", " TOOLS ")));
+  void tagIdsCollapseEntriesThatDifferOnlyByCase() {
+    assertEquals(Set.of("ores"), FilterText.tagIds(List.of("Ores", "ORES", "ores")));
   }
 
   @Test
-  void normaliseAllDropsBlanksRatherThanKeepingEmptyTerms() {
-    assertEquals(Set.of("ores"), FilterText.normaliseAll(Arrays.asList("Ores", "  ", null, "")));
+  void tagIdsOfNothingAreEmpty() {
+    assertTrue(FilterText.tagIds(null).isEmpty());
+    assertTrue(FilterText.tagIds(List.of()).isEmpty());
   }
 
   @Test
-  void normaliseAllCollapsesEntriesThatDifferOnlyByCase() {
-    assertEquals(Set.of("ores"), FilterText.normaliseAll(List.of("Ores", "ORES", "ores")));
-  }
+  void tagIdsRejectMutation() {
+    Set<String> tagIds = FilterText.tagIds(List.of("ores"));
 
-  @Test
-  void normaliseAllOfNothingIsEmpty() {
-    assertTrue(FilterText.normaliseAll(null).isEmpty());
-    assertTrue(FilterText.normaliseAll(List.of()).isEmpty());
-  }
-
-  @Test
-  void normaliseAllPreservesEncounterOrder() {
-    assertEquals(
-        List.of("wood", "ores", "tools"),
-        List.copyOf(FilterText.normaliseAll(List.of("Wood", "Ores", "Tools"))));
-  }
-
-  @Test
-  void normaliseAllResultRejectsMutation() {
-    Set<String> normalised = FilterText.normaliseAll(List.of("ores"));
-
-    assertThrows(UnsupportedOperationException.class, () -> normalised.add("tools"));
+    assertThrows(UnsupportedOperationException.class, () -> tagIds.add("tools"));
   }
 
   @ParameterizedTest

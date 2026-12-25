@@ -26,10 +26,10 @@ public record StatusEffectColumn(int x, int y, int width, int height) {
             (effects - 1) * step + ENTRY_HEIGHT));
   }
 
-  public boolean covers(ScreenButtonSpot spot) {
+  public boolean covers(ScreenButtonLayout.Spot spot) {
     return spot.x() < x + width
-        && x < spot.x() + ScreenButtonRow.SIZE
+        && x < spot.x() + ScreenButtonLayout.SIZE
         && spot.y() < y + height
-        && y < spot.y() + ScreenButtonRow.SIZE;
+        && y < spot.y() + ScreenButtonLayout.SIZE;
   }
 }

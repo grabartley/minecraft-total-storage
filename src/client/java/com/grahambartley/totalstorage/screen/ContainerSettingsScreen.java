@@ -25,23 +25,23 @@ public class ContainerSettingsScreen extends HandledScreen<ContainerSettingsScre
   @Override
   protected void init() {
     super.init();
-    NetworkSettingsMirror.opened(handler.syncId);
-    NetworkTagMirror.opened(handler.syncId);
+    ScreenMirror.SETTINGS.opened(handler.syncId);
+    ScreenMirror.TAGS.opened(handler.syncId);
     ModNetworkingClient.sendSettingsRequest(handler.syncId, 0, 1);
-    TerminalTagRequests.openPanel(handler.syncId);
+    ModNetworkingClient.sendTagPanelRequest(handler.syncId);
   }
 
   @Override
   public void removed() {
     super.removed();
-    NetworkSettingsMirror.closed();
-    NetworkTagMirror.closed();
+    ScreenMirror.SETTINGS.closed();
+    ScreenMirror.TAGS.closed();
   }
 
   @Override
   public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-    final NetworkSettingsView settings = NetworkSettingsMirror.view();
-    final NetworkTagView tags = NetworkTagMirror.view();
+    final NetworkSettingsView settings = ScreenMirror.SETTINGS.value();
+    final NetworkTagView tags = ScreenMirror.TAGS.value();
     card.fit(settings, tags);
     if (!card.isOpen()) {
       close();
@@ -60,7 +60,7 @@ public class ContainerSettingsScreen extends HandledScreen<ContainerSettingsScre
     final int windowX = (int) mouseX - x;
     final int windowY = (int) mouseY - y;
     return card.mouseClicked(
-        NetworkSettingsMirror.view(), NetworkTagMirror.view(), windowX, windowY, button);
+        ScreenMirror.SETTINGS.value(), ScreenMirror.TAGS.value(), windowX, windowY, button);
   }
 
   @Override
@@ -87,7 +87,7 @@ public class ContainerSettingsScreen extends HandledScreen<ContainerSettingsScre
 
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    return card.keyPressed(keyCode, PromptModifiers.isSelectAllHeld(modifiers));
+    return card.keyPressed(keyCode, PromptEntryBuffer.isSelectAllHeld(modifiers));
   }
 
   @Override

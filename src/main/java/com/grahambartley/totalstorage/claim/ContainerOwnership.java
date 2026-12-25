@@ -3,7 +3,6 @@ package com.grahambartley.totalstorage.claim;
 import com.grahambartley.totalstorage.block.TerminalBlock;
 import com.grahambartley.totalstorage.lifecycle.LoadedChunks;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerScanResult;
 import com.grahambartley.totalstorage.storage.ScanRegion;
 import com.grahambartley.totalstorage.storage.StorageProvider;
@@ -35,12 +34,9 @@ public final class ContainerOwnership {
     final List<StorageProvider> owned = new ArrayList<>();
     final Set<BlockPos> seen = new HashSet<>();
     for (final StorageProvider provider : scan.providers()) {
-      if (!(provider.origin() instanceof BlockStorageOrigin block)) {
-        owned.add(provider);
-        continue;
-      }
+      final BlockPos container = provider.origin().pos();
       final List<BlockPos> footprint =
-          ClaimRules.footprint(block.pos(), partnerSide(world.getBlockState(block.pos())));
+          ClaimRules.footprint(container, partnerSide(world.getBlockState(container)));
       if (claims.claim(terminal, footprint, owner -> ownerIsLive(world, owner))) {
         owned.add(provider);
         seen.addAll(footprint);
@@ -49,11 +45,9 @@ public final class ContainerOwnership {
     final List<BlockPos> released =
         claims.releaseUnless(
             terminal,
-            container ->
+            held ->
                 ClaimRules.keeps(
-                    seen.contains(container),
-                    region.contains(container),
-                    LoadedChunks.holds(world, container)));
+                    seen.contains(held), region.contains(held), LoadedChunks.holds(world, held)));
     offer(world, terminal, released);
     return scan.withProviders(owned);
   }

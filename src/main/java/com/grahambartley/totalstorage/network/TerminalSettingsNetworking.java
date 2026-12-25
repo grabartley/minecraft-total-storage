@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.network;
 
 import com.grahambartley.totalstorage.screenhandler.ContainerSettingsOpener;
-import com.grahambartley.totalstorage.screenhandler.TerminalActions;
 import com.grahambartley.totalstorage.screenhandler.TerminalListingService;
 import com.grahambartley.totalstorage.screenhandler.TerminalSettingsEdits;
 import com.grahambartley.totalstorage.screenhandler.TerminalSettingsService;
@@ -14,7 +13,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 public final class TerminalSettingsNetworking {
   private static final TerminalSettingsService PANELS = new TerminalSettingsService();
   private static final TerminalSettingsEdits EDITS = new TerminalSettingsEdits(PANELS);
-  private static final TerminalActions ACTIONS = new TerminalActions(EDITS);
   private static final TerminalTagPanelService TAG_PANELS = new TerminalTagPanelService();
   private static final TerminalListingService LISTINGS = new TerminalListingService();
   private static final TerminalTagEdits TAG_EDITS = new TerminalTagEdits(TAG_PANELS, LISTINGS);
@@ -108,8 +106,7 @@ public final class TerminalSettingsNetworking {
                 .execute(() -> ContainerSettingsOpener.open(context.player(), payload)));
     ServerPlayNetworking.registerGlobalReceiver(
         TerminalActionPayload.ID,
-        (payload, context) ->
-            context.server().execute(() -> ACTIONS.act(context.player(), payload)));
+        (payload, context) -> context.server().execute(() -> EDITS.act(context.player(), payload)));
     ServerPlayNetworking.registerGlobalReceiver(
         TagPanelRequestPayload.ID,
         (payload, context) ->

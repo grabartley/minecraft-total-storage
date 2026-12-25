@@ -1,11 +1,16 @@
 package com.grahambartley.totalstorage.sort;
 
+import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.SortOrdering;
 import java.util.Comparator;
 import java.util.Objects;
 
 public final class SortComparator {
   private SortComparator() {}
+
+  public static Comparator<SortCandidate> configured() {
+    return forOrdering(ServerConfigService.current().sortOrdering());
+  }
 
   public static Comparator<SortCandidate> forOrdering(SortOrdering ordering) {
     Objects.requireNonNull(ordering, "ordering");

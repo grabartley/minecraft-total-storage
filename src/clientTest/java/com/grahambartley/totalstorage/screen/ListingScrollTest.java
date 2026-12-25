@@ -129,4 +129,21 @@ class ListingScrollTest {
     assertThrows(IllegalArgumentException.class, () -> new ListingScroll(COLUMNS, 0));
     assertThrows(IllegalArgumentException.class, () -> new ListingScroll(-1, -1));
   }
+
+  @ParameterizedTest(name = "a scroll of {0} moves a list {1} rows and the item grid {2}")
+  @CsvSource({
+    "-1.0, 3, 1",
+    "1.0, -3, -1",
+    "-2.0, 6, 2",
+    "-3.0, 9, 3",
+    "-4.0, 12, 4",
+    "-0.4, 3, 1",
+    "0.2, -3, -1",
+    "0.0, 0, 0"
+  })
+  void theWheelMovesAListFasterThanTheItemGridAndASmallScrollStillMoves(
+      double amount, int listRows, int gridRows) {
+    assertEquals(listRows, ListingScroll.rowsFor(amount));
+    assertEquals(gridRows, ListingScroll.gridRowsFor(amount));
+  }
 }

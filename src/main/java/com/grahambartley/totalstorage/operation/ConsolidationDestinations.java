@@ -1,20 +1,16 @@
 package com.grahambartley.totalstorage.operation;
 
-import com.grahambartley.totalstorage.filter.FilterCandidate;
 import com.grahambartley.totalstorage.filter.FilterCandidateFactory;
 import com.grahambartley.totalstorage.index.NetworkIndex;
 import com.grahambartley.totalstorage.index.NetworkIndexEntry;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.terminal.TerminalSettings;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.minecraft.util.math.BlockPos;
 
 public final class ConsolidationDestinations {
   private final FilterCandidateFactory candidates;
@@ -38,29 +34,19 @@ public final class ConsolidationDestinations {
     if (!index.contains(variant)) {
       return List.of();
     }
-    final ContainerOccupancy<ItemVariant> occupancy = new ContainerOccupancy<>(index);
-    final TerminalSettings settings = context.settings();
-    final FilterCandidate candidate = candidates.of(variant);
-    final Map<BlockPos, StorageOrigin> byPosition = network.containersByPosition();
-    final List<DepositTarget> targets = new ArrayList<>(byPosition.size());
-    for (final Map.Entry<BlockPos, StorageOrigin> container : byPosition.entrySet()) {
-      final ContainerRole role = settings.roleFor(container.getKey());
-      final ContainerContents contents = occupancy.contentsOf(container.getValue(), variant);
-      if (role != ContainerRole.FILTERED && contents != ContainerContents.HOLDS_ITEM) {
-        continue;
-      }
-      targets.add(
-          new DepositTarget(
-              container.getKey(), role, settings.filterFor(container.getKey()), contents));
-    }
-    return DepositRouting.order(
-            targets,
+    return new DepositOrder<>(
             context.terminal(),
-            candidate.identifier(),
-            VariantTags.of(settings.tags(), candidate))
-        .stream()
-        .map(target -> byPosition.get(target.container()))
-        .toList();
+            network.containersByPosition(),
+            context.settings(),
+            new ContainerOccupancy<>(index),
+            candidates::of,
+            ConsolidationDestinations::gathersInto)
+        .forVariant(variant);
+  }
+
+  private static boolean gathersInto(DepositTarget target) {
+    return target.role() == ContainerRole.FILTERED
+        || target.contents() == ContainerContents.HOLDS_ITEM;
   }
 
   public List<StorageOrigin> holdersOf(
@@ -74,11 +60,9 @@ public final class ConsolidationDestinations {
     final TerminalSettings settings = context.settings();
     final List<StorageOrigin> holders = new ArrayList<>(held.providerCount());
     for (final StorageOrigin origin : held.origins()) {
-      if (!(origin instanceof BlockStorageOrigin block)
-          || settings.roleFor(block.pos()) == ContainerRole.EXCLUDED) {
-        continue;
+      if (settings.roleFor(origin.pos()) != ContainerRole.EXCLUDED) {
+        holders.add(origin);
       }
-      holders.add(origin);
     }
     return List.copyOf(holders);
   }
