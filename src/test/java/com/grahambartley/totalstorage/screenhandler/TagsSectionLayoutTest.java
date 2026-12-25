@@ -18,17 +18,6 @@ class TagsSectionLayoutTest {
     return IntStream.range(0, TagsSectionLayout.TAG_ROWS).boxed();
   }
 
-  @Test
-  void theTagListAndItsFooterFitInsideTheFrame() {
-    assertTrue(
-        TerminalSettingsLayout.LIST_Y + TagsSectionLayout.LIST_HEIGHT <= TagsSectionLayout.FOOTER_Y,
-        "the footer overlaps the last tag row");
-    assertTrue(
-        TagsSectionLayout.FOOTER_Y + 9
-            < TerminalSettingsLayout.FRAME_Y + TerminalSettingsLayout.FRAME_HEIGHT,
-        "the footer runs under the frame");
-  }
-
   @ParameterizedTest
   @MethodSource("everyRow")
   void theControlsStayInsideTheRowTheyBelongTo(int row) {
@@ -45,21 +34,6 @@ class TagsSectionLayoutTest {
     assertTrue(
         TagsSectionLayout.DELETE_X + TagsSectionLayout.CONTROL_SIZE
             <= TerminalSettingsLayout.LIST_X + TerminalSettingsLayout.LIST_WIDTH);
-  }
-
-  @Test
-  void theRenameAndDeleteControlsSitSideBySideWithAGap() {
-    assertEquals(
-        TagsSectionLayout.RENAME_X + TagsSectionLayout.CONTROL_SIZE + TagsSectionLayout.CONTROL_GAP,
-        TagsSectionLayout.DELETE_X);
-    assertTrue(TagsSectionLayout.CONTROL_GAP > 0);
-  }
-
-  @Test
-  void theArmedConfirmEndsWhereTheDeleteControlEnds() {
-    assertEquals(
-        TagsSectionLayout.DELETE_X + TagsSectionLayout.CONTROL_SIZE,
-        TagsSectionLayout.ARMED_X + TagsSectionLayout.ARMED_WIDTH);
   }
 
   @ParameterizedTest

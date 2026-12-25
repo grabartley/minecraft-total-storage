@@ -1,24 +1,16 @@
 package com.grahambartley.totalstorage.storage;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ContainerAcceptanceTest {
   private static final String COBBLESTONE = "minecraft:cobblestone";
-
-  @ParameterizedTest
-  @EnumSource(ContainerRole.class)
-  void anExcludedContainerAcceptsNothingAndAGeneralOneAcceptsAnything(ContainerRole role) {
-    boolean accepted =
-        ContainerAcceptance.accepts(role, ContainerFilter.NONE, COBBLESTONE, Set.of());
-
-    assertTrue(accepted == (role != ContainerRole.EXCLUDED && role != ContainerRole.FILTERED));
-  }
 
   @Test
   void aFilteredContainerAcceptsWhatItsFilterNames() {
@@ -47,5 +39,12 @@ class ContainerAcceptanceTest {
   @Test
   void aMissingRoleIsTreatedAsTheDefaultOne() {
     assertTrue(ContainerAcceptance.accepts(null, null, COBBLESTONE, null));
+  }
+
+  @ParameterizedTest(name = "{0} with no filter accepts: {1}")
+  @CsvSource({"GENERAL, true", "FILTERED, false", "EXCLUDED, false"})
+  void onlyAGeneralContainerAcceptsAnItemNoFilterNames(ContainerRole role, boolean accepted) {
+    assertEquals(
+        accepted, ContainerAcceptance.accepts(role, ContainerFilter.NONE, COBBLESTONE, Set.of()));
   }
 }

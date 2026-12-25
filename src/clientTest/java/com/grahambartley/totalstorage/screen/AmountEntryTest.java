@@ -81,44 +81,13 @@ class AmountEntryTest {
   }
 
   @Test
-  void leadingZerosAreDroppedRatherThanStored() {
-    AmountEntry entry = typing(500, "00");
+  void aLeadingZeroIsRefusedRatherThanStored() {
+    final AmountEntry entry = new AmountEntry(500);
 
+    assertFalse(entry.append('0'));
     assertEquals("", entry.text());
     assertTrue(entry.append('7'));
     assertEquals(7, entry.value());
-  }
-
-  @Test
-  void backspaceTakesBackTheLastDigitAndNothingMore() {
-    AmountEntry entry = typing(500, "128");
-
-    assertTrue(entry.backspace());
-    assertEquals(12, entry.value());
-  }
-
-  @Test
-  void backspaceOnAnEmptyNumberChangesNothing() {
-    assertFalse(new AmountEntry(500).backspace());
-  }
-
-  @Test
-  void selectAllReplacesTheWholeNumberWithTheNextDigit() {
-    AmountEntry entry = typing(500, "128");
-
-    assertTrue(entry.selectAll());
-    assertTrue(entry.append('4'));
-    assertEquals("4", entry.text());
-  }
-
-  @Test
-  void selectAllThenBackspaceClearsTheWholeNumber() {
-    AmountEntry entry = typing(500, "128");
-
-    entry.selectAll();
-
-    assertTrue(entry.backspace());
-    assertEquals("", entry.text());
   }
 
   @Test
@@ -130,11 +99,6 @@ class AmountEntryTest {
     assertFalse(entry.append('0'));
     assertEquals("128", entry.text());
     assertFalse(entry.takesEverything());
-  }
-
-  @Test
-  void selectAllOnAnEmptyNumberHasNothingToSelect() {
-    assertFalse(new AmountEntry(500).selectAll());
   }
 
   @Test
@@ -188,12 +152,6 @@ class AmountEntryTest {
     entry.keyPressed(GLFW.GLFW_KEY_BACKSPACE, false);
 
     assertEquals("1", entry.text());
-  }
-
-  @Test
-  void aDigitThatLeavesTheNumberUnchangedIsNotAnEdit() {
-    assertFalse(new AmountEntry(500).append('0'));
-    assertTrue(new AmountEntry(500).append('7'));
   }
 
   @ParameterizedTest

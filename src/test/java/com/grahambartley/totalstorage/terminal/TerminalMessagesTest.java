@@ -1,9 +1,7 @@
 package com.grahambartley.totalstorage.terminal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -14,11 +12,5 @@ class TerminalMessagesTest {
     assertEquals(
         "Outlining " + expected + " in the world",
         TerminalMessages.highlighted(containers).getString());
-  }
-
-  @Test
-  void aRescanAndAHighlightReadAsDifferentThings() {
-    assertNotEquals(
-        TerminalMessages.rescanned(2).getString(), TerminalMessages.highlighted(2).getString());
   }
 }

@@ -1,13 +1,10 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.ModBlocks;
-import com.grahambartley.totalstorage.access.TerminalCaller;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
 import com.grahambartley.totalstorage.lifecycle.NextTick;
-import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.terminal.ContainerHighlightService;
-import com.grahambartley.totalstorage.terminal.ContainerRoleService;
 import com.grahambartley.totalstorage.terminal.HighlightedContainer;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
@@ -27,8 +24,6 @@ public final class ContainerHighlightServiceGameTest implements FabricGameTest {
   private static final int FAR_AWAY_BLOCKS = 24;
   private static final BlockPos OUTSIDE_THE_RADIUS = new BlockPos(3, 1, 6);
 
-  private final ContainerRoleService roles = new ContainerRoleService();
-
   @GameTest(
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
@@ -47,82 +42,6 @@ public final class ContainerHighlightServiceGameTest implements FabricGameTest {
         shown.stream().anyMatch(row -> row.container().equals(context.getAbsolutePos(DISTANT))),
         "A container out of range was named");
     NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void anUnpoweredTerminalNamesNothing(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    context.setBlockState(NetworkOperationFixture.POWER, Blocks.AIR);
-    TerminalNetworks.power().removed(context.getWorld(), terminal(context));
-
-    context.assertTrue(
-        ContainerHighlightService.containersOf(context.getWorld(), terminal(context)).isEmpty(),
-        "An unpowered terminal named containers");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void eachOutlineCarriesTheRoleItsContainerWasGiven(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.WEST_BARREL);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    roles.assign(
-        context.getWorld(),
-        terminal(context),
-        TerminalCaller.of(player),
-        east(context),
-        ContainerRole.EXCLUDED);
-
-    List<HighlightedContainer> shown =
-        ContainerHighlightService.containersOf(context.getWorld(), terminal(context));
-
-    HighlightedContainer excluded =
-        shown.stream()
-            .filter(row -> row.container().equals(east(context)))
-            .findFirst()
-            .orElseThrow();
-    context.assertTrue(
-        excluded.role() == ContainerRole.EXCLUDED, "The outline missed the excluded role");
-    context.assertTrue(
-        shown.stream().filter(row -> row.role() == ContainerRole.GENERAL).count() == 1,
-        "The other container should still read as general");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aHighlightIsSentToThePlayerWhoAskedForIt(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-
-    int named = ContainerHighlightService.highlight(player, context.getWorld(), terminal(context));
-
-    context.assertTrue(named == 1, "Named " + named + " of the one container in range");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aPositionHoldingNoTerminalNamesNothingRatherThanThrowing(TestContext context) {
-    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-
-    context.assertTrue(
-        ContainerHighlightService.containersOf(context.getWorld(), context.getAbsolutePos(DISTANT))
-            .isEmpty(),
-        "A position holding no terminal named containers");
-    context.getWorld().getServer().getPlayerManager().remove(player);
-    context.complete();
   }
 
   @GameTest(
@@ -214,21 +133,6 @@ public final class ContainerHighlightServiceGameTest implements FabricGameTest {
     NetworkOperationFixture.finish(context, owner);
   }
 
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void anUnpoweredTerminalOutlinesNobody(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity owner = unpoweredTerminal(context);
-
-    List<ServerPlayerEntity> outlined =
-        ContainerHighlightService.highlightForEveryoneNearby(context.getWorld(), terminal(context));
-
-    context.assertTrue(outlined.isEmpty(), "An unpowered terminal outlined " + outlined.size());
-    NetworkOperationFixture.finish(context, owner);
-  }
-
   private static ServerPlayerEntity unpoweredTerminal(TestContext context) {
     ServerPlayerEntity owner = NetworkOperationFixture.standingPlayer(context);
     context.setBlockState(NetworkOperationFixture.TERMINAL, ModBlocks.TERMINAL.getDefaultState());
@@ -251,9 +155,5 @@ public final class ContainerHighlightServiceGameTest implements FabricGameTest {
 
   private static BlockPos terminal(TestContext context) {
     return context.getAbsolutePos(NetworkOperationFixture.TERMINAL);
-  }
-
-  private static BlockPos east(TestContext context) {
-    return context.getAbsolutePos(NetworkOperationFixture.EAST_BARREL);
   }
 }

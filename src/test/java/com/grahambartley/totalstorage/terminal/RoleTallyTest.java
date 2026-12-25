@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.terminal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,36 +10,9 @@ import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class RoleTallyTest {
-  @Test
-  void aRunOfRolesIsCountedIntoItsThreeKinds() {
-    RoleTally tally =
-        RoleTally.of(
-            List.of(
-                ContainerRole.GENERAL,
-                ContainerRole.GENERAL,
-                ContainerRole.FILTERED,
-                ContainerRole.EXCLUDED));
-
-    assertEquals(2, tally.general());
-    assertEquals(1, tally.filtered());
-    assertEquals(1, tally.excluded());
-    assertEquals(4, tally.total());
-  }
-
-  @ParameterizedTest
-  @EnumSource(ContainerRole.class)
-  void everyRoleIsCountedUnderItself(ContainerRole role) {
-    RoleTally tally = RoleTally.of(List.of(role));
-
-    assertEquals(1, tally.total());
-    assertEquals(role == ContainerRole.GENERAL ? 1 : 0, tally.general());
-    assertEquals(role == ContainerRole.FILTERED ? 1 : 0, tally.filtered());
-    assertEquals(role == ContainerRole.EXCLUDED ? 1 : 0, tally.excluded());
-  }
-
   @Test
   void aRoleThatIsMissingCountsAsTheDefaultOne() {
     RoleTally tally = RoleTally.of(Arrays.asList(null, null));
@@ -51,19 +25,30 @@ class RoleTallyTest {
   void aNetworkWithNoContainersTalliesToNothing() {
     assertTrue(RoleTally.of(List.of()).isEmpty());
     assertTrue(RoleTally.of(null).isEmpty());
-    assertTrue(RoleTally.EMPTY.isEmpty());
-    assertEquals(0, RoleTally.EMPTY.total());
   }
 
   @Test
-  void aTallyCannotCountBelowZero() {
-    assertThrows(IllegalArgumentException.class, () -> new RoleTally(-1, 0, 0));
-    assertThrows(IllegalArgumentException.class, () -> new RoleTally(0, -1, 0));
-    assertThrows(IllegalArgumentException.class, () -> new RoleTally(0, 0, -1));
+  void aRunOfRolesIsCountedIntoItsThreeKinds() {
+    RoleTally tally =
+        RoleTally.of(
+            List.of(
+                ContainerRole.EXCLUDED,
+                ContainerRole.GENERAL,
+                ContainerRole.FILTERED,
+                ContainerRole.GENERAL,
+                ContainerRole.FILTERED,
+                ContainerRole.GENERAL));
+
+    assertEquals(3, tally.general());
+    assertEquals(2, tally.filtered());
+    assertEquals(1, tally.excluded());
+    assertEquals(6, tally.total());
+    assertFalse(tally.isEmpty());
   }
 
-  @Test
-  void aTallyTotalsTheThreeKindsItHolds() {
-    assertEquals(15, new RoleTally(3, 5, 7).total());
+  @ParameterizedTest(name = "{0} general, {1} filtered, {2} excluded")
+  @CsvSource({"-1, 0, 0", "0, -1, 0", "0, 0, -1"})
+  void aTallyCannotCountBelowZero(int general, int filtered, int excluded) {
+    assertThrows(IllegalArgumentException.class, () -> new RoleTally(general, filtered, excluded));
   }
 }

@@ -9,18 +9,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class TerminalOpenStateTest {
-  @Test
-  void onlyAReadyTerminalOpens() {
-    assertTrue(TerminalOpenState.READY.allowed());
-  }
-
   @ParameterizedTest
-  @EnumSource(
-      value = TerminalOpenState.class,
-      names = {"READY"},
-      mode = EnumSource.Mode.EXCLUDE)
-  void everyOtherStateIsARefusal(TerminalOpenState state) {
-    assertFalse(state.allowed());
+  @EnumSource(TerminalOpenState.class)
+  void onlyAReadyTerminalOpens(TerminalOpenState state) {
+    assertEquals(state == TerminalOpenState.READY, state.allowed());
   }
 
   @ParameterizedTest

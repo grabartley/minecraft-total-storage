@@ -31,32 +31,18 @@ class QuickStackOutcomeTest {
     assertEquals(0, outcome.containersTouched());
   }
 
-  @Test
-  void aResultThatMovedNothingCannotClaimItemsMoved() {
+  @ParameterizedTest(name = "{0} moving {1} items into {2} containers")
+  @CsvSource({
+    "NOTHING_TO_STACK, 5, 1",
+    "STACKED, 0, 1",
+    "STACKED, 5, 0",
+    "NOTHING_TO_STACK, -1, 0"
+  })
+  void aResultThatContradictsItsCountsIsRefused(
+      QuickStackResult result, long moved, int containersTouched) {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new QuickStackOutcome(QuickStackResult.NOTHING_TO_STACK, 5L, 1));
-  }
-
-  @Test
-  void aStackedResultThatMovedNothingIsRefused() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new QuickStackOutcome(QuickStackResult.STACKED, 0L, 1));
-  }
-
-  @Test
-  void itemsCannotMoveIntoNoContainerAtAll() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new QuickStackOutcome(QuickStackResult.STACKED, 5L, 0));
-  }
-
-  @Test
-  void anOutcomeCannotCountBackwards() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new QuickStackOutcome(QuickStackResult.NOTHING_TO_STACK, -1L, 0));
+        () -> new QuickStackOutcome(result, moved, containersTouched));
   }
 
   @Test

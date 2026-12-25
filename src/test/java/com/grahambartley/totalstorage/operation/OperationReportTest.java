@@ -29,26 +29,12 @@ class OperationReportTest {
     assertEquals(percent, report(stepsDone, stepsTotal).percentDone());
   }
 
-  @Test
-  void anOperationCannotTakeMoreStepsThanItPlanned() {
-    assertThrows(IllegalArgumentException.class, () -> report(5, 4));
-  }
-
-  @Test
-  void anOperationCannotTakeNegativeSteps() {
-    assertThrows(IllegalArgumentException.class, () -> report(-1, 0));
-  }
-
-  @Test
-  void anOperationCannotCountNegativeContainers() {
+  @ParameterizedTest(name = "{0} of {1} steps, {2} containers, {3} items")
+  @CsvSource({"5, 4, 0, 0", "-1, 0, 0, 0", "0, 0, -1, 0", "0, 0, 0, -1"})
+  void countsThatCannotHappenAreRefused(int stepsDone, int stepsTotal, int containers, long items) {
     assertThrows(
-        IllegalArgumentException.class, () -> new OperationReport(0, 0, -1, 0, 0L, 0, 0, false));
-  }
-
-  @Test
-  void anOperationCannotMoveANegativeNumberOfItems() {
-    assertThrows(
-        IllegalArgumentException.class, () -> new OperationReport(0, 0, 0, 0, -1L, 0, 0, false));
+        IllegalArgumentException.class,
+        () -> new OperationReport(stepsDone, stepsTotal, containers, 0, items, 0, 0, false));
   }
 
   @ParameterizedTest

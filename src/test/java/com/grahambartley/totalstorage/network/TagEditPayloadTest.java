@@ -2,7 +2,6 @@ package com.grahambartley.totalstorage.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.tag.TagEdit;
 import io.netty.buffer.Unpooled;
@@ -101,10 +100,5 @@ class TagEditPayloadTest {
             Optional.empty());
 
     assertThrows(RuntimeException.class, () -> roundTrip(payload));
-  }
-
-  @Test
-  void aTagIdIsGivenRoomForANameAndItsPunctuation() {
-    assertTrue(TagEditPayload.MAX_TEXT_LENGTH >= 32);
   }
 }

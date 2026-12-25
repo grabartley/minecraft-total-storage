@@ -16,6 +16,7 @@ import java.util.Set;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.lwjgl.glfw.GLFW;
 
@@ -84,23 +85,6 @@ class TerminalPromptsTest {
     assertFalse(prompts.isAnyOpen());
   }
 
-  @Test
-  void renamingStartsFromTheNameTheTagAlreadyHas() {
-    prompts.naming().openForRename("castle", "Castle");
-
-    assertTrue(prompts.naming().isRenaming());
-    assertEquals("castle", prompts.naming().renaming());
-    assertEquals("Castle", prompts.naming().name());
-  }
-
-  @Test
-  void aNewTagIsNotARename() {
-    prompts.naming().openForNewTag();
-
-    assertFalse(prompts.naming().isRenaming());
-    assertEquals("", prompts.naming().renaming());
-  }
-
   private static NetworkTagView tagsOf(NetworkTagEntry... tags) {
     return new NetworkTagView(true, List.of(tags), Optional.empty(), Set.of());
   }
@@ -119,28 +103,18 @@ class TerminalPromptsTest {
     }
   }
 
-  @Test
-  void aNameThatBelongsToAPresetKeepsThePromptOpenWithTheTextAndSaysWhy() {
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({"Stone, PRESET_COLLISION", "Castle, DUPLICATE"})
+  void aTakenNameKeepsThePromptOpenWithTheTextAndSaysWhy(String name, TagNameOutcome refusal) {
     prompts.naming().openForNewTag();
-    type("Stone");
+    type(name);
 
-    assertTrue(prompts.keyPressed(GLFW.GLFW_KEY_ENTER, 0, tagsOf(preset("stone"))));
+    assertTrue(
+        prompts.keyPressed(GLFW.GLFW_KEY_ENTER, 0, tagsOf(preset("stone"), custom("castle"))));
 
     assertTrue(prompts.naming().isOpen());
-    assertEquals("Stone", prompts.naming().name());
-    assertEquals(TagNameOutcome.PRESET_COLLISION, prompts.naming().refusal());
-  }
-
-  @Test
-  void aNameAnotherCustomTagHasKeepsThePromptOpenWithTheTextAndSaysWhy() {
-    prompts.naming().openForNewTag();
-    type("Castle");
-
-    prompts.keyPressed(GLFW.GLFW_KEY_ENTER, 0, tagsOf(preset("stone"), custom("castle")));
-
-    assertTrue(prompts.naming().isOpen());
-    assertEquals("Castle", prompts.naming().name());
-    assertEquals(TagNameOutcome.DUPLICATE, prompts.naming().refusal());
+    assertEquals(name, prompts.naming().name());
+    assertEquals(refusal, prompts.naming().refusal());
   }
 
   @Test

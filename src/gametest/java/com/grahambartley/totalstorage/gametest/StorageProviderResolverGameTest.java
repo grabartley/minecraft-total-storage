@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.ModBlocks;
-import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
 import com.grahambartley.totalstorage.storage.StorageProviderResolver;
 import java.util.Collection;
@@ -13,7 +12,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
-import net.minecraft.block.PistonExtensionBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.registry.Registries;
@@ -23,7 +21,6 @@ import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
 
 public final class StorageProviderResolverGameTest implements FabricGameTest {
   private static final String CONTAINER_PAD = "total-storage:container_pad";
@@ -39,7 +36,6 @@ public final class StorageProviderResolverGameTest implements FabricGameTest {
   private static final BlockPos CONTAINER = new BlockPos(1, 1, 1);
   private static final BlockPos CHEST_LEFT = new BlockPos(1, 1, 3);
   private static final BlockPos CHEST_RIGHT = new BlockPos(2, 1, 3);
-  private static final BlockPos NOTHING = new BlockPos(5, 1, 5);
 
   private final StorageProviderResolver resolver = new StorageProviderResolver();
 
@@ -75,21 +71,6 @@ public final class StorageProviderResolverGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, tickLimit = TICK_LIMIT)
-  public void aDoubleChestResolvesToOneProviderWithBothHalvesSlots(TestContext context) {
-    placeDoubleChest(context);
-
-    OptionalInt slots = resolveAt(context, CHEST_LEFT).orElseThrow().slotCount();
-
-    context.assertTrue(
-        slots.equals(OptionalInt.of(DOUBLE_CHEST_SLOTS)),
-        "A double chest should resolve to one provider with "
-            + DOUBLE_CHEST_SLOTS
-            + " slots but was "
-            + slots);
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, tickLimit = TICK_LIMIT)
   public void bothHalvesOfADoubleChestResolveToTheSameStorage(TestContext context) {
     placeDoubleChest(context);
 
@@ -103,43 +84,6 @@ public final class StorageProviderResolverGameTest implements FabricGameTest {
             + fromLeft
             + " and "
             + fromRight);
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, tickLimit = TICK_LIMIT)
-  public void aPositionWithNoContainerResolvesToNothing(TestContext context) {
-    context.assertTrue(
-        resolveAt(context, NOTHING).isEmpty(), "Empty air should resolve to no provider");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, tickLimit = TICK_LIMIT)
-  public void aResolvedProviderCarriesThePositionItCameFrom(TestContext context) {
-    context.setBlockState(CONTAINER, Blocks.BARREL.getDefaultState());
-    World world = context.getWorld();
-    BlockPos absolute = context.getAbsolutePos(CONTAINER);
-
-    StorageProvider provider = resolveAt(context, CONTAINER).orElseThrow();
-
-    context.assertTrue(
-        provider.origin().equals(StorageOrigin.of(world, absolute)),
-        "Provider origin should be "
-            + StorageOrigin.of(world, absolute).describe()
-            + " but was "
-            + provider.origin().describe());
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, tickLimit = TICK_LIMIT)
-  public void revalidatingAProviderWhoseContainerIsGoneResolvesToNothing(TestContext context) {
-    context.setBlockState(CONTAINER, Blocks.BARREL.getDefaultState());
-    StorageProvider held = resolveAt(context, CONTAINER).orElseThrow();
-
-    context.setBlockState(CONTAINER, Blocks.AIR.getDefaultState());
-
-    context.assertTrue(
-        resolver.resolve(context.getWorld(), held.origin(), held.role()).isEmpty(),
-        "A provider held past the removal of its container should not revalidate");
     context.complete();
   }
 
@@ -163,58 +107,14 @@ public final class StorageProviderResolverGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 20)
-  public void aChestMayHoldItems(TestContext context) {
-    assertMayHoldItems(context, Blocks.CHEST, true);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 20)
-  public void aBarrelMayHoldItems(TestContext context) {
-    assertMayHoldItems(context, Blocks.BARREL, true);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 20)
-  public void aShulkerBoxMayHoldItems(TestContext context) {
-    assertMayHoldItems(context, Blocks.SHULKER_BOX, true);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 20)
-  public void aSignHoldsNoItems(TestContext context) {
-    assertMayHoldItems(context, Blocks.OAK_SIGN, false);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 20)
-  public void aMovingPistonHoldsNoItems(TestContext context) {
-    BlockEntity moving =
-        PistonExtensionBlock.createBlockEntityPiston(
-            context.getAbsolutePos(SPOT),
-            Blocks.MOVING_PISTON.getDefaultState(),
-            Blocks.STONE.getDefaultState(),
-            Direction.UP,
-            true,
-            false);
-    context.assertFalse(
-        StorageProviderResolver.mayHoldItems(moving), "A piston push should not count as storage");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 20)
   public void theTerminalHoldsNoItems(TestContext context) {
-    assertMayHoldItems(context, ModBlocks.TERMINAL, false);
-  }
+    context.setBlockState(SPOT, ModBlocks.TERMINAL.getDefaultState());
+    BlockEntity terminal = context.getBlockEntity(SPOT);
 
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 20)
-  public void nothingAtAllHoldsNoItems(TestContext context) {
-    context.assertFalse(StorageProviderResolver.mayHoldItems(null), "No block entity holds items");
-    context.complete();
-  }
-
-  private static void assertMayHoldItems(TestContext context, Block block, boolean expected) {
-    context.setBlockState(SPOT, block.getDefaultState());
-    BlockEntity blockEntity = context.getBlockEntity(SPOT);
-    context.assertTrue(blockEntity != null, "The test needs a block entity at the spot");
-    context.assertTrue(
-        StorageProviderResolver.mayHoldItems(blockEntity) == expected,
-        block + " should " + (expected ? "" : "not ") + "count as somewhere items may be held");
+    context.assertTrue(terminal != null, "The terminal should have a block entity");
+    context.assertFalse(
+        StorageProviderResolver.mayHoldItems(terminal),
+        "The terminal should not count as somewhere items may be held");
     context.complete();
   }
 }

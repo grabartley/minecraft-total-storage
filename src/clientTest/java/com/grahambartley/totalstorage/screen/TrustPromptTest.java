@@ -124,25 +124,18 @@ class TrustPromptTest {
     assertFalse(prompt.isOpen());
   }
 
-  @Test
-  void aRemovalLeavesWhatIsBeingTypedAlone() {
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = TrustEditOutcome.class,
+      names = {"REMOVED", "ADDED"})
+  void aReplyAboutAnotherNameLeavesWhatIsBeingTypedAlone(TrustEditOutcome outcome) {
     prompt.open();
     type("Sam");
 
-    prompt.answered(reply("Alex", TrustEditOutcome.REMOVED));
+    prompt.answered(reply("Alex", outcome));
 
     assertEquals("Sam", prompt.name());
     assertNull(prompt.refusal());
-  }
-
-  @Test
-  void anAddedReplyForAnotherNameLeavesWhatIsBeingTypedAlone() {
-    prompt.open();
-    type("Sam");
-
-    prompt.answered(reply("Alex", TrustEditOutcome.ADDED));
-
-    assertEquals("Sam", prompt.name());
   }
 
   @Test

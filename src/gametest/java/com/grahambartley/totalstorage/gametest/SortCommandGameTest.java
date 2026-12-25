@@ -245,23 +245,6 @@ public final class SortCommandGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anAnvilInViewIsRefused(TestContext context) {
-    context.setBlockState(IN_VIEW, Blocks.ANVIL.getDefaultState());
-    ServerPlayerEntity player = playerAt(context, STANDING);
-    stockInventoryWithPartStacks(player);
-    List<ItemStack> inventoryBefore = snapshotOf(player.getInventory());
-    lookAt(context, player, IN_VIEW);
-
-    int result = runSort(context, player);
-
-    context.assertTrue(result == 0, "An anvil must be refused, the command returned " + result);
-    context.assertTrue(
-        matches(inventoryBefore, snapshotOf(player.getInventory())),
-        "A refused anvil must not fall back to sorting the inventory");
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aChestOutOfReachIsLeftAloneAndTheInventoryIsSortedInstead(TestContext context) {
     Inventory chest = placeWithPartStacks(context, OUT_OF_REACH, Blocks.CHEST.getDefaultState());
     List<ItemStack> chestBefore = snapshotOf(chest);

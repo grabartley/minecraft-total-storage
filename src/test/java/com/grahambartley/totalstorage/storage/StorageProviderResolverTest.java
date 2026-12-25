@@ -7,10 +7,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.grahambartley.totalstorage.MinecraftBootstrap;
 import java.util.OptionalInt;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BarrelBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.PistonBlockEntity;
+import net.minecraft.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
@@ -18,9 +27,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
+@ExtendWith(MinecraftBootstrap.class)
 class StorageProviderResolverTest {
   private static final RegistryKey<World> OVERWORLD =
       RegistryKey.of(RegistryKeys.WORLD, Identifier.of("minecraft", "overworld"));
@@ -102,32 +116,6 @@ class StorageProviderResolverTest {
   }
 
   @Test
-  void nullWorldIsRejected() {
-    StorageProviderResolver resolver = resolverFinding(new FakeSlottedStorage(27));
-
-    assertThrows(NullPointerException.class, () -> resolver.resolve(null, POS));
-  }
-
-  @Test
-  void nullPositionIsRejected() {
-    StorageProviderResolver resolver = resolverFinding(new FakeSlottedStorage(27));
-
-    assertThrows(NullPointerException.class, () -> resolver.resolve(world, null));
-  }
-
-  @Test
-  void nullRoleIsRejected() {
-    StorageProviderResolver resolver = resolverFinding(new FakeSlottedStorage(27));
-
-    assertThrows(NullPointerException.class, () -> resolver.resolve(world, POS, null));
-  }
-
-  @Test
-  void nullLookupIsRejected() {
-    assertThrows(NullPointerException.class, () -> new StorageProviderResolver(null));
-  }
-
-  @Test
   void revalidatingReplacesTheStorageHeldFromAnEarlierTick() {
     FakeSlottedStorage stale = new FakeSlottedStorage(27);
     FakeSlottedStorage fresh = new FakeSlottedStorage(54);
@@ -170,5 +158,46 @@ class StorageProviderResolverTest {
     when(otherWorld.getRegistryKey()).thenReturn(NETHER);
 
     assertTrue(resolver.resolve(otherWorld, held.origin(), held.role()).isEmpty());
+  }
+
+  static Stream<Arguments> blockEntities() {
+    return Stream.of(
+        Arguments.of("a chest", new ChestBlockEntity(POS, Blocks.CHEST.getDefaultState()), true),
+        Arguments.of("a barrel", new BarrelBlockEntity(POS, Blocks.BARREL.getDefaultState()), true),
+        Arguments.of(
+            "a shulker box",
+            new ShulkerBoxBlockEntity(POS, Blocks.SHULKER_BOX.getDefaultState()),
+            true),
+        Arguments.of("a sign", new SignBlockEntity(POS, Blocks.OAK_SIGN.getDefaultState()), false),
+        Arguments.of(
+            "a moving piston",
+            new PistonBlockEntity(POS, Blocks.MOVING_PISTON.getDefaultState()),
+            false),
+        Arguments.of("nothing", null, false));
+  }
+
+  @ParameterizedTest(name = "{0}: {2}")
+  @MethodSource("blockEntities")
+  void onlyABlockEntityWithSomewhereToPutItemsMayHoldThem(
+      String name, BlockEntity blockEntity, boolean expected) {
+    assertEquals(expected, StorageProviderResolver.mayHoldItems(blockEntity));
+  }
+
+  static Stream<Arguments> missingArguments() {
+    return Stream.of(
+        missing("world", () -> resolverFinding(null).resolve(null, POS)),
+        missing("position", () -> resolverFinding(null).resolve(mock(World.class), null)),
+        missing("role", () -> resolverFinding(null).resolve(mock(World.class), POS, null)),
+        missing("lookup", () -> new StorageProviderResolver(null)));
+  }
+
+  private static Arguments missing(String argument, Executable call) {
+    return Arguments.of(argument, call);
+  }
+
+  @ParameterizedTest(name = "no {0}")
+  @MethodSource("missingArguments")
+  void aMissingArgumentIsRefused(String argument, Executable call) {
+    assertThrows(NullPointerException.class, call);
   }
 }

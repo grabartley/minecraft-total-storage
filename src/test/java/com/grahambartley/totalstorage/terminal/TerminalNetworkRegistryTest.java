@@ -8,12 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class TerminalNetworkRegistryTest {
   private static final RegistryKey<World> OVERWORLD =
@@ -26,8 +30,6 @@ class TerminalNetworkRegistryTest {
   private static final TerminalAddress SECOND =
       new TerminalAddress(OVERWORLD, new BlockPos(9, 64, 9));
 
-  private static final TerminalAddress ELSEWHERE =
-      new TerminalAddress(NETHER, new BlockPos(0, 64, 0));
   private static final StorageOrigin SHARED = originAt(OVERWORLD, 0);
   private static final StorageOrigin FIRST_ONLY = originAt(OVERWORLD, 1);
   private static final StorageOrigin SECOND_ONLY = originAt(OVERWORLD, 2);
@@ -46,7 +48,7 @@ class TerminalNetworkRegistryTest {
 
   @Test
   void anActivatedTerminalIsFoundByItsAddress() {
-    registry.activate(FIRST, "network");
+    assertEquals(Optional.empty(), registry.activate(FIRST, "network"));
 
     assertTrue(registry.isActive(FIRST));
     assertEquals(Optional.of("network"), registry.find(FIRST));
@@ -57,6 +59,7 @@ class TerminalNetworkRegistryTest {
   void terminalsAreTrackedIndependently() {
     registry.activate(FIRST, "first");
     registry.activate(SECOND, "second");
+    assertEquals(List.of(FIRST, SECOND), registry.addresses());
 
     registry.deactivate(FIRST);
 
@@ -76,38 +79,13 @@ class TerminalNetworkRegistryTest {
   }
 
   @Test
-  void theFirstActivationOfAnAddressReplacesNothing() {
-    assertEquals(Optional.empty(), registry.activate(FIRST, "network"));
-  }
-
-  @Test
-  void deactivatingHandsBackTheNetworkSoItCanBeToldToStop() {
+  void deactivatingHandsBackTheNetworkOnceSoItCanBeToldToStop() {
     registry.activate(FIRST, "network");
 
     assertEquals(Optional.of("network"), registry.deactivate(FIRST));
+    assertEquals(Optional.empty(), registry.deactivate(FIRST));
     assertFalse(registry.isActive(FIRST));
     assertEquals(List.of(), registry.addresses());
-  }
-
-  @Test
-  void deactivatingATerminalThatWasNeverOnHandsBackNothing() {
-    assertEquals(Optional.empty(), registry.deactivate(FIRST));
-  }
-
-  @Test
-  void deactivatingTwiceHandsBackTheNetworkOnlyOnce() {
-    registry.activate(FIRST, "network");
-    registry.deactivate(FIRST);
-
-    assertEquals(Optional.empty(), registry.deactivate(FIRST));
-  }
-
-  @Test
-  void addressesListEveryRunningTerminal() {
-    registry.activate(FIRST, "first");
-    registry.activate(SECOND, "second");
-
-    assertEquals(List.of(FIRST, SECOND), registry.addresses());
   }
 
   @Test
@@ -139,67 +117,6 @@ class TerminalNetworkRegistryTest {
   }
 
   @Test
-  void aTerminalHoldingTheChangedContainerIsNamed() {
-    networks.activate(FIRST, List.of(SHARED, FIRST_ONLY));
-
-    assertEquals(List.of(FIRST), networks.holdingAny(List.of(SHARED), network -> network));
-  }
-
-  @Test
-  void bothTerminalsWhoseRadiiOverlapOnAContainerAreNamed() {
-    networks.activate(FIRST, List.of(SHARED, FIRST_ONLY));
-    networks.activate(SECOND, List.of(SHARED, SECOND_ONLY));
-
-    assertEquals(List.of(FIRST, SECOND), networks.holdingAny(List.of(SHARED), network -> network));
-  }
-
-  @Test
-  void aTerminalHoldingNoneOfThemIsLeftOut() {
-    networks.activate(FIRST, List.of(FIRST_ONLY));
-    networks.activate(SECOND, List.of(SECOND_ONLY));
-
-    assertEquals(List.of(SECOND), networks.holdingAny(List.of(SECOND_ONLY), network -> network));
-  }
-
-  @Test
-  void aContainerNoNetworkHoldsNamesNoTerminal() {
-    networks.activate(FIRST, List.of(FIRST_ONLY));
-
-    assertEquals(List.of(), networks.holdingAny(List.of(UNRELATED), network -> network));
-  }
-
-  @Test
-  void aTerminalIsNamedOnceHoweverManyOfItsContainersChanged() {
-    networks.activate(FIRST, List.of(SHARED, FIRST_ONLY));
-
-    assertEquals(
-        List.of(FIRST), networks.holdingAny(List.of(SHARED, FIRST_ONLY), network -> network));
-  }
-
-  @Test
-  void aTerminalInAnotherWorldIsNotNamedByAPositionThatMatchesInThisOne() {
-    networks.activate(ELSEWHERE, List.of(originAt(NETHER, 0)));
-
-    assertEquals(List.of(), networks.holdingAny(List.of(SHARED), network -> network));
-  }
-
-  @Test
-  void anUnpoweredTerminalIsNotNamedBecauseItIsNotInTheRegistry() {
-    networks.activate(FIRST, List.of(SHARED));
-    networks.deactivate(FIRST);
-
-    assertTrue(networks.holdingAny(List.of(SHARED), network -> network).isEmpty());
-  }
-
-  @Test
-  void anEmptyChangeSetNamesNobody() {
-    networks.activate(FIRST, List.of(SHARED));
-
-    assertEquals(List.of(), networks.holdingAny(List.of(), network -> network));
-    assertEquals(List.of(), networks.holdingAny(null, network -> network));
-  }
-
-  @Test
   void aNetworkThatNamesNoContainersIsSkippedRatherThanThrowing() {
     final TerminalNetworkRegistry<String> silent = new TerminalNetworkRegistry<>();
     silent.activate(FIRST, "a network still starting up");
@@ -214,5 +131,39 @@ class TerminalNetworkRegistryTest {
 
   private static StorageOrigin originAt(RegistryKey<World> worldKey, int x) {
     return new StorageOrigin(worldKey, new BlockPos(x, 64, 0));
+  }
+
+  static Stream<Arguments> changes() {
+    final List<StorageOrigin> first = List.of(SHARED, FIRST_ONLY);
+    final List<StorageOrigin> second = List.of(SHARED, SECOND_ONLY);
+    return Stream.of(
+        Arguments.of(
+            "a container both hold", first, second, List.of(SHARED), List.of(FIRST, SECOND)),
+        Arguments.of(
+            "a container only one holds", first, second, List.of(SECOND_ONLY), List.of(SECOND)),
+        Arguments.of("two containers of one terminal", first, List.of(), first, List.of(FIRST)),
+        Arguments.of("a container nobody holds", first, second, List.of(UNRELATED), List.of()),
+        Arguments.of(
+            "the same position in another world",
+            first,
+            second,
+            List.of(originAt(NETHER, 0)),
+            List.of()),
+        Arguments.of("no containers", first, second, List.of(), List.of()),
+        Arguments.of("nothing at all", first, second, null, List.of()));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("changes")
+  void aChangeNamesOnceEachTerminalHoldingWhatChanged(
+      String label,
+      List<StorageOrigin> first,
+      List<StorageOrigin> second,
+      List<StorageOrigin> changed,
+      List<TerminalAddress> expected) {
+    networks.activate(FIRST, first);
+    networks.activate(SECOND, second);
+
+    assertEquals(expected, networks.holdingAny(changed, network -> network));
   }
 }

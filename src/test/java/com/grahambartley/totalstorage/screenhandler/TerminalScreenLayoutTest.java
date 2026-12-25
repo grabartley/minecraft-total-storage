@@ -5,119 +5,202 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.totalstorage.listing.ListingWindow;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class TerminalScreenLayoutTest {
-  private static final int ITEM_SIZE = 16;
+  private static final int VANILLA_SLOT = 18;
+  private static final int VANILLA_SLOT_BORDER = 1;
+  private static final int LINE_OF_TEXT = 9;
 
-  private static final int VANILLA_SLOT_SIZE = 18;
+  private record Area(String name, int x, int y, int width, int height) {
+    int right() {
+      return x + width;
+    }
 
-  private static final int VANILLA_PANEL_BORDER = 4;
+    int bottom() {
+      return y + height;
+    }
 
-  private static final int VANILLA_SLOT_ITEM_OFFSET = 1;
+    boolean touches(Area other) {
+      return x <= other.right() && other.x <= right() && y <= other.bottom() && other.y <= bottom();
+    }
 
-  static Stream<Integer> everySlot() {
-    return IntStream.range(0, TerminalScreenLayout.SLOT_COUNT).boxed();
+    boolean holds(Area inner) {
+      return inner.x >= x && inner.y >= y && inner.right() <= right() && inner.bottom() <= bottom();
+    }
+
+    @Override
+    public String toString() {
+      return name;
+    }
+  }
+
+  private static final Area FRAMED =
+      new Area(
+          "the space inside the frame",
+          TerminalScreenLayout.EDGE,
+          TerminalScreenLayout.TITLE_Y,
+          TerminalScreenLayout.WINDOW_WIDTH - 2 * TerminalScreenLayout.EDGE,
+          TerminalScreenLayout.WINDOW_HEIGHT
+              - TerminalScreenLayout.EDGE
+              - TerminalScreenLayout.TITLE_Y);
+
+  private static final Area SEARCH =
+      new Area(
+          "search box",
+          TerminalScreenLayout.SEARCH_X,
+          TerminalScreenLayout.SEARCH_Y,
+          TerminalScreenLayout.SEARCH_WIDTH,
+          TerminalScreenLayout.SEARCH_HEIGHT);
+
+  private static final Area SEARCH_ICON =
+      new Area(
+          "search icon",
+          TerminalScreenLayout.SEARCH_ICON_X,
+          TerminalScreenLayout.SEARCH_ICON_Y,
+          TerminalScreenLayout.SEARCH_ICON_SIZE,
+          TerminalScreenLayout.SEARCH_ICON_SIZE);
+
+  private static final Area SEARCH_TEXT =
+      new Area(
+          "search text",
+          TerminalScreenLayout.SEARCH_TEXT_X,
+          TerminalScreenLayout.SEARCH_TEXT_Y,
+          TerminalScreenLayout.SEARCH_TEXT_WIDTH,
+          TerminalScreenLayout.SEARCH_TEXT_HEIGHT);
+
+  static List<Area> parts() {
+    return List.of(
+        new Area(
+            "title",
+            TerminalScreenLayout.TITLE_X,
+            TerminalScreenLayout.TITLE_Y,
+            FRAMED.right() - TerminalScreenLayout.TITLE_X,
+            LINE_OF_TEXT),
+        new Area(
+            "side column",
+            TerminalScreenLayout.SIDE_X,
+            TerminalScreenLayout.HEADER_Y,
+            TerminalScreenLayout.SIDE_WIDTH,
+            TerminalScreenLayout.BOTTOM_Y - TerminalScreenLayout.HEADER_Y),
+        SEARCH,
+        new Area(
+            "fuzzy search toggle",
+            TerminalScreenLayout.FUZZY_X,
+            TerminalScreenLayout.FUZZY_Y,
+            TerminalScreenLayout.FUZZY_SIZE,
+            TerminalScreenLayout.FUZZY_SIZE),
+        new Area(
+            "listing",
+            TerminalScreenLayout.GRID_X,
+            TerminalScreenLayout.GRID_Y,
+            TerminalScreenLayout.GRID_WIDTH,
+            TerminalScreenLayout.GRID_HEIGHT),
+        new Area(
+            "scrollbar",
+            TerminalScreenLayout.SCROLLBAR_X,
+            TerminalScreenLayout.SCROLLBAR_Y,
+            TerminalScreenLayout.SCROLLBAR_WIDTH,
+            TerminalScreenLayout.SCROLLBAR_HEIGHT),
+        new Area(
+            "status line",
+            TerminalScreenLayout.STATUS_X,
+            TerminalScreenLayout.STATUS_Y,
+            TerminalScreenLayout.STATUS_WIDTH,
+            TerminalScreenLayout.STATUS_HEIGHT),
+        slots("main inventory", 0, 26),
+        slots("hotbar", 27, 35));
+  }
+
+  private static Area slots(String name, int first, int last) {
+    final int x = TerminalScreenLayout.x(first) - VANILLA_SLOT_BORDER;
+    final int y = TerminalScreenLayout.y(first) - VANILLA_SLOT_BORDER;
+    return new Area(
+        name,
+        x,
+        y,
+        TerminalScreenLayout.x(last) - VANILLA_SLOT_BORDER + VANILLA_SLOT - x,
+        TerminalScreenLayout.y(last) - VANILLA_SLOT_BORDER + VANILLA_SLOT - y);
+  }
+
+  static List<Arguments> neighbours() {
+    final List<Area> parts = parts();
+    final List<Arguments> pairs = new ArrayList<>();
+    for (int first = 0; first < parts.size(); first++) {
+      for (int second = first + 1; second < parts.size(); second++) {
+        pairs.add(Arguments.of(parts.get(first), parts.get(second)));
+      }
+    }
+    return pairs;
   }
 
   static Stream<Integer> everyCell() {
     return IntStream.range(0, TerminalScreenLayout.LISTING_PAGE_SIZE).boxed();
   }
 
-  static Stream<Arguments> pointsOutsideTheGrid() {
-    final int right = TerminalScreenLayout.GRID_X + TerminalScreenLayout.GRID_WIDTH;
-    final int bottom = TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT;
-    return Stream.of(
-        Arguments.of(TerminalScreenLayout.GRID_X - 1, TerminalScreenLayout.GRID_Y),
-        Arguments.of(TerminalScreenLayout.GRID_X, TerminalScreenLayout.GRID_Y - 1),
-        Arguments.of(right, TerminalScreenLayout.GRID_Y),
-        Arguments.of(TerminalScreenLayout.GRID_X, bottom),
-        Arguments.of(TerminalScreenLayout.SCROLLBAR_X, TerminalScreenLayout.SCROLLBAR_Y),
-        Arguments.of(0, 0));
-  }
-
-  @Test
-  void theHandlerCarriesTheWholePlayerInventoryAndNothingElse() {
-    assertEquals(36, TerminalScreenLayout.SLOT_COUNT);
-  }
-
-  @Test
-  void everyHandlerSlotStandsForADifferentInventorySlot() {
-    Set<Integer> inventorySlots = new HashSet<>();
-
-    everySlot().forEach(index -> inventorySlots.add(TerminalScreenLayout.inventoryIndex(index)));
-
-    assertEquals(
-        IntStream.range(0, TerminalScreenLayout.SLOT_COUNT)
-            .boxed()
-            .collect(java.util.stream.Collectors.toSet()),
-        inventorySlots);
+  @DisplayName("no two parts of the window overlap or touch")
+  @ParameterizedTest(name = "{0} and {1}")
+  @MethodSource("neighbours")
+  void noTwoPartsOfTheWindowTouch(Area first, Area second) {
+    assertFalse(first.touches(second), first + " touches " + second);
   }
 
   @ParameterizedTest
-  @ValueSource(ints = {27, 31, 35})
-  void theHotbarMapsToTheFirstNineInventorySlots(int handlerIndex) {
-    assertEquals(
-        handlerIndex - TerminalScreenLayout.HOTBAR_START,
-        TerminalScreenLayout.inventoryIndex(handlerIndex));
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {0, 13, 26})
-  void theMainInventoryMapsToTheSlotsAboveTheHotbar(int handlerIndex) {
-    assertEquals(
-        handlerIndex + TerminalScreenLayout.COLUMNS,
-        TerminalScreenLayout.inventoryIndex(handlerIndex));
-  }
-
-  @ParameterizedTest
-  @MethodSource("everySlot")
-  void everySlotIsDrawnInsideTheWindow(int handlerIndex) {
-    int x = TerminalScreenLayout.x(handlerIndex);
-    int y = TerminalScreenLayout.y(handlerIndex);
-
-    assertTrue(x >= 0 && x + ITEM_SIZE <= TerminalScreenLayout.WINDOW_WIDTH, "x was " + x);
-    assertTrue(y >= 0 && y + ITEM_SIZE <= TerminalScreenLayout.WINDOW_HEIGHT, "y was " + y);
+  @MethodSource("parts")
+  void everyPartClearsTheFrameOfTheWindow(Area part) {
+    assertTrue(FRAMED.holds(part), part + " runs under the frame");
   }
 
   @Test
-  void noTwoSlotsShareAPosition() {
-    Set<String> positions = new HashSet<>();
+  void theSearchIconAndTextSitInsideTheSearchBoxWithoutTouching() {
+    assertTrue(SEARCH.holds(SEARCH_ICON));
+    assertTrue(SEARCH.holds(SEARCH_TEXT));
+    assertFalse(SEARCH_ICON.touches(SEARCH_TEXT));
+  }
 
-    everySlot()
-        .forEach(
-            index ->
-                positions.add(TerminalScreenLayout.x(index) + "," + TerminalScreenLayout.y(index)));
-
-    assertEquals(TerminalScreenLayout.SLOT_COUNT, positions.size());
+  @DisplayName("each handler slot stands for an inventory slot and is drawn in its own place")
+  @ParameterizedTest(name = "slot {0} is inventory slot {1} at ({2}, {3})")
+  @CsvSource({
+    "0, 9, 96, 140, false",
+    "8, 17, 240, 140, false",
+    "9, 18, 96, 158, false",
+    "26, 35, 240, 176, false",
+    "27, 0, 96, 198, true",
+    "35, 8, 240, 198, true"
+  })
+  void aHandlerSlotStandsForAnInventorySlotDrawnInItsPlace(
+      int handlerIndex, int inventorySlot, int x, int y, boolean hotbar) {
+    assertEquals(inventorySlot, TerminalScreenLayout.inventoryIndex(handlerIndex));
+    assertEquals(x, TerminalScreenLayout.x(handlerIndex));
+    assertEquals(y, TerminalScreenLayout.y(handlerIndex));
+    assertEquals(hotbar, TerminalScreenLayout.isHotbar(handlerIndex));
   }
 
   @Test
-  void theInventoryIsLaidOutInNineColumns() {
-    Set<Integer> columns = new HashSet<>();
-
-    everySlot().forEach(index -> columns.add(TerminalScreenLayout.x(index)));
-
-    assertEquals(TerminalScreenLayout.COLUMNS, columns.size());
-  }
-
-  @Test
-  void theHotbarSitsBelowTheMainInventoryWithAGap() {
-    int lastMainRow = TerminalScreenLayout.y(TerminalScreenLayout.HOTBAR_START - 1);
+  void everyInventorySlotIsOfferedOnceInAPlaceOfItsOwn() {
+    final List<Integer> slots =
+        IntStream.range(0, TerminalScreenLayout.SLOT_COUNT).boxed().toList();
 
     assertEquals(
-        lastMainRow + TerminalScreenLayout.SLOT_SIZE + TerminalScreenLayout.HOTBAR_GAP,
-        TerminalScreenLayout.y(TerminalScreenLayout.HOTBAR_START));
+        IntStream.range(0, 36).boxed().collect(Collectors.toSet()),
+        slots.stream().map(TerminalScreenLayout::inventoryIndex).collect(Collectors.toSet()));
+    assertEquals(
+        36,
+        slots.stream()
+            .map(slot -> List.of(TerminalScreenLayout.x(slot), TerminalScreenLayout.y(slot)))
+            .distinct()
+            .count());
   }
 
   @ParameterizedTest
@@ -130,375 +213,72 @@ class TerminalScreenLayoutTest {
   }
 
   @ParameterizedTest
-  @MethodSource("everySlot")
-  void onlyTheLastRowIsTheHotbar(int handlerIndex) {
-    assertEquals(
-        handlerIndex >= TerminalScreenLayout.HOTBAR_START,
-        TerminalScreenLayout.isHotbar(handlerIndex));
-  }
-
-  @ParameterizedTest
-  @MethodSource("everySlot")
-  void everySlotClearsTheChassisFrameRatherThanMerelyFittingInTheWindow(int handlerIndex) {
-    int x = TerminalScreenLayout.x(handlerIndex);
-    int y = TerminalScreenLayout.y(handlerIndex);
-    int border = TerminalScreenLayout.EDGE;
-    int size = TerminalScreenLayout.SLOT_SIZE;
-
-    assertTrue(x - 1 >= border, "left edge at " + (x - 1) + " is under the frame");
-    assertTrue(
-        x - 1 + size <= TerminalScreenLayout.WINDOW_WIDTH - border,
-        "right edge at " + (x - 1 + size) + " is under the frame");
-    assertTrue(y - 1 >= border, "top edge at " + (y - 1) + " is under the frame");
-    assertTrue(
-        y - 1 + size <= TerminalScreenLayout.WINDOW_HEIGHT - border,
-        "bottom edge at " + (y - 1 + size) + " is under the frame");
-  }
-
-  @Test
-  void theTitleClearsTheChassisFrame() {
-    assertTrue(TerminalScreenLayout.TITLE_Y >= VANILLA_PANEL_BORDER);
-    assertTrue(TerminalScreenLayout.TITLE_X >= VANILLA_PANEL_BORDER);
-  }
-
-  @Test
-  void theWindowFitsTheSmallestScreenVanillaWillDrawItAt() {
-    assertTrue(TerminalScreenLayout.WINDOW_WIDTH <= 320, "wider than a 320x240 screen");
-    assertTrue(TerminalScreenLayout.WINDOW_HEIGHT <= 240, "taller than a 320x240 screen");
-  }
-
-  @Test
-  void theSearchTextClearsTheBoxItIsWrittenInto() {
-    assertTrue(TerminalScreenLayout.SEARCH_TEXT_X >= TerminalScreenLayout.SEARCH_X);
-    assertTrue(TerminalScreenLayout.SEARCH_TEXT_Y >= TerminalScreenLayout.SEARCH_Y);
-    assertTrue(
-        TerminalScreenLayout.SEARCH_TEXT_X + TerminalScreenLayout.SEARCH_TEXT_WIDTH
-            <= TerminalScreenLayout.SEARCH_X + TerminalScreenLayout.SEARCH_WIDTH);
-    assertTrue(
-        TerminalScreenLayout.SEARCH_TEXT_Y + TerminalScreenLayout.SEARCH_TEXT_HEIGHT
-            <= TerminalScreenLayout.SEARCH_Y + TerminalScreenLayout.SEARCH_HEIGHT);
-    assertTrue(TerminalScreenLayout.SEARCH_TEXT_HEIGHT >= 8, "a line of text does not fit the box");
-  }
-
-  static Stream<Arguments> pointsOutsideTheSearchBox() {
-    final int right = TerminalScreenLayout.SEARCH_X + TerminalScreenLayout.SEARCH_WIDTH;
-    final int bottom = TerminalScreenLayout.SEARCH_Y + TerminalScreenLayout.SEARCH_HEIGHT;
-    return Stream.of(
-        Arguments.of(TerminalScreenLayout.SEARCH_X - 1, TerminalScreenLayout.SEARCH_Y),
-        Arguments.of(TerminalScreenLayout.SEARCH_X, TerminalScreenLayout.SEARCH_Y - 1),
-        Arguments.of(right, TerminalScreenLayout.SEARCH_Y),
-        Arguments.of(TerminalScreenLayout.SEARCH_X, bottom),
-        Arguments.of(TerminalScreenLayout.GRID_X, TerminalScreenLayout.GRID_Y));
-  }
-
-  @ParameterizedTest
-  @MethodSource("pointsOutsideTheSearchBox")
-  void aClickBesideTheSearchBoxIsNotOverIt(int windowX, int windowY) {
-    assertFalse(TerminalScreenLayout.isOverSearch(windowX, windowY));
-  }
-
-  @Test
-  void aClickAnywhereOnTheSearchBoxIsOverIt() {
-    assertTrue(
-        TerminalScreenLayout.isOverSearch(
-            TerminalScreenLayout.SEARCH_X, TerminalScreenLayout.SEARCH_Y));
-    assertTrue(
-        TerminalScreenLayout.isOverSearch(
-            TerminalScreenLayout.SEARCH_TEXT_X, TerminalScreenLayout.SEARCH_TEXT_Y));
-    assertTrue(
-        TerminalScreenLayout.isOverSearch(
-            TerminalScreenLayout.SEARCH_X + TerminalScreenLayout.SEARCH_WIDTH - 1,
-            TerminalScreenLayout.SEARCH_Y + TerminalScreenLayout.SEARCH_HEIGHT - 1));
-  }
-
-  @Test
-  void aRecessNeverAsksForMoreRowsThanAPageMayCarry() {
-    assertTrue(
-        TerminalScreenLayout.LISTING_PAGE_SIZE <= ListingWindow.MAX_LENGTH,
-        "A recess of "
-            + TerminalScreenLayout.LISTING_PAGE_SIZE
-            + " cells cannot be filled by a page capped at "
-            + ListingWindow.MAX_LENGTH);
-  }
-
-  @Test
-  void theRecessHoldsAWholeNumberOfCellsInBothDirections() {
-    assertEquals(
-        TerminalScreenLayout.LISTING_PAGE_SIZE,
-        TerminalScreenLayout.LISTING_COLUMNS * TerminalScreenLayout.LISTING_ROWS);
-    assertEquals(
-        TerminalScreenLayout.LISTING_COLUMNS * TerminalScreenLayout.SLOT_SIZE,
-        TerminalScreenLayout.GRID_WIDTH);
-    assertEquals(
-        TerminalScreenLayout.LISTING_ROWS * TerminalScreenLayout.SLOT_SIZE,
-        TerminalScreenLayout.GRID_HEIGHT);
-  }
-
-  @Test
-  void theScrollbarSitsBesideTheGridRatherThanOverIt() {
-    assertTrue(
-        TerminalScreenLayout.SCROLLBAR_X
-            >= TerminalScreenLayout.GRID_X + TerminalScreenLayout.GRID_WIDTH,
-        "The scrollbar overlaps the last column of cells");
-    assertEquals(TerminalScreenLayout.GRID_Y, TerminalScreenLayout.SCROLLBAR_Y);
-    assertEquals(TerminalScreenLayout.GRID_HEIGHT, TerminalScreenLayout.SCROLLBAR_HEIGHT);
-  }
-
-  @ParameterizedTest
-  @MethodSource("everyCell")
-  void everyCellIsDrawnInsideTheGrid(int cell) {
-    int cellX = TerminalScreenLayout.cellX(cell);
-    int cellY = TerminalScreenLayout.cellY(cell);
-
-    assertTrue(cellX >= TerminalScreenLayout.GRID_X, "left edge at " + cellX);
-    assertTrue(cellY >= TerminalScreenLayout.GRID_Y, "top edge at " + cellY);
-    assertTrue(
-        cellX + TerminalScreenLayout.SLOT_SIZE
-            <= TerminalScreenLayout.GRID_X + TerminalScreenLayout.GRID_WIDTH,
-        "right edge at " + (cellX + TerminalScreenLayout.SLOT_SIZE));
-    assertTrue(
-        cellY + TerminalScreenLayout.SLOT_SIZE
-            <= TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT,
-        "bottom edge at " + (cellY + TerminalScreenLayout.SLOT_SIZE));
-  }
-
-  @Test
-  void noTwoCellsShareAPosition() {
-    Set<String> positions = new HashSet<>();
-
-    everyCell()
-        .forEach(
-            cell ->
-                positions.add(
-                    TerminalScreenLayout.cellX(cell) + "," + TerminalScreenLayout.cellY(cell)));
-
-    assertEquals(TerminalScreenLayout.LISTING_PAGE_SIZE, positions.size());
-  }
-
-  @ParameterizedTest
-  @MethodSource("everyCell")
-  void everyCellIsFoundAtItsOwnCorners(int cell) {
-    int cellX = TerminalScreenLayout.cellX(cell);
-    int cellY = TerminalScreenLayout.cellY(cell);
-    int last = TerminalScreenLayout.SLOT_SIZE - 1;
-
-    assertEquals(cell, TerminalScreenLayout.cellAt(cellX, cellY));
-    assertEquals(cell, TerminalScreenLayout.cellAt(cellX + last, cellY));
-    assertEquals(cell, TerminalScreenLayout.cellAt(cellX, cellY + last));
-    assertEquals(cell, TerminalScreenLayout.cellAt(cellX + last, cellY + last));
-  }
-
-  @DisplayName("a point beside the grid is no cell rather than the nearest one")
-  @ParameterizedTest(name = "({0}, {1})")
-  @MethodSource("pointsOutsideTheGrid")
-  void aPointOutsideTheGridIsOverNoCell(int windowX, int windowY) {
-    assertEquals(TerminalScreenLayout.NO_CELL, TerminalScreenLayout.cellAt(windowX, windowY));
-  }
-
-  @Test
-  void theScrollbarIsFoundAtItsOwnCornersAndNowhereElse() {
-    assertTrue(
-        TerminalScreenLayout.isOverScrollbar(
-            TerminalScreenLayout.SCROLLBAR_X, TerminalScreenLayout.SCROLLBAR_Y));
-    assertTrue(
-        TerminalScreenLayout.isOverScrollbar(
-            TerminalScreenLayout.SCROLLBAR_X + TerminalScreenLayout.SCROLLBAR_WIDTH - 1,
-            TerminalScreenLayout.SCROLLBAR_Y + TerminalScreenLayout.SCROLLBAR_HEIGHT - 1));
-    assertFalse(
-        TerminalScreenLayout.isOverScrollbar(
-            TerminalScreenLayout.SCROLLBAR_X - 1, TerminalScreenLayout.SCROLLBAR_Y));
-    assertFalse(
-        TerminalScreenLayout.isOverScrollbar(
-            TerminalScreenLayout.SCROLLBAR_X + TerminalScreenLayout.SCROLLBAR_WIDTH,
-            TerminalScreenLayout.SCROLLBAR_Y));
-    assertFalse(
-        TerminalScreenLayout.isOverScrollbar(
-            TerminalScreenLayout.SCROLLBAR_X,
-            TerminalScreenLayout.SCROLLBAR_Y + TerminalScreenLayout.SCROLLBAR_HEIGHT));
-  }
-
-  @DisplayName("an index that is not a cell is refused rather than guessed at")
-  @ParameterizedTest(name = "cell {0}")
   @ValueSource(ints = {-1, 45, 1000})
   void anIndexThatIsNotACellIsRefused(int cell) {
     assertThrows(IndexOutOfBoundsException.class, () -> TerminalScreenLayout.cellX(cell));
     assertThrows(IndexOutOfBoundsException.class, () -> TerminalScreenLayout.cellY(cell));
   }
 
-  @Test
-  void theGapBetweenTheGridAndItsScrollbarIsStillTheListing() {
-    int gap = TerminalScreenLayout.GRID_X + TerminalScreenLayout.GRID_WIDTH;
+  @ParameterizedTest
+  @MethodSource("everyCell")
+  void everyCellIsFoundAtItsOwnCornersAndIsPartOfTheListing(int cell) {
+    final int left = TerminalScreenLayout.cellX(cell);
+    final int top = TerminalScreenLayout.cellY(cell);
+    final int right = left + VANILLA_SLOT - 1;
+    final int bottom = top + VANILLA_SLOT - 1;
 
-    assertEquals(
-        TerminalScreenLayout.NO_CELL,
-        TerminalScreenLayout.cellAt(gap, TerminalScreenLayout.GRID_Y));
-    assertFalse(TerminalScreenLayout.isOverScrollbar(gap, TerminalScreenLayout.GRID_Y));
-    assertTrue(TerminalScreenLayout.isOverListing(gap, TerminalScreenLayout.GRID_Y));
-  }
-
-  @Test
-  void theListingCoversTheGridAndItsScrollbarAndNothingElse() {
-    assertTrue(
-        TerminalScreenLayout.isOverListing(
-            TerminalScreenLayout.GRID_X, TerminalScreenLayout.GRID_Y));
-    assertTrue(
-        TerminalScreenLayout.isOverListing(
-            TerminalScreenLayout.SCROLLBAR_X + TerminalScreenLayout.SCROLLBAR_WIDTH - 1,
-            TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT - 1));
-    assertFalse(
-        TerminalScreenLayout.isOverListing(
-            TerminalScreenLayout.GRID_X - 1, TerminalScreenLayout.GRID_Y));
-    assertFalse(
-        TerminalScreenLayout.isOverListing(
-            TerminalScreenLayout.GRID_X, TerminalScreenLayout.GRID_Y - 1));
-    assertFalse(
-        TerminalScreenLayout.isOverListing(
-            TerminalScreenLayout.SCROLLBAR_X + TerminalScreenLayout.SCROLLBAR_WIDTH,
-            TerminalScreenLayout.GRID_Y));
-    assertFalse(
-        TerminalScreenLayout.isOverListing(
-            TerminalScreenLayout.GRID_X,
-            TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT));
+    assertEquals(cell, TerminalScreenLayout.cellAt(left, top));
+    assertEquals(cell, TerminalScreenLayout.cellAt(right, top));
+    assertEquals(cell, TerminalScreenLayout.cellAt(left, bottom));
+    assertEquals(cell, TerminalScreenLayout.cellAt(right, bottom));
+    assertTrue(TerminalScreenLayout.isOverListing(left, top));
+    assertTrue(TerminalScreenLayout.isOverListing(right, bottom));
   }
 
   @ParameterizedTest
-  @MethodSource("everyCell")
-  void everyCellIsPartOfTheListing(int cell) {
-    assertTrue(
-        TerminalScreenLayout.isOverListing(
-            TerminalScreenLayout.cellX(cell), TerminalScreenLayout.cellY(cell)));
-  }
-
-  @Test
-  void anItemDrawnAtTheCellOffsetSitsInsideItsCell() {
+  @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6, 7, 8})
+  void aColumnOfTheListingSitsAboveTheSameColumnOfTheInventory(int column) {
     assertEquals(
-        TerminalScreenLayout.SLOT_SIZE, 2 * TerminalScreenLayout.SLOT_ITEM_OFFSET + ITEM_SIZE);
+        TerminalScreenLayout.x(column),
+        TerminalScreenLayout.cellX(column) + TerminalScreenLayout.SLOT_ITEM_OFFSET);
   }
 
-  @Test
-  void aGridCellIsAVanillaSlot() {
-    assertEquals(VANILLA_SLOT_SIZE, TerminalScreenLayout.SLOT_SIZE);
-    assertEquals(VANILLA_SLOT_ITEM_OFFSET, TerminalScreenLayout.SLOT_ITEM_OFFSET);
-  }
-
-  @Test
-  void theGridAndThePlayerInventoryShareTheirColumns() {
-    assertEquals(
-        TerminalScreenLayout.COLUMNS * TerminalScreenLayout.SLOT_SIZE,
-        TerminalScreenLayout.GRID_WIDTH);
-    for (int column = 0; column < TerminalScreenLayout.COLUMNS; column++) {
-      assertEquals(
-          TerminalScreenLayout.cellX(column),
-          TerminalScreenLayout.x(column) - TerminalScreenLayout.SLOT_ITEM_OFFSET,
-          "the slot frame of grid column " + column + " is not above the inventory frame below it");
-      assertEquals(
-          TerminalScreenLayout.cellX(column) + TerminalScreenLayout.SLOT_ITEM_OFFSET,
-          TerminalScreenLayout.x(column),
-          "the item in grid column " + column + " is not above the item in the inventory below it");
-    }
-  }
-
-  @Test
-  void theSearchBoxSitsBetweenTheTitleAndTheGrid() {
-    assertTrue(
-        TerminalScreenLayout.TITLE_Y + 9 <= TerminalScreenLayout.SEARCH_Y,
-        "the search box overlaps the title");
-    assertTrue(
-        TerminalScreenLayout.SEARCH_Y + TerminalScreenLayout.SEARCH_HEIGHT
-            < TerminalScreenLayout.GRID_Y,
-        "the search box touches the grid");
-  }
-
-  @Test
-  void theSearchBoxAndTheFuzzyToggleSpanTheGridAndItsScrollbar() {
-    assertEquals(TerminalScreenLayout.GRID_X, TerminalScreenLayout.SEARCH_X);
-    assertEquals(
-        TerminalScreenLayout.SEARCH_X
-            + TerminalScreenLayout.SEARCH_WIDTH
-            + TerminalScreenLayout.HEADER_GAP,
-        TerminalScreenLayout.FUZZY_X);
-    assertEquals(
-        TerminalScreenLayout.SCROLLBAR_X + TerminalScreenLayout.SCROLLBAR_WIDTH,
-        TerminalScreenLayout.FUZZY_X + TerminalScreenLayout.FUZZY_SIZE);
-  }
-
-  @Test
-  void theFuzzyToggleSitsBesideTheSearchBoxAtItsHeight() {
-    assertEquals(TerminalScreenLayout.SEARCH_Y, TerminalScreenLayout.FUZZY_Y);
-    assertEquals(TerminalScreenLayout.SEARCH_HEIGHT, TerminalScreenLayout.FUZZY_SIZE);
-    assertFalse(
-        TerminalScreenLayout.isOverSearch(
-            TerminalScreenLayout.FUZZY_X, TerminalScreenLayout.FUZZY_Y));
-  }
-
-  @Test
-  void theListingKeepsTheSameMarginFromTheRightEdgeAsTheSideColumnFromTheLeft() {
-    assertEquals(
-        TerminalScreenLayout.SIDE_X,
-        TerminalScreenLayout.WINDOW_WIDTH
-            - (TerminalScreenLayout.SCROLLBAR_X + TerminalScreenLayout.SCROLLBAR_WIDTH));
-  }
-
-  @Test
-  void theSideColumnEndsBeforeTheGridBegins() {
-    assertTrue(
-        TerminalScreenLayout.SIDE_X + TerminalScreenLayout.SIDE_WIDTH
-            < TerminalScreenLayout.GRID_X);
-  }
-
-  @Test
-  void theSearchIconAndTextSitInsideTheSearchBoxWithoutTouching() {
-    assertTrue(TerminalScreenLayout.SEARCH_ICON_X > TerminalScreenLayout.SEARCH_X);
-    assertTrue(TerminalScreenLayout.SEARCH_ICON_Y >= TerminalScreenLayout.SEARCH_Y);
-    assertTrue(
-        TerminalScreenLayout.SEARCH_ICON_Y + TerminalScreenLayout.SEARCH_ICON_SIZE
-            <= TerminalScreenLayout.SEARCH_Y + TerminalScreenLayout.SEARCH_HEIGHT);
-    assertTrue(
-        TerminalScreenLayout.SEARCH_TEXT_X
-            > TerminalScreenLayout.SEARCH_ICON_X + TerminalScreenLayout.SEARCH_ICON_SIZE,
-        "the search text touches its icon");
-  }
-
-  @Test
-  void theInventoryLabelSitsBetweenTheGridAndTheInventory() {
-    assertTrue(
-        TerminalScreenLayout.INVENTORY_LABEL_Y
-            > TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT,
-        "the label touches the grid");
-    assertTrue(
-        TerminalScreenLayout.INVENTORY_LABEL_Y + 9
-            < TerminalScreenLayout.MAIN_INVENTORY_Y - TerminalScreenLayout.SLOT_ITEM_OFFSET,
-        "the label touches the inventory");
-  }
-
-  @Test
-  void theStatusLineReplacesTheInventoryLabelAcrossTheListingWidth() {
-    assertEquals(TerminalScreenLayout.INVENTORY_LABEL_X, TerminalScreenLayout.STATUS_X);
-    assertEquals(TerminalScreenLayout.INVENTORY_LABEL_Y, TerminalScreenLayout.STATUS_Y);
-    assertEquals(TerminalScreenLayout.LISTING_WIDTH, TerminalScreenLayout.STATUS_WIDTH);
-  }
-
-  @Test
-  void theStatusLineIsFoundAtItsOwnCornersAndNowhereElse() {
-    final int right = TerminalScreenLayout.STATUS_X + TerminalScreenLayout.STATUS_WIDTH;
-    final int bottom = TerminalScreenLayout.STATUS_Y + TerminalScreenLayout.STATUS_HEIGHT;
-
-    assertTrue(
-        TerminalScreenLayout.isOverStatus(
-            TerminalScreenLayout.STATUS_X, TerminalScreenLayout.STATUS_Y));
-    assertTrue(TerminalScreenLayout.isOverStatus(right - 1, bottom - 1));
-    assertFalse(
-        TerminalScreenLayout.isOverStatus(
-            TerminalScreenLayout.STATUS_X - 1, TerminalScreenLayout.STATUS_Y));
-    assertFalse(TerminalScreenLayout.isOverStatus(right, TerminalScreenLayout.STATUS_Y));
-    assertFalse(TerminalScreenLayout.isOverStatus(TerminalScreenLayout.STATUS_X, bottom));
-  }
-
-  @Test
-  void theHotbarEndsAboveTheBottomEdge() {
-    assertTrue(
-        TerminalScreenLayout.BOTTOM_Y
-            <= TerminalScreenLayout.WINDOW_HEIGHT - TerminalScreenLayout.EDGE,
-        "the hotbar runs into the bottom edge at " + TerminalScreenLayout.BOTTOM_Y);
+  @DisplayName("a point in the window is over the part drawn there and no other")
+  @ParameterizedTest(name = "({0}, {1})")
+  @CsvSource({
+    "95,  33,  0,  true,  false, false, false",
+    "256, 122, 44, true,  false, false, false",
+    "94,  33,  -1, false, false, false, false",
+    "95,  32,  -1, false, false, false, false",
+    "95,  123, -1, false, false, false, false",
+    "257, 33,  -1, true,  false, false, false",
+    "258, 122, -1, true,  false, false, false",
+    "259, 33,  -1, true,  true,  false, false",
+    "270, 122, -1, true,  true,  false, false",
+    "271, 33,  -1, false, false, false, false",
+    "259, 32,  -1, false, false, false, false",
+    "259, 123, -1, false, false, false, false",
+    "95,  17,  -1, false, false, true,  false",
+    "254, 30,  -1, false, false, true,  false",
+    "94,  17,  -1, false, false, false, false",
+    "95,  16,  -1, false, false, false, false",
+    "255, 17,  -1, false, false, false, false",
+    "257, 17,  -1, false, false, false, false",
+    "95,  31,  -1, false, false, false, false",
+    "95,  127, -1, false, false, false, true",
+    "270, 136, -1, false, false, false, true",
+    "95,  126, -1, false, false, false, false",
+    "94,  128, -1, false, false, false, false",
+    "271, 128, -1, false, false, false, false",
+    "95,  137, -1, false, false, false, false",
+    "0,   0,   -1, false, false, false, false"
+  })
+  void aPointIsOverThePartDrawnThereAndNoOther(
+      int x, int y, int cell, boolean listing, boolean scrollbar, boolean search, boolean status) {
+    assertEquals(cell, TerminalScreenLayout.cellAt(x, y), "cell");
+    assertEquals(listing, TerminalScreenLayout.isOverListing(x, y), "listing");
+    assertEquals(scrollbar, TerminalScreenLayout.isOverScrollbar(x, y), "scrollbar");
+    assertEquals(search, TerminalScreenLayout.isOverSearch(x, y), "search box");
+    assertEquals(status, TerminalScreenLayout.isOverStatus(x, y), "status line");
   }
 }

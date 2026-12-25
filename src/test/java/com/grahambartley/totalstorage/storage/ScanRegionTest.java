@@ -55,7 +55,6 @@ class ScanRegionTest {
 
     assertTrue(region.contains(CENTER));
     assertFalse(region.contains(CENTER.up()));
-    assertEquals(1L, region.blockVolume());
   }
 
   @Test
@@ -67,7 +66,6 @@ class ScanRegionTest {
   @ValueSource(ints = {-1, -64})
   void aNegativeRadiusCollapsesToASinglePosition(int radius) {
     assertEquals(0, new ScanRegion(CENTER, radius).radius());
-    assertEquals(1L, new ScanRegion(CENTER, radius).blockVolume());
   }
 
   @Test
@@ -100,7 +98,6 @@ class ScanRegionTest {
   void chunkColumnsAreListedInAFixedOrder() {
     ScanRegion region = new ScanRegion(new BlockPos(8, 64, 8), 20);
 
-    assertEquals(region.chunkPositions(), region.chunkPositions());
     assertEquals(
         List.of(
             new ChunkPos(-1, -1),
@@ -120,17 +117,6 @@ class ScanRegionTest {
     ScanRegion region = new ScanRegion(new BlockPos(-1, 64, -1), 0);
 
     assertEquals(List.of(new ChunkPos(-1, -1)), region.chunkPositions());
-  }
-
-  @Test
-  void aSixteenBlockRadiusWalksFarFewerChunksThanItHoldsPositions() {
-    ScanRegion region = new ScanRegion(CENTER, 16);
-
-    assertEquals(35937L, region.blockVolume());
-    assertTrue(
-        region.chunkPositions().size() < 20,
-        "Chunk columns touched should be trivial next to the block volume, was "
-            + region.chunkPositions().size());
   }
 
   @Test

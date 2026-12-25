@@ -52,6 +52,7 @@ class ItemCountFormatTest {
   @CsvSource({
     "10000, 10.0k",
     "12345, 12.3k",
+    "12399, 12.3k",
     "99999, 99.9k",
     "100000, 100k",
     "999999, 999k",
@@ -62,12 +63,6 @@ class ItemCountFormatTest {
   })
   void compactsACountThatWouldOverflowACell(long count, String expected) {
     assertEquals(expected, ItemCountFormat.cell(count));
-  }
-
-  @Test
-  void compactionNeverClaimsMoreThanTheNetworkHolds() {
-    assertEquals("12.3k", ItemCountFormat.cell(12_399L));
-    assertEquals("999k", ItemCountFormat.cell(999_999L));
   }
 
   @DisplayName("every count a network could reach still fits its cell")
@@ -81,11 +76,10 @@ class ItemCountFormatTest {
         count + " reads as '" + label + "', which is " + label.length() + " characters");
   }
 
-  @Test
-  void theTooltipShowsTheRealFigureRatherThanTheOneThatFitted() {
-    assertEquals("1,234,567", ItemCountFormat.exact(1_234_567L));
-    assertEquals("12,399", ItemCountFormat.exact(12_399L));
-    assertEquals("7", ItemCountFormat.exact(7L));
+  @ParameterizedTest(name = "{0} reads as {1}")
+  @CsvSource({"7, 7", "12399, '12,399'", "1234567, '1,234,567'"})
+  void theTooltipShowsTheRealFigureRatherThanTheOneThatFitted(long count, String expected) {
+    assertEquals(expected, ItemCountFormat.exact(count));
   }
 
   @Test

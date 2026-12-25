@@ -26,6 +26,7 @@ class NetworkTagViewTest {
     assertFalse(view.mayAdminister());
     assertEquals(List.of(), view.tags());
     assertEquals(Set.of(), view.subjectTags());
+    assertEquals(Set.of(), view.ids());
   }
 
   @Test
@@ -81,10 +82,5 @@ class NetworkTagViewTest {
             true, List.of(preset("stone"), custom("castle")), Optional.empty(), Set.of());
 
     assertEquals(Set.of("stone", "castle"), view.ids());
-  }
-
-  @Test
-  void aPendingViewKnowsNoIds() {
-    assertEquals(Set.of(), NetworkTagView.pending().ids());
   }
 }

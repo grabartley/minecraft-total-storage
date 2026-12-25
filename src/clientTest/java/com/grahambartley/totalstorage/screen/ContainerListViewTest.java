@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -34,6 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ContainerListViewTest {
   private static final String PREFIX = "screen.total-storage.terminal.";
@@ -74,27 +74,12 @@ class ContainerListViewTest {
   }
 
   @ParameterizedTest(name = "row {0}")
-  @CsvSource({"0", "1", "2", "3"})
+  @ValueSource(ints = {0, 1, 2, 3})
   void theSlotAndRoleChipAreCentredInEachRow(int row) {
     final int top = TerminalSettingsLayout.rowY(row);
 
-    assertEquals(
-        top + (TerminalSettingsLayout.ROW_HEIGHT - TerminalScreenLayout.SLOT_SIZE) / 2,
-        ContainerListView.slotY(row));
-    assertEquals(
-        top + (TerminalSettingsLayout.ROW_HEIGHT - ContainerListView.ROLE_HEIGHT) / 2,
-        ContainerListView.roleY(row));
-  }
-
-  @Test
-  void theRoleChipEndsAtTheListEdgeAndTheTextStopsShortOfIt() {
-    assertEquals(
-        TerminalSettingsLayout.LIST_X + TerminalSettingsLayout.LIST_WIDTH,
-        ContainerListView.ROLE_X + ContainerListView.ROLE_WIDTH);
-    assertTrue(ContainerListView.TEXT_X + ContainerListView.TEXT_WIDTH < ContainerListView.ROLE_X);
-    assertEquals(
-        TerminalSettingsLayout.LIST_X + TerminalScreenLayout.SLOT_SIZE + ContainerListView.SLOT_GAP,
-        ContainerListView.TEXT_X);
+    assertEquals(top + 1, ContainerListView.slotY(row));
+    assertEquals(top + 2, ContainerListView.roleY(row));
   }
 
   @ParameterizedTest(name = "{0} containers from {1}")

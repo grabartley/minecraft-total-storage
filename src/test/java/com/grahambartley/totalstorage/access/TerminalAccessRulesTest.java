@@ -7,11 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
 import com.grahambartley.totalstorage.terminal.TerminalSettings;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class TerminalAccessRulesTest {
   private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
@@ -49,14 +52,6 @@ class TerminalAccessRulesTest {
 
     assertEquals(TerminalAccess.TRUSTED, TerminalAccessRules.decide(settings, FRIEND, false));
     assertEquals(TerminalAccess.DENIED, TerminalAccessRules.decide(settings, STRANGER, false));
-  }
-
-  @Test
-  void beingOnTheTrustListDoesNotOpenAnOwnerLockedTerminal() {
-    TerminalSettings settings =
-        owned().withAccessMode(TerminalAccessMode.OWNER).withTrusted(FRIEND);
-
-    assertEquals(TerminalAccess.DENIED, TerminalAccessRules.decide(settings, FRIEND, false));
   }
 
   @DisplayName("an open terminal refuses nobody")
@@ -113,39 +108,32 @@ class TerminalAccessRulesTest {
     assertEquals(TerminalAccess.DENIED, TerminalAccessRules.decide(owned(), null, true));
   }
 
-  @Test
-  void onlyTheOwnerAndOperatorsMayConfigureATerminal() {
-    TerminalSettings settings = owned();
-
-    assertTrue(TerminalAccessRules.mayAdminister(settings, OWNER, false));
-    assertTrue(TerminalAccessRules.mayAdminister(settings, STRANGER, true));
-    assertFalse(TerminalAccessRules.mayAdminister(settings, STRANGER, false));
-  }
-
-  @Test
-  void anOpenTerminalIsStillOnlyConfigurableByItsOwner() {
-    TerminalSettings settings = owned().withAccessMode(TerminalAccessMode.OPEN);
-
-    assertTrue(TerminalAccessRules.decide(settings, STRANGER, false).allowed());
-    assertFalse(TerminalAccessRules.mayAdminister(settings, STRANGER, false));
-  }
-
-  @Test
-  void anUnownedTerminalIsConfigurableOnlyByOperators() {
-    TerminalSettings settings = TerminalSettings.defaults();
-
-    assertFalse(TerminalAccessRules.mayAdminister(settings, STRANGER, false));
-    assertTrue(TerminalAccessRules.mayAdminister(settings, STRANGER, true));
-  }
-
-  @Test
-  void aConsoleWithNoPlayerBehindItStillConfiguresAsAnOperator() {
-    assertTrue(TerminalAccessRules.mayAdminister(owned(), null, true));
-    assertFalse(TerminalAccessRules.mayAdminister(owned(), null, false));
-    assertFalse(TerminalAccessRules.mayAdminister(null, null, true));
-  }
-
   private static TerminalSettings owned() {
     return TerminalSettings.defaults().withOwner(OWNER);
+  }
+
+  static Stream<Arguments> administrators() {
+    final TerminalSettings open = owned().withAccessMode(TerminalAccessMode.OPEN);
+    final TerminalSettings trusting =
+        owned().withAccessMode(TerminalAccessMode.TRUSTED).withTrusted(FRIEND);
+    final TerminalSettings unowned = TerminalSettings.defaults();
+    return Stream.of(
+        Arguments.of("the owner", owned(), OWNER, false, true),
+        Arguments.of("a stranger", owned(), STRANGER, false, false),
+        Arguments.of("an operator", owned(), STRANGER, true, true),
+        Arguments.of("a trusted player", trusting, FRIEND, false, false),
+        Arguments.of("a stranger at an open terminal", open, STRANGER, false, false),
+        Arguments.of("a player at a terminal nobody owns", unowned, STRANGER, false, false),
+        Arguments.of("an operator at a terminal nobody owns", unowned, STRANGER, true, true),
+        Arguments.of("the console", owned(), null, true, true),
+        Arguments.of("nobody", owned(), null, false, false),
+        Arguments.of("the console where there is no terminal", null, null, true, false));
+  }
+
+  @ParameterizedTest(name = "{0}: {4}")
+  @MethodSource("administrators")
+  void onlyTheOwnerAndOperatorsMayConfigureATerminal(
+      String label, TerminalSettings settings, UUID player, boolean operator, boolean allowed) {
+    assertEquals(allowed, TerminalAccessRules.mayAdminister(settings, player, operator));
   }
 }

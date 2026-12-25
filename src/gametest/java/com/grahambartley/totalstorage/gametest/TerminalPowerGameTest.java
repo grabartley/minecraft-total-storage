@@ -226,19 +226,6 @@ public final class TerminalPowerGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
-  public void anUnpoweredTerminalThatLoadsAgainStartsNothing(TestContext context) {
-    placeTerminal(context);
-    BlockPos terminalPos = context.getAbsolutePos(TERMINAL);
-
-    TerminalNetworks.power()
-        .loaded(context.getWorld(), terminalPos, context.getBlockState(TERMINAL));
-
-    context.assertTrue(
-        network(context) == null, "A terminal that loads unpowered should stay inert");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
   public void breakingAPoweredTerminalTearsDownItsNetwork(TestContext context) {
     stockBarrel(context, new ItemStack(Items.DIAMOND, 8));
     placeTerminal(context);

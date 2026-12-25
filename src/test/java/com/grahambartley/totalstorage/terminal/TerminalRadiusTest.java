@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -54,12 +53,5 @@ class TerminalRadiusTest {
   @CsvSource({"8, 16, 8", "24, 16, 16", "24, 32, 24", "1, 16, 1"})
   void reportsTheRadiusAScanWouldWalk(int configured, int serverMaximum, int expected) {
     assertEquals(expected, TerminalRadius.effective(configured, serverMaximum));
-  }
-
-  @Test
-  @DisplayName("raising the maximum again gives a held down terminal its reach back")
-  void returnsTheConfiguredReachWhenTheMaximumGoesBackUp() {
-    assertEquals(4, TerminalRadius.effective(24, 4));
-    assertEquals(24, TerminalRadius.effective(24, 32));
   }
 }

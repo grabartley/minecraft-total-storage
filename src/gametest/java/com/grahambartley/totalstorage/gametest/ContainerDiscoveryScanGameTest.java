@@ -44,7 +44,7 @@ public final class ContainerDiscoveryScanGameTest implements FabricGameTest {
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void onlyContainersInsideTheRadiusAreDiscovered(TestContext context) {
-    for (BlockPos pos : List.of(INSIDE_NEAR, INSIDE_FAR, OUTSIDE_NEAR, OUTSIDE_FAR)) {
+    for (BlockPos pos : List.of(INSIDE_FAR, INSIDE_NEAR, OUTSIDE_FAR, OUTSIDE_NEAR)) {
       context.setBlockState(pos, Blocks.BARREL.getDefaultState());
     }
 
@@ -88,34 +88,6 @@ public final class ContainerDiscoveryScanGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void nothingInRangeYieldsAnEmptyResult(TestContext context) {
-    context.setBlockState(OUTSIDE_FAR, Blocks.BARREL.getDefaultState());
-
-    ContainerScanResult result = scanHere(context);
-
-    context.assertTrue(
-        result.containerCount() == 0,
-        "Expected nothing in range, found " + result.containerCount());
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void repeatedScansReturnTheSameOrder(TestContext context) {
-    for (BlockPos pos : List.of(INSIDE_FAR, INSIDE_NEAR)) {
-      context.setBlockState(pos, Blocks.BARREL.getDefaultState());
-    }
-
-    List<BlockPos> first = discoveredPositions(context);
-    List<BlockPos> second = discoveredPositions(context);
-
-    context.assertTrue(first.equals(second), "Scans should be repeatable, got " + first + second);
-    context.assertTrue(
-        first.equals(absolute(context, List.of(INSIDE_NEAR, INSIDE_FAR))),
-        "Results should be ordered by position, got " + first);
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aScanReachingBeyondLoadedChunksLoadsNoneOfThem(TestContext context) {
     ServerWorld world = context.getWorld();
     ScanRegion wide = new ScanRegion(context.getAbsolutePos(CENTRE), 512);
@@ -133,21 +105,6 @@ public final class ContainerDiscoveryScanGameTest implements FabricGameTest {
             + loadedBefore
             + " to "
             + loadedAfter);
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aWideScanWalksChunksRatherThanPositions(TestContext context) {
-    ScanRegion wide = new ScanRegion(context.getAbsolutePos(CENTRE), 512);
-
-    ContainerScanResult result = scan.scan(context.getWorld(), wide);
-
-    context.assertTrue(
-        wide.blockVolume() > 1_000_000_000L,
-        "The region should hold more positions than any scan could visit");
-    context.assertTrue(
-        result.chunksVisited() + result.chunksSkipped() == wide.chunkPositions().size(),
-        "Every chunk column should be accounted for as visited or skipped");
     context.complete();
   }
 

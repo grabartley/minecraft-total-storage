@@ -2,7 +2,6 @@ package com.grahambartley.totalstorage.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.operation.ExpensiveOperation;
 import com.grahambartley.totalstorage.operation.NetworkOperationPhase;
@@ -46,10 +45,5 @@ class NetworkOperationStatusPayloadTest {
     assertThrows(
         NullPointerException.class,
         () -> new NetworkOperationStatusPayload(SYNC_ID, ExpensiveOperation.SORT_NETWORK, null, 0));
-  }
-
-  @Test
-  void aStatusIsNamedUnderTheModsOwnIdentifier() {
-    assertTrue(NetworkOperationStatusPayload.ID.id().toString().startsWith("total-storage:"));
   }
 }

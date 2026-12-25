@@ -66,9 +66,4 @@ public record ScanRegion(BlockPos center, int radius) {
         && chunkPos.z >= (minZ() >> 4)
         && chunkPos.z <= (maxZ() >> 4);
   }
-
-  public long blockVolume() {
-    final long side = 2L * radius + 1L;
-    return side * side * side;
-  }
 }

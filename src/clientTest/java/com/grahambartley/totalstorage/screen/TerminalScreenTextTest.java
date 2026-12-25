@@ -25,24 +25,12 @@ class TerminalScreenTextTest {
     return ((TranslatableTextContent) line.getContent()).getKey();
   }
 
-  @DisplayName("every line the screen shows lives under the one prefix")
-  @ParameterizedTest(name = "{0} becomes {1}")
-  @CsvSource({
-    "total, screen.total-storage.terminal.total",
-    "containers, screen.total-storage.terminal.containers",
-    "empty.network, screen.total-storage.terminal.empty.network",
-    "offline, screen.total-storage.terminal.offline",
-  })
-  void buildsTheKeyFromTheSharedPrefix(String suffix, String expected) {
-    assertEquals(expected, keyOf(TerminalScreenText.of(suffix)));
-  }
-
   @Test
-  void aLineCarriesWhateverItWasGivenToFillIn() {
-    Text line = TerminalScreenText.of("total", "1,024");
+  void aLineIsTranslatedUnderTheTerminalsPrefixWithWhatItWasGivenToFillIn() {
+    final Text line = TerminalScreenText.of("total", "1,024");
 
-    assertTrue(
-        Arrays.asList(((TranslatableTextContent) line.getContent()).getArgs()).contains("1,024"));
+    assertEquals("screen.total-storage.terminal.total", keyOf(line));
+    assertEquals(List.of("1,024"), argumentsOf(line));
   }
 
   @ParameterizedTest(name = "{0}")

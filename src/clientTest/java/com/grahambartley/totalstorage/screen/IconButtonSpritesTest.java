@@ -7,23 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class IconButtonSpritesTest {
-  @ParameterizedTest
-  @CsvSource({
-    "true, false, false, QUICK_STACK",
-    "true, true, false, QUICK_STACK_HOVERED",
-    "true, true, true, QUICK_STACK_PRESSED",
-    "true, false, true, QUICK_STACK_PRESSED",
-    "false, false, false, QUICK_STACK_UNAVAILABLE",
-    "false, true, true, QUICK_STACK_UNAVAILABLE"
-  })
-  void everyStateOfTheQuickStackButtonWearsItsOwnSprite(
-      boolean available, boolean hovered, boolean held, String expected) {
-    assertEquals(
-        TerminalSprite.valueOf(expected),
-        IconButtonSprites.QUICK_STACK.select(available, hovered, held));
-  }
-
-  @ParameterizedTest
+  @ParameterizedTest(name = "available={0} hovered={1} held={2}: {3}")
   @CsvSource({
     "true, false, false, SORT",
     "true, true, false, SORT_HOVERED",
@@ -32,10 +16,9 @@ class IconButtonSpritesTest {
     "false, false, false, SORT_UNAVAILABLE",
     "false, true, true, SORT_UNAVAILABLE"
   })
-  void everyStateOfTheSortButtonWearsItsOwnSprite(
-      boolean available, boolean hovered, boolean held, String expected) {
-    assertEquals(
-        TerminalSprite.valueOf(expected), IconButtonSprites.SORT.select(available, hovered, held));
+  void everyStateOfAButtonWearsItsOwnSprite(
+      boolean available, boolean hovered, boolean held, TerminalSprite expected) {
+    assertEquals(expected, IconButtonSprites.SORT.select(available, hovered, held));
   }
 
   @ParameterizedTest

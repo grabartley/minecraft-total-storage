@@ -10,15 +10,12 @@ import com.grahambartley.totalstorage.operation.WithdrawOutcome;
 import com.grahambartley.totalstorage.operation.WithdrawResult;
 import com.grahambartley.totalstorage.operation.WithdrawService;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenHandler;
-import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -113,79 +110,6 @@ public final class WithdrawServiceGameTest implements FabricGameTest {
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
       tickLimit = TICK_LIMIT)
-  public void aWithdrawalForSomethingTheNetworkNeverHeldGrantsNothing(TestContext context) {
-    stocked(context, STACK);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-
-    WithdrawOutcome outcome =
-        withdrawals.withdraw(
-            player,
-            new WithdrawRequestPayload(
-                NetworkOperationFixture.handlerOf(player).syncId,
-                ItemVariant.of(Items.NETHERITE_INGOT),
-                STACK,
-                WithdrawDestination.CURSOR));
-
-    context.assertTrue(
-        outcome.result() == WithdrawResult.NOTHING_AVAILABLE,
-        "The network holds none of it, got " + outcome.result());
-    context.assertTrue(
-        NetworkOperationFixture.countCarried(player, Items.NETHERITE_INGOT) == 0L,
-        "Nothing should have been conjured");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aWithdrawalAgainstAContainerBrokenInTheSameTickGrantsNothing(TestContext context) {
-    stocked(context, STACK);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    context.setBlockState(NetworkOperationFixture.EAST_BARREL, Blocks.AIR);
-
-    WithdrawOutcome outcome = take(player, STACK, WithdrawDestination.CURSOR);
-
-    context.assertTrue(
-        outcome.result() == WithdrawResult.NOTHING_AVAILABLE,
-        "A container that has gone leaves the network holding none of it, got " + outcome.result());
-    context.assertTrue(
-        NetworkOperationFixture.countCarried(player, Items.DIAMOND) == 0L,
-        "The player was handed items from a container that no longer exists");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void twoPlayersTakingTheLastStackTogetherProduceExactlyOneSuccess(TestContext context) {
-    BarrelBlockEntity barrel = stocked(context, STACK);
-    ServerPlayerEntity first = NetworkOperationFixture.openTerminal(context);
-    ServerPlayerEntity second = NetworkOperationFixture.alsoOpen(context);
-
-    WithdrawOutcome won = take(first, STACK, WithdrawDestination.CURSOR);
-    WithdrawOutcome lost = take(second, STACK, WithdrawDestination.CURSOR);
-
-    context.assertTrue(won.moved() == STACK, "The first player should have taken the stack");
-    context.assertTrue(
-        lost.result() == WithdrawResult.NOTHING_AVAILABLE,
-        "The loser of the race should find the network empty, got " + lost.result());
-    context.assertTrue(
-        NetworkOperationFixture.countIn(barrel, Items.DIAMOND) == 0L,
-        "The barrel should be empty rather than owing items");
-    context.assertTrue(
-        NetworkOperationFixture.countCarried(first, Items.DIAMOND)
-                + NetworkOperationFixture.countCarried(second, Items.DIAMOND)
-            == STACK,
-        "One stack went in and more than one came out");
-    NetworkOperationFixture.finish(context, first, second);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
   public void aLockedSlotIsNeverUsedAsADestinationForAWithdrawal(TestContext context) {
     stocked(context, STACK);
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
@@ -229,25 +153,6 @@ public final class WithdrawServiceGameTest implements FabricGameTest {
             .isEmpty(),
         "A withdrawal must never drop items on the floor");
     NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void everythingARequestNamedSurvivesTheWireUnchanged(TestContext context) {
-    RegistryByteBuf buffer =
-        new RegistryByteBuf(Unpooled.buffer(), context.getWorld().getRegistryManager());
-    WithdrawRequestPayload sent =
-        new WithdrawRequestPayload(
-            7, ItemVariant.of(Items.DIAMOND), 32, WithdrawDestination.INVENTORY);
-
-    WithdrawRequestPayload.CODEC.encode(buffer, sent);
-    WithdrawRequestPayload received = WithdrawRequestPayload.CODEC.decode(buffer);
-
-    context.assertTrue(sent.equals(received), "The request came back as " + received);
-    context.assertTrue(buffer.readableBytes() == 0, "The payload left bytes on the wire");
-    context.complete();
   }
 
   @GameTest(

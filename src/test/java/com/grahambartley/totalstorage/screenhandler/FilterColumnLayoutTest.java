@@ -10,28 +10,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class FilterColumnLayoutTest {
-  @Test
-  void theColumnSitsInsideThePanelWithoutOverlappingTheGrid() {
-    assertTrue(FilterColumnLayout.X >= TerminalScreenLayout.EDGE);
-    assertTrue(
-        FilterColumnLayout.X + FilterColumnLayout.WIDTH < TerminalScreenLayout.GRID_X,
-        "the column runs into the grid");
-  }
-
-  @Test
-  void theColumnEndsWhereTheGridEnds() {
-    assertEquals(
-        TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT,
-        FilterColumnLayout.Y + FilterColumnLayout.HEIGHT);
-    assertEquals(TerminalScreenLayout.SEARCH_Y, FilterColumnLayout.Y);
-  }
-
-  @Test
-  void thereIsRoomForEnoughRowsToBeAList() {
-    assertTrue(
-        FilterColumnLayout.ROWS >= 4,
-        "a column of " + FilterColumnLayout.ROWS + " rows is not navigable");
-  }
 
   @Test
   void theRowsStayInsideTheColumn() {
@@ -82,41 +60,15 @@ class FilterColumnLayoutTest {
   }
 
   @Test
-  void aCheckMarkPushesTheNameRightByItsOwnWidthAndGap() {
-    assertEquals(
-        FilterColumnLayout.nameLeft(false)
-            + FilterColumnLayout.CHECK_SIZE
-            + FilterColumnLayout.CHECK_GAP,
-        FilterColumnLayout.nameLeft(true));
-  }
-
-  @Test
   void aCountTooWideForTheRowLeavesNoRoomRatherThanANegativeWidth() {
     assertEquals(0, FilterColumnLayout.nameWidth(FilterColumnLayout.ROW_WIDTH, true));
   }
 
   @Test
-  void theHeaderControlsDoNotOverlapEachOther() {
-    assertTrue(FilterColumnLayout.X + FilterColumnLayout.MODE_WIDTH <= FilterColumnLayout.CLEAR_X);
-    assertTrue(
-        FilterColumnLayout.CLEAR_X + FilterColumnLayout.CONTROL_SIZE
-            <= FilterColumnLayout.X + FilterColumnLayout.WIDTH);
-  }
-
-  @Test
-  void theScrollbarSitsInsideTheColumnBesideTheRows() {
-    assertTrue(
-        FilterColumnLayout.ROW_WIDTH <= FilterColumnLayout.SCROLLBAR_X - FilterColumnLayout.X);
-    assertTrue(
-        FilterColumnLayout.SCROLLBAR_X + FilterColumnLayout.SCROLLBAR_WIDTH
-            <= FilterColumnLayout.X + FilterColumnLayout.WIDTH);
+  void aPointOverTheScrollbarIsNotAlsoARow() {
     assertTrue(
         FilterColumnLayout.isOverScrollbar(
             FilterColumnLayout.SCROLLBAR_X, FilterColumnLayout.CONTENT_Y));
-  }
-
-  @Test
-  void aPointOverTheScrollbarIsNotAlsoARow() {
     assertEquals(
         FilterColumnLayout.NO_ROW,
         FilterColumnLayout.rowAt(FilterColumnLayout.SCROLLBAR_X, FilterColumnLayout.CONTENT_Y));

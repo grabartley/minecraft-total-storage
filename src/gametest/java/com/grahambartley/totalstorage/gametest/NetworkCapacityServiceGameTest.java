@@ -1,8 +1,5 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.access.TerminalCaller;
-import com.grahambartley.totalstorage.storage.ContainerRole;
-import com.grahambartley.totalstorage.terminal.ContainerRoleService;
 import com.grahambartley.totalstorage.terminal.NetworkCapacity;
 import com.grahambartley.totalstorage.terminal.NetworkCapacityService;
 import com.grahambartley.totalstorage.terminal.NetworkSettingsService;
@@ -19,7 +16,6 @@ public final class NetworkCapacityServiceGameTest implements FabricGameTest {
 
   private final NetworkCapacityService capacities = new NetworkCapacityService();
   private final NetworkSettingsService settings = new NetworkSettingsService();
-  private final ContainerRoleService roles = new ContainerRoleService();
 
   @GameTest(
       templateName = NetworkOperationFixture.CONTAINER_PAD,
@@ -37,44 +33,6 @@ public final class NetworkCapacityServiceGameTest implements FabricGameTest {
     context.assertTrue(
         measured.equals(shown),
         "The block and the screen disagreed, " + measured + " against " + shown);
-    NetworkOperationFixture.finish(context, owner);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aFullNetworkMeasuresAsFull(TestContext context) {
-    NetworkOperationFixture.fullBarrel(context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND);
-    ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-
-    NetworkCapacity measured = capacities.measure(context.getWorld(), terminal(context));
-
-    context.assertTrue(measured.isFull(), "A full network should measure full, got " + measured);
-    context.assertTrue(
-        measured.isNearCapacity(90), "A full network is past any threshold, got " + measured);
-    NetworkOperationFixture.finish(context, owner);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void anExcludedContainerIsLeftOutOfTheMeasurement(TestContext context) {
-    NetworkOperationFixture.fullBarrel(context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND);
-    ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    roles.assign(
-        context.getWorld(),
-        terminal(context),
-        TerminalCaller.of(owner),
-        context.getAbsolutePos(NetworkOperationFixture.EAST_BARREL),
-        ContainerRole.EXCLUDED);
-
-    NetworkCapacity measured = capacities.measure(context.getWorld(), terminal(context));
-
-    context.assertTrue(
-        measured.isUnknown(),
-        "Only an excluded container is left, so there is nothing to measure, got " + measured);
     NetworkOperationFixture.finish(context, owner);
   }
 

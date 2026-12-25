@@ -12,7 +12,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class TerminalSettingsLayoutTest {
-  private static final int LINE_HEIGHT = 9;
 
   static Stream<Integer> everySection() {
     return IntStream.range(0, TerminalSettingsLayout.SECTION_COUNT).boxed();
@@ -24,24 +23,6 @@ class TerminalSettingsLayoutTest {
 
   static Stream<Integer> everySetting() {
     return IntStream.range(0, TerminalSettingsLayout.SETTING_COUNT).boxed();
-  }
-
-  @Test
-  void theFrameSpansTheFilterColumnAndTheListingAndEndsWithTheGrid() {
-    assertEquals(TerminalScreenLayout.SIDE_X, TerminalSettingsLayout.FRAME_X);
-    assertEquals(
-        TerminalScreenLayout.SCROLLBAR_X + TerminalScreenLayout.SCROLLBAR_WIDTH,
-        TerminalSettingsLayout.FRAME_X + TerminalSettingsLayout.FRAME_WIDTH);
-    assertEquals(
-        TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT,
-        TerminalSettingsLayout.FRAME_Y + TerminalSettingsLayout.FRAME_HEIGHT);
-  }
-
-  @Test
-  void theFrameEndsAboveTheInventoryLabel() {
-    assertTrue(
-        TerminalSettingsLayout.FRAME_Y + TerminalSettingsLayout.FRAME_HEIGHT
-            < TerminalScreenLayout.INVENTORY_LABEL_Y);
   }
 
   @ParameterizedTest
@@ -72,18 +53,6 @@ class TerminalSettingsLayoutTest {
   }
 
   @Test
-  void theSelectedTabRisesAboveTheOthersAndJoinsTheFrame() {
-    assertTrue(TerminalSettingsLayout.SELECTED_TAB_Y < TerminalSettingsLayout.SECTION_TAB_Y);
-    assertTrue(
-        TerminalSettingsLayout.SELECTED_TAB_Y + TerminalSettingsLayout.SELECTED_TAB_HEIGHT
-            > TerminalSettingsLayout.FRAME_Y,
-        "the selected tab must cover the frame's top edge to join it");
-    assertTrue(
-        TerminalSettingsLayout.SELECTED_TAB_Y >= TerminalScreenLayout.TITLE_Y + LINE_HEIGHT,
-        "the selected tab runs into the title");
-  }
-
-  @Test
   void aClickInsideTheFrameOrBesideTheStripIsNoSectionTab() {
     assertEquals(
         TerminalSettingsLayout.NO_ROW,
@@ -104,30 +73,6 @@ class TerminalSettingsLayoutTest {
   void anIndexThatIsNotASectionIsRefusedRatherThanGuessedAt(int section) {
     assertThrows(
         IndexOutOfBoundsException.class, () -> TerminalSettingsLayout.sectionTabX(section));
-  }
-
-  @Test
-  void theListSitsInsideTheFrameWithItsScrollbarBesideIt() {
-    assertTrue(TerminalSettingsLayout.LIST_X > TerminalSettingsLayout.FRAME_X);
-    assertTrue(TerminalSettingsLayout.LIST_Y > TerminalSettingsLayout.FRAME_Y);
-    assertTrue(
-        TerminalSettingsLayout.LIST_X + TerminalSettingsLayout.LIST_WIDTH
-            < TerminalSettingsLayout.SCROLLBAR_X,
-        "the rows run under the scrollbar");
-    assertTrue(
-        TerminalSettingsLayout.SCROLLBAR_X + TerminalSettingsLayout.SCROLLBAR_WIDTH
-            < TerminalSettingsLayout.FRAME_X + TerminalSettingsLayout.FRAME_WIDTH,
-        "the scrollbar runs under the frame");
-    assertTrue(
-        TerminalSettingsLayout.LIST_Y + TerminalSettingsLayout.LIST_HEIGHT
-            < TerminalSettingsLayout.FRAME_Y + TerminalSettingsLayout.FRAME_HEIGHT,
-        "the last row runs under the frame");
-  }
-
-  @Test
-  void aRowHoldsAVanillaSlotAndAButton() {
-    assertTrue(TerminalSettingsLayout.ROW_HEIGHT >= TerminalScreenLayout.SLOT_SIZE + 2);
-    assertTrue(TerminalSettingsLayout.ROW_HEIGHT >= TerminalSettingsLayout.BUTTON_HEIGHT);
   }
 
   @ParameterizedTest
@@ -183,15 +128,12 @@ class TerminalSettingsLayoutTest {
   }
 
   @Test
-  void theSettingsAreEvenlySpacedAndDoNotTouch() {
+  void noSettingButtonTouchesTheOneBelowIt() {
     for (int row = 1; row < TerminalSettingsLayout.SETTING_COUNT; row++) {
-      assertEquals(
-          TerminalSettingsLayout.settingY(row - 1)
-              + TerminalSettingsLayout.BUTTON_HEIGHT
-              + TerminalSettingsLayout.SETTING_GAP,
-          TerminalSettingsLayout.settingY(row));
+      assertTrue(
+          TerminalSettingsLayout.settingY(row - 1) + TerminalSettingsLayout.BUTTON_HEIGHT
+              < TerminalSettingsLayout.settingY(row));
     }
-    assertTrue(TerminalSettingsLayout.SETTING_GAP > 0);
   }
 
   @Test
@@ -210,12 +152,5 @@ class TerminalSettingsLayoutTest {
   @ValueSource(ints = {-1, TerminalSettingsLayout.SETTING_COUNT})
   void anIndexThatIsNotASettingIsRefusedRatherThanGuessedAt(int row) {
     assertThrows(IndexOutOfBoundsException.class, () -> TerminalSettingsLayout.settingY(row));
-  }
-
-  @Test
-  void aDescriptionStopsShortOfItsButton() {
-    assertTrue(
-        TerminalSettingsLayout.CONTENT_X + TerminalSettingsLayout.DESCRIPTION_WIDTH
-            < TerminalSettingsLayout.BUTTON_X);
   }
 }

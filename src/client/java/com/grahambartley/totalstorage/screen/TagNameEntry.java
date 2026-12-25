@@ -40,10 +40,6 @@ public final class TagNameEntry {
     return true;
   }
 
-  public boolean backspace() {
-    return buffer.backspace();
-  }
-
   public boolean selectAll() {
     return buffer.selectAll();
   }

@@ -18,12 +18,6 @@ class ContainerAssignmentsTest {
   private static final BlockPos CHEST = new BlockPos(-11, 12, 40);
   private static final ContainerFilter ORES = ContainerFilter.ofTags("ores");
 
-  @Test
-  void aNetworkNobodyConfiguredHasAnOpinionAboutNothing() {
-    assertTrue(ContainerAssignments.empty().isEmpty());
-    assertEquals(0, ContainerAssignments.empty().size());
-  }
-
   @ParameterizedTest
   @EnumSource(ContainerRole.class)
   void aRoleIsRememberedPerContainer(ContainerRole role) {

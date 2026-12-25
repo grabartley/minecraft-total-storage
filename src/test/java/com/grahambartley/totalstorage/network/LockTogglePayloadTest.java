@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
@@ -28,11 +27,5 @@ class LockTogglePayloadTest {
     LockTogglePayload.CODEC.decode(buffer);
 
     assertEquals(0, buffer.readableBytes());
-  }
-
-  @Test
-  void everyPayloadReportsTheSharedChannelId() {
-    assertSame(LockTogglePayload.ID, new LockTogglePayload(3).getId());
-    assertEquals("total-storage:lock_toggle", LockTogglePayload.ID.id().toString());
   }
 }

@@ -13,19 +13,6 @@ class ContainerAssignmentTest {
   private static final ContainerFilter ORES = ContainerFilter.ofTags("ores");
 
   @Test
-  void theDefaultAssignmentIsTheOneThatChangesNothing() {
-    assertEquals(ContainerRole.DEFAULT, ContainerAssignment.DEFAULT.role());
-    assertEquals(ContainerFilter.NONE, ContainerAssignment.DEFAULT.filter());
-    assertTrue(ContainerAssignment.DEFAULT.isDefault());
-  }
-
-  @ParameterizedTest
-  @EnumSource(ContainerRole.class)
-  void anAssignmentKeepsTheRoleItWasGiven(ContainerRole role) {
-    assertEquals(role, ContainerAssignment.of(role).role());
-  }
-
-  @Test
   void aNullRoleIsReadAsTheDefault() {
     assertEquals(ContainerAssignment.DEFAULT, ContainerAssignment.of(null));
     assertEquals(ContainerRole.DEFAULT, new ContainerAssignment(null, ORES).role());

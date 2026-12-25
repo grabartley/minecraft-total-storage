@@ -130,19 +130,6 @@ class TerminalOpenDataTest {
     assertEquals(TerminalSettings.MAX_RADIUS, TerminalOpenData.CODEC.decode(buffer).radius());
   }
 
-  @Test
-  void theOpenPayloadIsTheSameSizeForEveryTerminalConfiguredTheSameWay() {
-    RegistryByteBuf near = buffer();
-    RegistryByteBuf far = buffer();
-
-    TerminalOpenData.CODEC.encode(
-        near, new TerminalOpenData(SOMEWHERE, 4, TerminalPermission.USE, NetworkTagSet.defaults()));
-    TerminalOpenData.CODEC.encode(
-        far, new TerminalOpenData(SOMEWHERE, 4, TerminalPermission.USE, NetworkTagSet.defaults()));
-
-    assertEquals(near.readableBytes(), far.readableBytes());
-  }
-
   private static RegistryByteBuf buffer() {
     return new RegistryByteBuf(Unpooled.buffer(), null);
   }

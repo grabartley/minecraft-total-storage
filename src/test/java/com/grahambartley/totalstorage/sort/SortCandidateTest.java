@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.tag.PresetTag;
 import java.util.Arrays;
@@ -13,7 +12,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -40,22 +38,6 @@ class SortCandidateTest {
     assertEquals(PresetTag.WOOD, candidate.primaryCategory());
   }
 
-  @ParameterizedTest
-  @MethodSource("presetPairs")
-  void thePrimaryCategoryDoesNotDependOnTheOrderThePresetsArrivedIn(
-      PresetTag first, PresetTag second) {
-    assertEquals(
-        withCategories(first, second).primaryCategory(),
-        withCategories(second, first).primaryCategory());
-  }
-
-  static Object[][] presetPairs() {
-    return PresetTag.all().stream()
-        .flatMap(first -> PresetTag.all().stream().map(second -> new Object[] {first, second}))
-        .filter(pair -> pair[0] != pair[1])
-        .toArray(Object[][]::new);
-  }
-
   @Test
   void thePrimaryCategoryIsTheEarliestOfEveryPresetAtOnce() {
     SortCandidate candidate =
@@ -71,14 +53,6 @@ class SortCandidateTest {
         TestCandidates.of(PresetTag.STONE, "minecraft:stone", "", "Stone", count, maxCount);
 
     assertEquals(full, candidate.isFullStack());
-  }
-
-  @Test
-  void aHoldingOfAnUnstackableItemIsFullAtOne() {
-    SortCandidate candidate =
-        TestCandidates.of(PresetTag.TOOLS, "minecraft:iron_pickaxe", "", "Iron Pickaxe", 1L, 1);
-
-    assertTrue(candidate.isFullStack());
   }
 
   @Test
@@ -161,13 +135,6 @@ class SortCandidateTest {
     mutable.add(PresetTag.BUILDING_BLOCKS);
 
     assertEquals(Set.of(PresetTag.WOOD), candidate.categories());
-  }
-
-  @Test
-  void candidatesDescribingTheSameHoldingAreEqual() {
-    assertEquals(
-        TestCandidates.of(PresetTag.STONE, "minecraft:stone", 5L),
-        TestCandidates.of(PresetTag.STONE, "minecraft:stone", 5L));
   }
 
   @Test

@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.storage.ContainerNameRule;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.lwjgl.glfw.GLFW;
 
 class ContainerNameEntryTest {
@@ -20,11 +22,6 @@ class ContainerNameEntryTest {
   }
 
   @Test
-  void whatIsTypedIsWhatTheFieldShows() {
-    assertEquals("Potions", typing("Potions").text());
-  }
-
-  @Test
   void anEntryStartsFromTheNameTheContainerAlreadyHas() {
     assertEquals("Potions", new ContainerNameEntry("  Potions  ").text());
   }
@@ -34,37 +31,23 @@ class ContainerNameEntryTest {
     assertEquals("Ores and ingots", typing("Ores and ingots").text());
   }
 
-  @ParameterizedTest
-  @ValueSource(chars = {' '})
-  void aLeadingSpaceIsRefusedRatherThanShown(char space) {
-    ContainerNameEntry entry = new ContainerNameEntry("");
-
-    assertFalse(entry.append(space));
-    assertEquals("", entry.text());
+  static Stream<Arguments> refusedCharacters() {
+    return Stream.of(
+        Arguments.of("a leading space", "", ' '),
+        Arguments.of("a second space in a row", "Ores ", ' '),
+        Arguments.of("a control character", "Ores", '\n'),
+        Arguments.of(
+            "a character past the length bound", "x".repeat(ContainerNameRule.MAX_LENGTH), 'x'));
   }
 
-  @Test
-  void aSecondSpaceInARowIsRefused() {
-    ContainerNameEntry entry = typing("Ores ");
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("refusedCharacters")
+  void aCharacterTheNameCannotTakeIsRefusedAndLeavesTheFieldAlone(
+      String what, String before, char typed) {
+    final ContainerNameEntry entry = typing(before);
 
-    assertFalse(entry.append(' '));
-    assertEquals("Ores ", entry.text());
-  }
-
-  @Test
-  void aControlCharacterNeverReachesTheField() {
-    ContainerNameEntry entry = new ContainerNameEntry("");
-
-    assertFalse(entry.append('\n'));
-    assertEquals("", entry.text());
-  }
-
-  @Test
-  void theFieldStopsAtTheLengthBound() {
-    ContainerNameEntry entry = typing("x".repeat(ContainerNameRule.MAX_LENGTH));
-
-    assertFalse(entry.append('x'));
-    assertEquals(ContainerNameRule.MAX_LENGTH, entry.text().length());
+    assertFalse(entry.append(typed));
+    assertEquals(before, entry.text());
   }
 
   @Test
@@ -77,23 +60,25 @@ class ContainerNameEntryTest {
     assertEquals("", new ContainerNameEntry("").name());
   }
 
-  @Test
-  void enterConfirmsEvenWithNothingTypedBecauseThatClearsTheName() {
-    assertEquals(
-        PromptKey.CONFIRM, new ContainerNameEntry("").keyPressed(GLFW.GLFW_KEY_ENTER, false));
+  static Stream<Arguments> keys() {
+    return Stream.of(
+        Arguments.of(
+            "enter with nothing typed, which clears the name",
+            "",
+            GLFW.GLFW_KEY_ENTER,
+            false,
+            PromptKey.CONFIRM),
+        Arguments.of("escape", "Potions", GLFW.GLFW_KEY_ESCAPE, false, PromptKey.CANCEL),
+        Arguments.of(
+            "backspace on an empty field", "", GLFW.GLFW_KEY_BACKSPACE, false, PromptKey.REFUSED),
+        Arguments.of("select all on an empty field", "", GLFW.GLFW_KEY_A, true, PromptKey.REFUSED));
   }
 
-  @Test
-  void escapeCancels() {
-    assertEquals(
-        PromptKey.CANCEL,
-        new ContainerNameEntry("Potions").keyPressed(GLFW.GLFW_KEY_ESCAPE, false));
-  }
-
-  @Test
-  void backspaceOnAnEmptyFieldIsRefusedRatherThanSilentlyIgnored() {
-    assertEquals(
-        PromptKey.REFUSED, new ContainerNameEntry("").keyPressed(GLFW.GLFW_KEY_BACKSPACE, false));
+  @ParameterizedTest(name = "{0}: {4}")
+  @MethodSource("keys")
+  void eachKeyEndsTheEntryOrSaysItDidNothing(
+      String what, String name, int keyCode, boolean selectAllHeld, PromptKey outcome) {
+    assertEquals(outcome, new ContainerNameEntry(name).keyPressed(keyCode, selectAllHeld));
   }
 
   @Test
@@ -103,10 +88,5 @@ class ContainerNameEntryTest {
     assertEquals(PromptKey.HANDLED, entry.keyPressed(GLFW.GLFW_KEY_A, true));
     assertTrue(entry.append('O'));
     assertEquals("O", entry.text());
-  }
-
-  @Test
-  void selectingAllOnAnEmptyFieldIsRefused() {
-    assertEquals(PromptKey.REFUSED, new ContainerNameEntry("").keyPressed(GLFW.GLFW_KEY_A, true));
   }
 }

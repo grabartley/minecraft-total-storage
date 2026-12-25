@@ -10,10 +10,14 @@ import com.grahambartley.totalstorage.listing.ListingStatus;
 import com.grahambartley.totalstorage.listing.ListingWindow;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenLayout;
 import java.util.List;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TerminalItemsPanelTest {
 
@@ -27,22 +31,19 @@ class TerminalItemsPanelTest {
     return panel;
   }
 
-  @Test
-  void aScreenThatHasHeardNothingYetHasNoCellUnderThePointer() {
-    TerminalItemsPanel panel = showing(ListingPage.pending(0L));
-
-    assertEquals(
-        TerminalScreenLayout.NO_CELL,
-        panel.hoveredCell(TerminalScreenLayout.cellX(0) + 1, TerminalScreenLayout.cellY(0) + 1));
+  static Stream<Arguments> pagesWithNoRows() {
+    return Stream.of(
+        Arguments.of("before the server answers", ListingPage.<ItemVariant>pending(0L)),
+        Arguments.of("while the network is offline", ListingPage.<ItemVariant>offline(1L)));
   }
 
-  @Test
-  void aGridExplainingWhyItIsEmptyHasNoCellUnderThePointer() {
-    TerminalItemsPanel panel = showing(ListingPage.offline(1L));
-
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("pagesWithNoRows")
+  void aPageWithNoRowsHasNoCellUnderThePointer(String when, ListingPage<ItemVariant> page) {
     assertEquals(
         TerminalScreenLayout.NO_CELL,
-        panel.hoveredCell(TerminalScreenLayout.cellX(4) + 1, TerminalScreenLayout.cellY(4) + 1));
+        showing(page)
+            .hoveredCell(TerminalScreenLayout.cellX(4) + 1, TerminalScreenLayout.cellY(4) + 1));
   }
 
   @Test
@@ -76,13 +77,6 @@ class TerminalItemsPanelTest {
 
     assertNull(panel.rowAt(0));
     assertNull(panel.rowAt(TerminalScreenLayout.LISTING_PAGE_SIZE - 1));
-  }
-
-  @Test
-  void thePageAFrameDrawsFromIsTheOneItWasHanded() {
-    ListingPage<ItemVariant> offline = ListingPage.offline(3L);
-
-    assertEquals(offline, showing(offline).page());
   }
 
   @ParameterizedTest(name = "scrolled to row {0}")
@@ -125,8 +119,9 @@ class TerminalItemsPanelTest {
     assertFalse(panel.grabScrollbar(TerminalScreenLayout.SCROLLBAR_Y + 10));
   }
 
-  @Test
-  void theScrollerIsTheFixedSizeCreativeThumb() {
-    assertEquals(TerminalChrome.SCROLLER_HEIGHT, showing(live(500)).scrollbar().thumbHeight());
+  @ParameterizedTest(name = "{0} kinds of item")
+  @ValueSource(ints = {100, 500, 5000})
+  void theScrollerStaysTheSizeOfVanillasHoweverLongTheListingIs(int totalMatching) {
+    assertEquals(15, showing(live(totalMatching)).scrollbar().thumbHeight());
   }
 }

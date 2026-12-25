@@ -61,15 +61,21 @@ public final class TotalStorageCommandGameTest implements FabricGameTest {
       batchId = "command-full-root",
       tickLimit = TICK_LIMIT)
   public void theConsoleReadsSetsAndResetsEverySetting(TestContext context) {
-    readSetAndResetEverySetting(context, "totalstorage");
-  }
+    for (Change<?> change : CHANGES) {
+      String key = change.name();
+      int set = runAsConsole(context, "totalstorage config set " + key + " " + change.typed());
+      int read = runAsConsole(context, "totalstorage config get " + key);
+      Object live = WorldSettings.value(change.setting());
+      int reset = runAsConsole(context, "totalstorage config reset " + key);
+      Object afterwards = WorldSettings.value(change.setting());
 
-  @GameTest(
-      templateName = FabricGameTest.EMPTY_STRUCTURE,
-      batchId = "command-short-root",
-      tickLimit = TICK_LIMIT)
-  public void theShortNameReadsSetsAndResetsEverySetting(TestContext context) {
-    readSetAndResetEverySetting(context, "ts");
+      context.assertTrue(set > 0, "Setting " + key + " should report success");
+      context.assertTrue(read > 0, "Reading " + key + " should report success");
+      context.assertEquals(live, change.expected(), key);
+      context.assertTrue(reset > 0, "Resetting " + key + " should report success");
+      context.assertEquals(afterwards, change.setting().defaultValue(), key + " after a reset");
+    }
+    context.complete();
   }
 
   @GameTest(
@@ -107,24 +113,6 @@ public final class TotalStorageCommandGameTest implements FabricGameTest {
             "eligibility clear all")) {
       context.assertEquals(
           runAsPlayer(context, "ts config " + edit), NOT_A_COMMAND, "the answer to " + edit);
-    }
-    context.complete();
-  }
-
-  private static void readSetAndResetEverySetting(TestContext context, String root) {
-    for (Change<?> change : CHANGES) {
-      String key = change.name();
-      int set = runAsConsole(context, root + " config set " + key + " " + change.typed());
-      int read = runAsConsole(context, root + " config get " + key);
-      Object live = WorldSettings.value(change.setting());
-      int reset = runAsConsole(context, root + " config reset " + key);
-      Object afterwards = WorldSettings.value(change.setting());
-
-      context.assertTrue(set > 0, "Setting " + key + " should report success");
-      context.assertTrue(read > 0, "Reading " + key + " should report success");
-      context.assertEquals(live, change.expected(), key);
-      context.assertTrue(reset > 0, "Resetting " + key + " should report success");
-      context.assertEquals(afterwards, change.setting().defaultValue(), key + " after a reset");
     }
     context.complete();
   }

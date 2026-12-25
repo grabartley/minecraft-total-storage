@@ -34,7 +34,7 @@ class ContainerClaimStateTest {
   }
 
   @Test
-  void aWorldSavedBeforeClaimsExistedLoadsWithNone() {
+  void aSaveWithNoClaimsLoadsWithNone() {
     assertEquals(0, ContainerClaimState.fromNbt(new NbtCompound(), null).claims().size());
   }
 

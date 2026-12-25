@@ -83,26 +83,16 @@ class ListingScrollTest {
     assertTrue(scroll.scrollTo(5));
   }
 
-  @Test
-  void aListingThatShrinksPullsTheViewBackInsideIt() {
+  @ParameterizedTest(name = "shrinking to {0} matches lands on row {1}")
+  @CsvSource({"100, 7", "45, 0", "0, 0"})
+  void aListingThatShrinksPullsTheViewBackInsideIt(int totalMatching, int expectedTopRow) {
     scroll.fit(500);
     scroll.scrollTo(50);
 
-    scroll.fit(45);
+    scroll.fit(totalMatching);
 
-    assertEquals(0, scroll.topRow());
-    assertEquals(0, scroll.firstIndex());
-  }
-
-  @Test
-  void aListingEmptiedEntirelyLeavesTheGridAtTheTop() {
-    scroll.fit(500);
-    scroll.scrollTo(20);
-
-    scroll.fit(0);
-
-    assertEquals(0, scroll.topRow());
-    assertFalse(scroll.overflows());
+    assertEquals(expectedTopRow, scroll.topRow());
+    assertEquals(expectedTopRow * COLUMNS, scroll.firstIndex());
   }
 
   @DisplayName("a total that could not have been counted leaves nothing to scroll through")

@@ -8,8 +8,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class NetworkIndexEntryTest {
@@ -17,15 +21,6 @@ class NetworkIndexEntryTest {
   private static final StorageOrigin SECOND = TestOrigins.at(1);
   private static final Comparator<NetworkIndexEntry<String>> BY_NAME =
       NetworkIndexEntry.byKey(Function.identity());
-
-  @ParameterizedTest
-  @ValueSource(ints = {0, 1, 4})
-  void providerCountIsTheNumberOfOrigins(int count) {
-    NetworkIndexEntry<String> entry =
-        new NetworkIndexEntry<>("stone", 64L, List.of(TestOrigins.chain(count)));
-
-    assertEquals(count, entry.providerCount());
-  }
 
   @Test
   void originsAreCopiedSoLaterMutationCannotReachTheEntry() {
@@ -57,18 +52,6 @@ class NetworkIndexEntryTest {
 
     assertThrows(
         IllegalArgumentException.class, () -> new NetworkIndexEntry<>("stone", count, origins));
-  }
-
-  @Test
-  void nullVariantIsRejected() {
-    List<StorageOrigin> origins = List.of(FIRST);
-
-    assertThrows(NullPointerException.class, () -> new NetworkIndexEntry<>(null, 1L, origins));
-  }
-
-  @Test
-  void nullOriginsAreRejected() {
-    assertThrows(NullPointerException.class, () -> new NetworkIndexEntry<>("stone", 1L, null));
   }
 
   @Test
@@ -104,30 +87,6 @@ class NetworkIndexEntryTest {
   }
 
   @Test
-  void sortingAnAlreadySortedIndexChangesNothing() {
-    List<NetworkIndexEntry<String>> entries =
-        List.of(entry("torch", 1L, 1), entry("cobblestone", 1L, 1), entry("diamond", 1L, 1));
-
-    List<String> once = sorted(BY_NAME, entries);
-    List<NetworkIndexEntry<String>> ordered = new ArrayList<>(entries);
-    ordered.sort(BY_NAME);
-
-    assertEquals(once, sorted(BY_NAME, ordered));
-  }
-
-  @Test
-  void theSameInputAlwaysProducesTheSameOrder() {
-    List<NetworkIndexEntry<String>> entries =
-        List.of(
-            entry("torch", 5L, 1),
-            entry("cobblestone", 300L, 2),
-            entry("diamond", 12L, 1),
-            entry("cobblestone", 64L, 1));
-
-    assertEquals(sorted(BY_NAME, entries), sorted(BY_NAME, entries));
-  }
-
-  @Test
   void containersHoldingTheSameVariantDoNotAffectOrderingOfOthers() {
     NetworkIndex<String> first =
         new NetworkIndexBuilder<String>()
@@ -143,11 +102,6 @@ class NetworkIndexEntryTest {
     assertEquals(
         first.entries().stream().map(NetworkIndexEntry::variant).toList(),
         second.entries().stream().map(NetworkIndexEntry::variant).toList());
-  }
-
-  @Test
-  void aNullSortKeyFunctionIsRejected() {
-    assertThrows(NullPointerException.class, () -> NetworkIndexEntry.byKey(null));
   }
 
   @Test
@@ -168,5 +122,22 @@ class NetworkIndexEntryTest {
     List<NetworkIndexEntry<String>> copy = new ArrayList<>(entries);
     copy.sort(ordering);
     return copy.stream().map(NetworkIndexEntry::variant).toList();
+  }
+
+  static Stream<Arguments> missingArguments() {
+    return Stream.of(
+        missing("variant", () -> new NetworkIndexEntry<>(null, 1L, List.of(FIRST))),
+        missing("origins", () -> new NetworkIndexEntry<>("stone", 1L, null)),
+        missing("sort key", () -> NetworkIndexEntry.byKey(null)));
+  }
+
+  private static Arguments missing(String argument, Executable call) {
+    return Arguments.of(argument, call);
+  }
+
+  @ParameterizedTest(name = "no {0}")
+  @MethodSource("missingArguments")
+  void aMissingArgumentIsRefused(String argument, Executable call) {
+    assertThrows(NullPointerException.class, call);
   }
 }

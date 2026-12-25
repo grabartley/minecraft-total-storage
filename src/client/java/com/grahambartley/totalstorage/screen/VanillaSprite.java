@@ -14,16 +14,10 @@ public enum VanillaSprite {
   SCROLLER_DISABLED("container/creative_inventory/scroller_disabled"),
   SEARCH("icon/search");
 
-  private final String path;
   private final Identifier id;
 
   VanillaSprite(String path) {
-    this.path = path;
     this.id = Identifier.ofVanilla(path);
-  }
-
-  public String spritePath() {
-    return path;
   }
 
   public Identifier id() {

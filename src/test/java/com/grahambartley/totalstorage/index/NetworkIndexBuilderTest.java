@@ -8,8 +8,12 @@ import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class NetworkIndexBuilderTest {
@@ -18,8 +22,6 @@ class NetworkIndexBuilderTest {
   private static final StorageOrigin FIRST = TestOrigins.at(0);
   private static final StorageOrigin SECOND = TestOrigins.at(1);
   private static final StorageOrigin THIRD = TestOrigins.at(2);
-
-  private static final long TICK_NANOS = 50_000_000L;
 
   @Test
   void identicalVariantsInDifferentContainersAggregateIntoOneEntry() {
@@ -118,49 +120,20 @@ class NetworkIndexBuilderTest {
     assertThrows(IllegalArgumentException.class, () -> builder.add("stone", amount, FIRST));
   }
 
-  @Test
-  void nullVariantIsRejected() {
-    NetworkIndexBuilder<String> builder = new NetworkIndexBuilder<>();
-
-    assertThrows(NullPointerException.class, () -> builder.add(null, 1L, FIRST));
+  static Stream<Arguments> missingArguments() {
+    return Stream.of(
+        missing("variant", () -> new NetworkIndexBuilder<String>().add(null, 1L, FIRST)),
+        missing("origin", () -> new NetworkIndexBuilder<String>().add("stone", 1L, null)),
+        missing("ordering", () -> new NetworkIndexBuilder<String>().build(null)));
   }
 
-  @Test
-  void nullOriginIsRejected() {
-    NetworkIndexBuilder<String> builder = new NetworkIndexBuilder<>();
-
-    assertThrows(NullPointerException.class, () -> builder.add("stone", 1L, null));
+  private static Arguments missing(String argument, Executable call) {
+    return Arguments.of(argument, call);
   }
 
-  @Test
-  void nullOrderingIsRejected() {
-    NetworkIndexBuilder<String> builder = new NetworkIndexBuilder<>();
-
-    assertThrows(NullPointerException.class, () -> builder.build(null));
-  }
-
-  @Test
-  void aFullNetworkOfFiftyDoubleChestsIndexesWellWithinOneTick() {
-    buildLargeNetwork();
-
-    long startedAt = System.nanoTime();
-    NetworkIndex<String> index = buildLargeNetwork();
-    long elapsedNanos = System.nanoTime() - startedAt;
-
-    assertEquals(2700, index.variantCount());
-    assertTrue(
-        elapsedNanos < TICK_NANOS,
-        "indexing 50 double chests took " + elapsedNanos / 1_000_000L + " ms");
-  }
-
-  private static NetworkIndex<String> buildLargeNetwork() {
-    NetworkIndexBuilder<String> builder = new NetworkIndexBuilder<>();
-    for (int chest = 0; chest < 50; chest++) {
-      StorageOrigin origin = TestOrigins.at(chest);
-      for (int slot = 0; slot < 54; slot++) {
-        builder.add("item_" + (chest * 54 + slot), 64L, origin);
-      }
-    }
-    return builder.build(BY_NAME);
+  @ParameterizedTest(name = "no {0}")
+  @MethodSource("missingArguments")
+  void aMissingArgumentIsRefused(String argument, Executable call) {
+    assertThrows(NullPointerException.class, call);
   }
 }

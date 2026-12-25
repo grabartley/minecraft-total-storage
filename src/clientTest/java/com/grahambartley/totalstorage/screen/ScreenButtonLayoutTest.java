@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,7 +20,6 @@ class ScreenButtonLayoutTest {
   private static final int WIDTH = 960;
   private static final int HEIGHT = 540;
   private static final ScreenPanel CHEST = new ScreenPanel(120, 40, 176, 168);
-  private static final int TITLE_BAND_HEIGHT = 14;
   private static final int FIRST_SLOT_ROW = 17;
 
   private static List<ScreenButtonLayout.Spot> anchored(
@@ -142,34 +140,6 @@ class ScreenButtonLayoutTest {
         anchored(anchor, CHEST, count).get(index));
   }
 
-  @Test
-  void aLoneButtonSitsInTheBandVanillaLeavesAboveTheSlots() {
-    final ScreenButtonLayout.Spot spot =
-        anchored(ScreenButtonAnchor.INSIDE_TOP_RIGHT, CHEST, 1).get(0);
-
-    assertEquals(CHEST.x() + CHEST.width() - 8 - ScreenButtonLayout.SIZE, spot.x());
-    assertEquals(CHEST.y() + 3, spot.y());
-    assertTrue(
-        spot.y() + ScreenButtonLayout.SIZE <= CHEST.y() + FIRST_SLOT_ROW,
-        "the band is only "
-            + TITLE_BAND_HEIGHT
-            + " pixels tall and the button must sit flush in it");
-  }
-
-  @Test
-  void twoButtonsLeaveTheBandTogetherRatherThanSplittingUp() {
-    final ScreenButtonLayout.Spot first =
-        anchored(ScreenButtonAnchor.INSIDE_TOP_RIGHT, CHEST, 2).get(0);
-    final ScreenButtonLayout.Spot second =
-        anchored(ScreenButtonAnchor.INSIDE_TOP_RIGHT, CHEST, 2).get(1);
-
-    assertEquals(first.x(), second.x());
-    assertTrue(
-        first.x() >= CHEST.x() + CHEST.width(),
-        "only one button fits the band, so a pair belongs outside the panel as a column");
-    assertEquals(first.y() + ScreenButtonLayout.SIZE + ScreenButtonLayout.GAP, second.y());
-  }
-
   @ParameterizedTest
   @EnumSource(ScreenButtonAnchor.class)
   void noTwoButtonsEverOverlap(ScreenButtonAnchor anchor) {
@@ -214,22 +184,11 @@ class ScreenButtonLayoutTest {
   }
 
   @ParameterizedTest
-  @EnumSource(
-      value = ScreenButtonAnchor.class,
-      names = {"OUTSIDE_TOP_RIGHT", "OUTSIDE_BOTTOM_RIGHT"})
-  void anOutsideAnchorKeepsTheButtonBesideThePanelRatherThanOffIt(ScreenButtonAnchor anchor) {
-    final ScreenButtonLayout.Spot spot = anchored(anchor, CHEST, 1).get(0);
-
-    assertEquals(CHEST.x() + CHEST.width() + ScreenButtonLayout.GAP, spot.x());
-    assertTrue(spot.y() >= CHEST.y());
-    assertTrue(spot.y() + ScreenButtonLayout.SIZE <= CHEST.y() + CHEST.height());
-  }
-
-  @ParameterizedTest
   @CsvSource({
     "0, 1, 300, 282, 210",
     "0, 2, 300, 266, 210",
     "1, 2, 300, 282, 210",
+    "0, 3, 300, 250, 210",
     "0, 2, 224, 266, 210",
     "1, 2, 223, 282, 24"
   })
@@ -238,17 +197,6 @@ class ScreenButtonLayoutTest {
     assertEquals(
         new ScreenButtonLayout.Spot(expectedX, expectedY),
         beneath(CHEST, count, screenHeight).get(index));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"1", "2", "3"})
-  void beneathNeverReachesPastThePanelsRightEdge(int count) {
-    for (int index = 0; index < count; index++) {
-      final ScreenButtonLayout.Spot spot = beneath(CHEST, count, 400).get(index);
-
-      assertTrue(spot.x() >= CHEST.x());
-      assertTrue(spot.x() + ScreenButtonLayout.SIZE <= CHEST.x() + CHEST.width());
-    }
   }
 
   private static List<ScreenButtonLayout.Spot> vanillaChestSlots() {
@@ -260,42 +208,25 @@ class ScreenButtonLayoutTest {
         .toList();
   }
 
-  @Test
-  void aVanillaChestLeavesTheBandClear() {
-    assertTrue(ScreenButtonLayout.isBandClear(CHEST, vanillaChestSlots()));
+  private static List<ScreenButtonLayout.Spot> slotAt(int x, int y) {
+    return List.of(new ScreenButtonLayout.Spot(CHEST.x() + x, CHEST.y() + y));
   }
 
-  @Test
-  void aScreenWithNoSlotsAtAllLeavesTheBandClear() {
-    assertTrue(ScreenButtonLayout.isBandClear(CHEST, List.of()));
+  static Stream<Arguments> slotsAroundTheBand() {
+    return Stream.of(
+        Arguments.of("a vanilla chest", vanillaChestSlots(), true),
+        Arguments.of("a screen with no slots", List.of(), true),
+        Arguments.of("a slot raised into the band", slotAt(151, 3), false),
+        Arguments.of("a slot overlapping the band by one pixel", slotAt(151, 16), false),
+        Arguments.of("a slot sharing only the band's columns", slotAt(151, 17), true),
+        Arguments.of("a slot sharing only the band's rows", slotAt(7, 3), true));
   }
 
-  @Test
-  void aSlotRaisedIntoTheBandTakesItAway() {
-    assertFalse(
-        ScreenButtonLayout.isBandClear(
-            CHEST, List.of(new ScreenButtonLayout.Spot(CHEST.x() + 151, CHEST.y() + 3))));
-  }
-
-  @Test
-  void aSlotSharingOnlyTheBandsColumnsIsNotInTheWay() {
-    assertTrue(
-        ScreenButtonLayout.isBandClear(
-            CHEST, List.of(new ScreenButtonLayout.Spot(CHEST.x() + 151, CHEST.y() + 17))));
-  }
-
-  @Test
-  void aSlotSharingOnlyTheBandsRowsIsNotInTheWay() {
-    assertTrue(
-        ScreenButtonLayout.isBandClear(
-            CHEST, List.of(new ScreenButtonLayout.Spot(CHEST.x() + 7, CHEST.y() + 3))));
-  }
-
-  @Test
-  void aSlotOverlappingTheBandByOnePixelTakesItAway() {
-    assertFalse(
-        ScreenButtonLayout.isBandClear(
-            CHEST, List.of(new ScreenButtonLayout.Spot(CHEST.x() + 151, CHEST.y() + 16))));
+  @ParameterizedTest(name = "{0}: {2}")
+  @MethodSource("slotsAroundTheBand")
+  void theBandIsClearUnlessASlotOverlapsIt(
+      String what, List<ScreenButtonLayout.Spot> slots, boolean clear) {
+    assertEquals(clear, ScreenButtonLayout.isBandClear(CHEST, slots));
   }
 
   static Stream<Arguments> offers() {

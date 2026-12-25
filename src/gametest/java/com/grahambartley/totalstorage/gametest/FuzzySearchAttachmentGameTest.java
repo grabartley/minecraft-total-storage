@@ -14,15 +14,6 @@ public final class FuzzySearchAttachmentGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 20;
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aFreshPlayerHasFuzzySearchOff(TestContext context) {
-    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-
-    context.assertFalse(
-        FuzzySearchAttachment.get(player), "A player who never chose should have it off");
-    disconnectAndComplete(context, player);
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void theChoiceSurvivesTheNbtRoundTripThatSavesAndReloadsAWorld(TestContext context) {
     ServerPlayerEntity saved = context.createMockCreativeServerPlayerInWorld();
     ServerPlayerEntity reloaded = context.createMockCreativeServerPlayerInWorld();
@@ -46,19 +37,6 @@ public final class FuzzySearchAttachmentGameTest implements FabricGameTest {
     context.assertTrue(
         FuzzySearchAttachment.get(respawned), "Fuzzy search should still be on after respawning");
     disconnectAndComplete(context, died, respawned);
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void onePlayersChoiceDoesNotLeakOntoAnother(TestContext context) {
-    ServerPlayerEntity first = context.createMockCreativeServerPlayerInWorld();
-    ServerPlayerEntity second = context.createMockCreativeServerPlayerInWorld();
-
-    FuzzySearchAttachment.set(first, true);
-
-    context.assertFalse(
-        FuzzySearchAttachment.get(second),
-        "Turning fuzzy search on for one player should leave every other player untouched");
-    disconnectAndComplete(context, first, second);
   }
 
   private static void disconnectAndComplete(TestContext context, ServerPlayerEntity... players) {

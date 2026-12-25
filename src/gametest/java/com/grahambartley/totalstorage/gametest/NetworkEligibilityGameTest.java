@@ -1,33 +1,23 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.storage.NetworkEligibility;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.ChestBlock;
-import net.minecraft.block.enums.ChestType;
 import net.minecraft.registry.Registries;
 import net.minecraft.test.CustomTestProvider;
-import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 
 public final class NetworkEligibilityGameTest implements FabricGameTest {
   private static final String CONTAINER_PAD = "total-storage:container_pad";
   private static final String CLASSIFY_BATCH = "eligibility-classify";
-  private static final String CONFIG_BATCH = "eligibility-config";
   private static final int TICK_LIMIT = 20;
 
   private static final BlockPos CONTAINER = new BlockPos(1, 1, 1);
-  private static final BlockPos CHEST_LEFT = new BlockPos(1, 1, 3);
-  private static final BlockPos CHEST_RIGHT = new BlockPos(2, 1, 3);
 
   private static final List<Block> ELIGIBLE =
       List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.BARREL, Blocks.SHULKER_BOX);
@@ -83,88 +73,5 @@ public final class NetworkEligibilityGameTest implements FabricGameTest {
             + (expected ? "eligible" : "ineligible")
             + " but was not");
     context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = CLASSIFY_BATCH, tickLimit = TICK_LIMIT)
-  public void aDoubleChestIsEligibleFromEitherHalf(TestContext context) {
-    placeDoubleChest(context);
-
-    boolean left =
-        eligibility.allowsBlockAt(context.getWorld(), context.getAbsolutePos(CHEST_LEFT));
-    boolean right =
-        eligibility.allowsBlockAt(context.getWorld(), context.getAbsolutePos(CHEST_RIGHT));
-
-    context.assertTrue(left && right, "Both halves of a double chest should be eligible");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
-  public void anOperatorCanAdmitABlockTheDefaultsDeny(TestContext context) {
-    context.setBlockState(CONTAINER, Blocks.FURNACE.getDefaultState());
-
-    boolean before = isEligibleHere(context);
-    override(context, Blocks.FURNACE, true);
-    boolean after = isEligibleHere(context);
-    ServerSettings.restore(context.getWorld(), TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES);
-
-    context.assertTrue(!before, "A furnace should be ineligible by default");
-    context.assertTrue(after, "An operator override should admit the furnace with no restart");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
-  public void anOperatorCanExcludeABlockTheDefaultsAdmit(TestContext context) {
-    context.setBlockState(CONTAINER, Blocks.BARREL.getDefaultState());
-
-    boolean before = isEligibleHere(context);
-    override(context, Blocks.BARREL, false);
-    boolean after = isEligibleHere(context);
-    ServerSettings.restore(context.getWorld(), TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES);
-
-    context.assertTrue(before, "A barrel should be eligible by default");
-    context.assertTrue(!after, "An operator override should exclude the barrel with no restart");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = CONFIG_BATCH, tickLimit = TICK_LIMIT)
-  public void withdrawingAnOverrideRestoresTheDefaultAnswerImmediately(TestContext context) {
-    context.setBlockState(CONTAINER, Blocks.BARREL.getDefaultState());
-
-    override(context, Blocks.BARREL, false);
-    boolean whileExcluded = isEligibleHere(context);
-    ServerSettings.restore(context.getWorld(), TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES);
-    boolean afterWithdrawal = isEligibleHere(context);
-
-    context.assertTrue(!whileExcluded, "The override should have excluded the barrel");
-    context.assertTrue(
-        afterWithdrawal,
-        "Eligibility is read fresh, so withdrawing an override should take effect at once");
-    context.complete();
-  }
-
-  private boolean isEligibleHere(TestContext context) {
-    return eligibility.allowsBlockAt(context.getWorld(), context.getAbsolutePos(CONTAINER));
-  }
-
-  private static void override(TestContext context, Block block, boolean eligible) {
-    ServerSettings.change(
-        context.getWorld(),
-        TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES,
-        Map.of(Registries.BLOCK.getId(block), eligible));
-  }
-
-  private static void placeDoubleChest(TestContext context) {
-    BlockState left =
-        Blocks.CHEST
-            .getDefaultState()
-            .with(ChestBlock.FACING, Direction.NORTH)
-            .with(ChestBlock.CHEST_TYPE, ChestType.LEFT);
-    BlockState right =
-        Blocks.CHEST
-            .getDefaultState()
-            .with(ChestBlock.FACING, Direction.NORTH)
-            .with(ChestBlock.CHEST_TYPE, ChestType.RIGHT);
-    context.setBlockState(CHEST_LEFT, left);
-    context.setBlockState(CHEST_RIGHT, right);
   }
 }

@@ -34,16 +34,10 @@ public enum TerminalSprite {
   EMPTY_NETWORK("empty/network"),
   NO_RESULTS("empty/no_results");
 
-  private final String path;
   private final Identifier id;
 
   TerminalSprite(String path) {
-    this.path = path;
     this.id = Identifier.of(TotalStorage.MOD_ID, path);
-  }
-
-  public String spritePath() {
-    return path;
   }
 
   public Identifier id() {

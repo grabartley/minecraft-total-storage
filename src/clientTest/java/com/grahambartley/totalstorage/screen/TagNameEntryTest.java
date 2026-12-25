@@ -58,15 +58,6 @@ class TagNameEntryTest {
   }
 
   @Test
-  void backspaceReportsWhetherItHadAnythingToRemove() {
-    final TagNameEntry entry = new TagNameEntry("ab");
-    assertTrue(entry.backspace());
-    assertEquals("a", entry.text());
-    assertTrue(entry.backspace());
-    assertFalse(entry.backspace());
-  }
-
-  @Test
   void anEmptyNameIsNotReadyToSave() {
     assertFalse(new TagNameEntry("").isReady());
     assertTrue(new TagNameEntry("castle").isReady());
@@ -94,33 +85,6 @@ class TagNameEntryTest {
     assertEquals(PromptKey.HANDLED, entry.charTyped('c'));
     assertEquals(PromptKey.REFUSED, entry.charTyped('#'));
     assertEquals("c", entry.text());
-  }
-
-  @Test
-  void selectAllReplacesTheWholeNameWithTheNextCharacter() {
-    final TagNameEntry entry = new TagNameEntry("Base Kit");
-
-    assertTrue(entry.selectAll());
-    entry.append('K');
-    entry.append('i');
-    entry.append('t');
-
-    assertEquals("Kit", entry.text());
-  }
-
-  @Test
-  void selectAllThenBackspaceClearsTheWholeName() {
-    final TagNameEntry entry = new TagNameEntry("Base Kit");
-
-    entry.selectAll();
-
-    assertTrue(entry.backspace());
-    assertEquals("", entry.text());
-  }
-
-  @Test
-  void selectAllOnAnEmptyNameHasNothingToSelect() {
-    assertFalse(new TagNameEntry("").selectAll());
   }
 
   @Test

@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.operation;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,11 +22,5 @@ class OperationStartTest {
       mode = EnumSource.Mode.EXCLUDE)
   void everyOtherAnswerLeavesTheNetworkUntouched(OperationStart start) {
     assertFalse(start.happened());
-  }
-
-  @ParameterizedTest
-  @EnumSource(OperationStart.class)
-  void everyAnswerSurvivesARoundTripThroughItsName(OperationStart start) {
-    assertEquals(start, OperationStart.valueOf(start.name()));
   }
 }

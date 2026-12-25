@@ -1,11 +1,13 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
+import com.grahambartley.totalstorage.index.NetworkIndexEntry;
 import com.grahambartley.totalstorage.lifecycle.ContainerLifecycle;
 import com.grahambartley.totalstorage.network.WithdrawRequestPayload;
 import com.grahambartley.totalstorage.operation.ConsolidationJob;
 import com.grahambartley.totalstorage.operation.NetworkSortJob;
 import com.grahambartley.totalstorage.operation.QuickStackService;
+import com.grahambartley.totalstorage.operation.TerminalOperationContext;
 import com.grahambartley.totalstorage.operation.WithdrawDestination;
 import com.grahambartley.totalstorage.operation.WithdrawOutcome;
 import com.grahambartley.totalstorage.operation.WithdrawResult;
@@ -34,16 +36,6 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
 
   private final WithdrawService withdrawals = new WithdrawService();
 
-  @BeforeBatch(batchId = BATCH)
-  public void keepQuickStackInsideTheStage(ServerWorld world) {
-    ServerSettings.change(world, TotalStorageConfig.QUICK_STACK_RADIUS, WITHIN_THE_STAGE);
-  }
-
-  @AfterBatch(batchId = BATCH)
-  public void restoreQuickStackRadius(ServerWorld world) {
-    ServerSettings.restore(world, TotalStorageConfig.QUICK_STACK_RADIUS);
-  }
-
   private final QuickStackService quickStacks = new QuickStackService();
 
   @GameTest(
@@ -61,8 +53,10 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
     WithdrawOutcome lost = take(second, STACK, WithdrawDestination.CURSOR);
 
     context.assertTrue(
-        won.moved() + lost.moved() == STACK,
-        "The two withdrawals moved " + (won.moved() + lost.moved()) + " of one stack");
+        won.moved() == STACK, "The first player should have the stack, took " + won.moved());
+    context.assertTrue(
+        lost.result() == WithdrawResult.NOTHING_AVAILABLE,
+        "The second player should find the network empty, got " + lost.result());
     NetworkOperationFixture.assertConserved(context, before, TRACKED, first, second);
     NetworkOperationFixture.finish(context, first, second);
   }
@@ -78,12 +72,16 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
     ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
     long before = NetworkOperationFixture.countInWorld(context, TRACKED, player);
 
+    context.assertTrue(
+        listed(player) == STACK, "The network should list the stack, listed " + listed(player));
     context.setBlockState(NetworkOperationFixture.EAST_BARREL, Blocks.AIR);
     WithdrawOutcome outcome = take(player, STACK, WithdrawDestination.CURSOR);
 
     context.assertTrue(
-        outcome.moved() == 0L,
-        "A container that has gone granted " + outcome.moved() + " items anyway");
+        outcome.result() == WithdrawResult.NOTHING_AVAILABLE,
+        "A container that has gone should leave nothing to take, got " + outcome.result());
+    context.assertTrue(
+        listed(player) == 0L, "The network still lists " + listed(player) + " of what has gone");
     NetworkOperationFixture.assertConserved(context, before, TRACKED, player);
     NetworkOperationFixture.finish(context, player);
   }
@@ -160,23 +158,6 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
         outcome.result() == WithdrawResult.NOTHING_AVAILABLE,
         "An item the network never held reported as " + outcome.result());
     NetworkOperationFixture.assertConserved(context, before, Items.NETHERITE_INGOT, player);
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aForgedRequestForMoreThanTheNetworkHoldsGrantsOnlyWhatExists(TestContext context) {
-    NetworkOperationFixture.stockedBarrel(context, NetworkOperationFixture.EAST_BARREL, TRACKED, 9);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    long before = NetworkOperationFixture.countInWorld(context, TRACKED, player);
-
-    WithdrawOutcome outcome = take(player, STACK, WithdrawDestination.CURSOR);
-
-    context.assertTrue(
-        outcome.moved() == 9L, "Nine existed and the request moved " + outcome.moved());
-    NetworkOperationFixture.assertConserved(context, before, TRACKED, player);
     NetworkOperationFixture.finish(context, player);
   }
 
@@ -263,6 +244,33 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
     NetworkOperationFixture.finish(context, first, second);
   }
 
+  @GameTest(
+      templateName = NetworkOperationFixture.CONTAINER_PAD,
+      batchId = BATCH,
+      tickLimit = TICK_LIMIT)
+  public void aForgedRequestForMoreThanTheNetworkHoldsGrantsOnlyWhatExists(TestContext context) {
+    NetworkOperationFixture.stockedBarrel(context, NetworkOperationFixture.EAST_BARREL, TRACKED, 9);
+    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
+    long before = NetworkOperationFixture.countInWorld(context, TRACKED, player);
+
+    WithdrawOutcome outcome = take(player, STACK, WithdrawDestination.CURSOR);
+
+    context.assertTrue(
+        outcome.moved() == 9L, "Nine existed and the request moved " + outcome.moved());
+    NetworkOperationFixture.assertConserved(context, before, TRACKED, player);
+    NetworkOperationFixture.finish(context, player);
+  }
+
+  @BeforeBatch(batchId = BATCH)
+  public void keepQuickStackInsideTheStage(ServerWorld world) {
+    ServerSettings.change(world, TotalStorageConfig.QUICK_STACK_RADIUS, WITHIN_THE_STAGE);
+  }
+
+  @AfterBatch(batchId = BATCH)
+  public void restoreQuickStackRadius(ServerWorld world) {
+    ServerSettings.restore(world, TotalStorageConfig.QUICK_STACK_RADIUS);
+  }
+
   private WithdrawOutcome take(
       ServerPlayerEntity player, int amount, WithdrawDestination destination) {
     return withdrawals.withdraw(
@@ -272,5 +280,15 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
             ItemVariant.of(TRACKED),
             amount,
             destination));
+  }
+
+  private static long listed(ServerPlayerEntity player) {
+    return TerminalOperationContext.open(player, NetworkOperationFixture.handlerOf(player).syncId)
+        .orElseThrow()
+        .network()
+        .index()
+        .entry(ItemVariant.of(TRACKED))
+        .map(NetworkIndexEntry::totalCount)
+        .orElse(0L);
   }
 }

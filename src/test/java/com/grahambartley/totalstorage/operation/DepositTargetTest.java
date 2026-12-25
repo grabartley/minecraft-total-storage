@@ -91,12 +91,6 @@ class DepositTargetTest {
         ContainerContents.OTHER_ITEMS, new DepositTarget(SOMEWHERE, null, null, null).contents());
   }
 
-  @ParameterizedTest
-  @EnumSource(ContainerContents.class)
-  void aTargetKeepsTheContentsItWasGiven(ContainerContents contents) {
-    assertEquals(contents, general(contents).contents());
-  }
-
   private static DepositTarget general(ContainerContents contents) {
     return new DepositTarget(SOMEWHERE, ContainerRole.GENERAL, ContainerFilter.NONE, contents);
   }

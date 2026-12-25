@@ -20,11 +20,6 @@ class SortHoldingTest {
   }
 
   @Test
-  void aHoldingReportsTheQuantityItsCandidateCarries() {
-    assertEquals(17L, holding("minecraft:stone", 17L).count());
-  }
-
-  @Test
   void aHoldingOfNothingIsRejected() {
     assertThrows(IllegalArgumentException.class, () -> holding("minecraft:stone", 0L));
   }

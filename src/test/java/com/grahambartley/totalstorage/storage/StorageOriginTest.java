@@ -2,12 +2,12 @@ package com.grahambartley.totalstorage.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.stream.Stream;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
@@ -15,38 +15,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class StorageOriginTest {
   private static final RegistryKey<World> OVERWORLD =
       RegistryKey.of(RegistryKeys.WORLD, Identifier.of("minecraft", "overworld"));
   private static final RegistryKey<World> NETHER =
       RegistryKey.of(RegistryKeys.WORLD, Identifier.of("minecraft", "the_nether"));
-
-  @Test
-  void sameWorldAndPositionAreEqualAndShareHashCode() {
-    StorageOrigin first = new StorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
-    StorageOrigin second = new StorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
-
-    assertEquals(first, second);
-    assertEquals(first.hashCode(), second.hashCode());
-  }
-
-  @ParameterizedTest
-  @CsvSource({"5, 64, -9", "4, 65, -9", "4, 64, -8"})
-  void differentPositionsAreNotEqual(int x, int y, int z) {
-    StorageOrigin origin = new StorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
-
-    assertNotEquals(origin, new StorageOrigin(OVERWORLD, new BlockPos(x, y, z)));
-  }
-
-  @Test
-  void samePositionInDifferentWorldsIsNotEqual() {
-    BlockPos pos = new BlockPos(4, 64, -9);
-
-    assertNotEquals(new StorageOrigin(OVERWORLD, pos), new StorageOrigin(NETHER, pos));
-  }
 
   @Test
   void mutablePositionIsCopiedSoLaterMovementDoesNotChangeIdentity() {
@@ -112,22 +91,20 @@ class StorageOriginTest {
     assertFalse(origin.isIn(OVERWORLD, null));
   }
 
-  @Test
-  void nullWorldKeyIsRejected() {
-    BlockPos pos = new BlockPos(1, 2, 3);
-
-    assertThrows(NullPointerException.class, () -> new StorageOrigin(null, pos));
+  static Stream<Arguments> missingArguments() {
+    return Stream.of(
+        missing("world key", () -> new StorageOrigin(null, BlockPos.ORIGIN)),
+        missing("position", () -> new StorageOrigin(OVERWORLD, null)),
+        missing("world", () -> StorageOrigin.of(null, BlockPos.ORIGIN)));
   }
 
-  @Test
-  void nullPositionIsRejected() {
-    assertThrows(NullPointerException.class, () -> new StorageOrigin(OVERWORLD, null));
+  private static Arguments missing(String argument, Executable call) {
+    return Arguments.of(argument, call);
   }
 
-  @Test
-  void nullWorldIsRejectedByFactory() {
-    BlockPos pos = new BlockPos(1, 2, 3);
-
-    assertThrows(NullPointerException.class, () -> StorageOrigin.of(null, pos));
+  @ParameterizedTest(name = "no {0}")
+  @MethodSource("missingArguments")
+  void aMissingArgumentIsRefused(String argument, Executable call) {
+    assertThrows(NullPointerException.class, call);
   }
 }

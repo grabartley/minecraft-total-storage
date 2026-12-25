@@ -127,12 +127,8 @@ class NetworkSettingsViewTest {
   }
 
   @Test
-  void aViewNobodyHasAnsweredYetSaysSo() {
+  void onlyAViewTheServerBuiltCountsAsAnswered() {
     assertFalse(NetworkSettingsView.pending().answered());
-  }
-
-  @Test
-  void aViewTheServerBuiltCountsAsAnswered() {
     assertTrue(view(16, 16, 0, 1, 1).answered());
   }
 }
