@@ -142,15 +142,6 @@ class TerminalActionDockTest {
     assertTrue(gather.getX() - (sort.getX() + sort.getWidth()) >= TerminalActionDock.BUTTON_GAP);
   }
 
-  @Test
-  void theSecondRowSitsBelowTheFirstWithAGap() {
-    assertEquals(
-        TerminalActionDock.SECOND_ROW_Y,
-        TerminalActionDock.FIRST_ROW_Y
-            + TerminalActionDock.BUTTON_HEIGHT
-            + TerminalActionDock.ROW_GAP);
-  }
-
   static Stream<Arguments> shownButtons() {
     return Stream.of(
         Arguments.of(

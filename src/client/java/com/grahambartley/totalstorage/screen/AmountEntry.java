@@ -63,10 +63,6 @@ public final class AmountEntry {
     return true;
   }
 
-  public boolean backspace() {
-    return buffer.backspace();
-  }
-
   public boolean selectAll() {
     return buffer.selectAll();
   }

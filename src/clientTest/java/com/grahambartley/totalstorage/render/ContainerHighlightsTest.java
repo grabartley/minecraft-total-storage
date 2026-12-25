@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ContainerHighlightsTest {
@@ -88,16 +89,10 @@ class ContainerHighlightsTest {
     assertFalse(ContainerHighlights.isShowing());
   }
 
-  @Test
-  void anEmptyAnswerShowsNothingForNoTimeAtAll() {
-    ContainerHighlights.show(List.of(), 100, false);
-
-    assertFalse(ContainerHighlights.isShowing());
-  }
-
-  @Test
-  void anAnswerOfNothingAtAllIsTreatedAsEmpty() {
-    ContainerHighlights.show(null, 100, false);
+  @ParameterizedTest(name = "answer {0}")
+  @NullAndEmptySource
+  void anAnswerWithNoContainersShowsNothing(List<HighlightedContainer> answer) {
+    ContainerHighlights.show(answer, 100, false);
 
     assertFalse(ContainerHighlights.isShowing());
   }

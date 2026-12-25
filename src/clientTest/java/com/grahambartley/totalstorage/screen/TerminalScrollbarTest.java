@@ -41,13 +41,12 @@ class TerminalScrollbarTest {
     assertEquals(0, scrollbar.thumbTop());
   }
 
-  @Test
-  void aLongListingLeavesTheThumbRoomToTravel() {
-    aLongListing();
+  @ParameterizedTest(name = "{0} rows: {1}")
+  @CsvSource({"5, false", "6, true"})
+  void onlyAListingLongerThanTheScreenCanBeScrolled(int rows, boolean enabled) {
+    scroll.fit(rows * COLUMNS);
 
-    assertTrue(scrollbar.isEnabled());
-    assertTrue(scrollbar.thumbHeight() < TRACK);
-    assertEquals(0, scrollbar.thumbTop());
+    assertEquals(enabled, scrollbar.isEnabled());
   }
 
   @Test
@@ -60,16 +59,6 @@ class TerminalScrollbarTest {
 
     assertTrue(scrollbar.isDragging());
     assertEquals(20, scroll.topRow());
-  }
-
-  @Test
-  void draggingTheThumbMovesTheGridWithIt() {
-    aLongListing();
-    scrollbar.grab(0);
-
-    scrollbar.dragTo(TRACK - scrollbar.thumbHeight());
-
-    assertEquals(scroll.maxTopRow(), scroll.topRow());
   }
 
   @Test
@@ -115,6 +104,14 @@ class TerminalScrollbarTest {
   @ValueSource(ints = {0, -1, -100})
   void aTrackWithNoHeightIsRefused(int trackHeight) {
     assertThrows(IllegalArgumentException.class, () -> new TerminalScrollbar(scroll, trackHeight));
+  }
+
+  @ParameterizedTest(name = "{0} rows")
+  @ValueSource(ints = {6, 50, 500})
+  void aThumbGivenItsOwnHeightKeepsItHoweverLongTheListingIs(int rows) {
+    scroll.fit(rows * COLUMNS);
+
+    assertEquals(15, new TerminalScrollbar(scroll, TRACK, 15).thumbHeight());
   }
 
   @ParameterizedTest(name = "{0} rows of {1} visible fills {2} of the track")

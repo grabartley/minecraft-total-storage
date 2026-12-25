@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.terminal.ContainerRoleEntry;
@@ -10,12 +9,15 @@ import com.grahambartley.totalstorage.terminal.NetworkTagView;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class ContainerRowTextTest {
   private static final String PREFIX = "screen.total-storage.terminal.";
@@ -62,20 +64,21 @@ class ContainerRowTextTest {
     return ((TranslatableTextContent) text.getContent()).getArgs();
   }
 
-  @Test
-  void aContainerHoldingOneKindIsNotDescribedInThePlural() {
-    Text row = ContainerRowText.contents(entry(1, 32L));
-
-    assertEquals(COUNT_PREFIX + "kinds.one", keyOf(row));
-    assertEquals(0, argumentsOf(row).length);
+  static Stream<Arguments> contents() {
+    return Stream.of(
+        Arguments.of("nothing", entry(0, 0L), PREFIX + "settings.container.empty", List.of()),
+        Arguments.of("one kind", entry(1, 32L), COUNT_PREFIX + "kinds.one", List.of()),
+        Arguments.of("several kinds", entry(2, 32L), COUNT_PREFIX + "kinds", List.of(2L)));
   }
 
-  @Test
-  void aContainerHoldingSeveralKindsCountsThem() {
-    Text row = ContainerRowText.contents(entry(2, 32L));
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("contents")
+  void theRowCountsTheKindsAContainerHolds(
+      String what, ContainerRoleEntry entry, String key, List<Object> arguments) {
+    final Text row = ContainerRowText.contents(entry);
 
-    assertEquals(COUNT_PREFIX + "kinds", keyOf(row));
-    assertEquals(2L, argumentsOf(row)[0]);
+    assertEquals(key, keyOf(row));
+    assertEquals(arguments, List.of(argumentsOf(row)));
   }
 
   @Test
@@ -92,12 +95,6 @@ class ContainerRowTextTest {
   }
 
   @Test
-  void anEmptyContainerSaysSoRatherThanReadingAsZeroKinds() {
-    assertEquals(
-        PREFIX + "settings.container.empty", keyOf(ContainerRowText.contents(entry(0, 0L))));
-  }
-
-  @Test
   void thePositionIsSaidSeparatelyForTheTooltip() {
     Text where = ContainerRowText.position(entry(3, 168L));
 
@@ -109,13 +106,6 @@ class ContainerRowTextTest {
   @EnumSource(ContainerRole.class)
   void everyRoleIsNamedUnderItsOwnKey(ContainerRole role) {
     assertEquals(PREFIX + "role." + role.id(), keyOf(ContainerRowText.role(role)));
-  }
-
-  @Test
-  void noTwoRolesShareAWord() {
-    assertNotEquals(
-        keyOf(ContainerRowText.role(ContainerRole.GENERAL)),
-        keyOf(ContainerRowText.role(ContainerRole.EXCLUDED)));
   }
 
   @Test

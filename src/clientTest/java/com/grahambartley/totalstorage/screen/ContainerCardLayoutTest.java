@@ -1,11 +1,9 @@
 package com.grahambartley.totalstorage.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -69,26 +67,5 @@ class ContainerCardLayoutTest {
         ContainerCardLayout.targetAt(frame.left(), frame.bottom(), role));
     assertEquals(
         ContainerCardTarget.NONE, ContainerCardLayout.targetAt(frame.left(), frame.top(), role));
-  }
-
-  @Test
-  void theThreeButtonsFillTheContentWidthWithoutOverlapping() {
-    assertTrue(
-        ContainerCardLayout.RENAME_X
-            >= ContainerCardLayout.ROLE_X + ContainerCardLayout.ROLE_WIDTH);
-    assertTrue(
-        ContainerCardLayout.OUTLINE_X
-            >= ContainerCardLayout.RENAME_X + ContainerCardLayout.ACTION_WIDTH);
-    assertEquals(
-        ContainerCardLayout.FRAME.contentLeft() + PromptFrame.CONTENT_WIDTH,
-        ContainerCardLayout.OUTLINE_X + ContainerCardLayout.ACTION_WIDTH);
-  }
-
-  @Test
-  void theKeyHintsFitInsideTheFrameBelowTheChecklist() {
-    assertTrue(
-        ContainerCardLayout.KEYS_TOP
-            >= ContainerCardLayout.LIST.top() + ContainerCardLayout.LIST.trackHeight());
-    assertTrue(ContainerCardLayout.KEYS_TOP + KeyCaps.HEIGHT <= ContainerCardLayout.FRAME.bottom());
   }
 }

@@ -91,8 +91,9 @@ class ButtonFaceTest {
             eq(true));
   }
 
-  @Test
-  void aLabelKeepsAMarginOnEachSide() {
-    assertEquals(WIDTH - 2 * ButtonFace.TEXT_MARGIN, ButtonFace.labelRoom(WIDTH));
+  @ParameterizedTest(name = "a button {0} wide leaves {1}")
+  @CsvSource({"46, 42", "84, 80"})
+  void aLabelKeepsAMarginOnEachSide(int width, int room) {
+    assertEquals(room, ButtonFace.labelRoom(width));
   }
 }

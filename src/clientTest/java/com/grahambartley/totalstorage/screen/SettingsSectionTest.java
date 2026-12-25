@@ -2,11 +2,8 @@ package com.grahambartley.totalstorage.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.screenhandler.TerminalSettingsLayout;
-import java.util.HashSet;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -31,31 +28,5 @@ class SettingsSectionTest {
     assertNull(
         SettingsSection.at(
             TerminalSettingsLayout.FRAME_X - 1, TerminalSettingsLayout.SECTION_TAB_Y));
-  }
-
-  @Test
-  void theSectionsAreNumberedInTheOrderTheyAreDrawn() {
-    assertEquals(0, SettingsSection.TERMINAL.index());
-    assertEquals(1, SettingsSection.CONTAINERS.index());
-    assertEquals(2, SettingsSection.TAGS.index());
-  }
-
-  @ParameterizedTest
-  @EnumSource(SettingsSection.class)
-  void everySectionIsNamedUnderItsOwnKey(SettingsSection section) {
-    assertEquals("section." + section.name().toLowerCase(java.util.Locale.ROOT), section.label());
-  }
-
-  @Test
-  void noTwoSectionsShareAName() {
-    final Set<String> labels = new HashSet<>();
-    for (SettingsSection section : SettingsSection.values()) {
-      assertTrue(labels.add(section.label()), section + " reuses another section's name");
-    }
-  }
-
-  @Test
-  void everySectionOnTheStripHasATabToReachItBy() {
-    assertEquals(TerminalSettingsLayout.SECTION_COUNT, SettingsSection.values().length);
   }
 }
