@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.grahambartley.totalstorage.MinecraftBootstrap;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -16,8 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.minecraft.Bootstrap;
-import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
@@ -27,25 +26,20 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
+@ExtendWith(MinecraftBootstrap.class)
 class ContainerOutlineTest {
   private static final double TOLERANCE = 1.0e-9;
   private static final Box BOX = new Box(0, 0, 0, 1, 2, 3);
   private static final Box BLOCK = new Box(0, 0, 0, 1, 1, 1);
   private static final Vec3d VIEWER = new Vec3d(9, 9, 9);
   private static final BlockPos CHEST = new BlockPos(4, 64, 4);
-
-  @BeforeAll
-  static void startMinecraft() {
-    SharedConstants.createGameVersion();
-    Bootstrap.initialize();
-  }
 
   static Stream<Arguments> roles() {
     return Stream.of(

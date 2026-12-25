@@ -27,8 +27,4 @@ public record NetworkIndexEntry<V>(V variant, long totalCount, List<StorageOrigi
   public int providerCount() {
     return origins.size();
   }
-
-  public boolean isHeldBy(StorageOrigin origin) {
-    return origins.contains(origin);
-  }
 }

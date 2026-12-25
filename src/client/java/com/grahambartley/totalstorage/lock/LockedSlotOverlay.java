@@ -71,7 +71,7 @@ public final class LockedSlotOverlay {
     context.getMatrices().pop();
   }
 
-  public static List<HintLine> unlockHints(boolean onMac) {
+  private static List<HintLine> unlockHints(boolean onMac) {
     return List.of(
         HintLine.of(HintLine.badge(), HintLine.words(Text.translatable(TOOLTIP + "locked"))),
         HintLine.of(

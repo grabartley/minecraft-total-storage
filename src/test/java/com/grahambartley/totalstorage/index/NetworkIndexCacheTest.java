@@ -179,7 +179,6 @@ class NetworkIndexCacheTest {
 
     cache.track(List.of(SECOND));
 
-    assertEquals(1, cache.trackedContainerCount());
     assertEquals(0L, cache.index().countOf("cobblestone"));
     assertEquals(8L, cache.index().countOf("diamond"));
   }
@@ -237,7 +236,6 @@ class NetworkIndexCacheTest {
     cache.adopt(SECOND);
 
     assertEquals(4L, cache.index().countOf("diamond"));
-    assertEquals(2, cache.trackedContainerCount());
   }
 
   @Test
@@ -251,7 +249,6 @@ class NetworkIndexCacheTest {
 
     assertFalse(cache.isStale());
     assertEquals(readsBefore, containers.totalReads());
-    assertEquals(1, cache.trackedContainerCount());
     assertEquals(16L, cache.index().countOf("cobblestone"));
   }
 
@@ -265,7 +262,6 @@ class NetworkIndexCacheTest {
     cache.forget(SECOND);
 
     assertEquals(16L, cache.index().countOf("cobblestone"));
-    assertFalse(cache.isTracking(SECOND));
   }
 
   @Test
@@ -277,7 +273,6 @@ class NetworkIndexCacheTest {
     cache.forget(FIRST);
 
     assertTrue(cache.index().isEmpty());
-    assertEquals(0, cache.trackedContainerCount());
   }
 
   @Test
@@ -326,12 +321,14 @@ class NetworkIndexCacheTest {
   @Test
   void trackingAfreshForgetsThatAnythingWasAdopted() {
     containers.put(FIRST, "cobblestone", 16L);
+    containers.put(SECOND, "diamond", 4L);
     cache.track(List.of(FIRST));
     cache.adopt(SECOND);
 
     cache.track(List.of(FIRST));
 
-    assertFalse(cache.isTracking(SECOND));
+    assertEquals(16L, cache.index().countOf("cobblestone"));
+    assertEquals(0L, cache.index().countOf("diamond"));
   }
 
   @Test

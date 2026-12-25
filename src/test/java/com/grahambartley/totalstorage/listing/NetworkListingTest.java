@@ -136,6 +136,26 @@ class NetworkListingTest {
   }
 
   @Test
+  void filteringKeepsTheTotalsOfTheRowsItLeaves() {
+    final NetworkIndex<String> spread =
+        new NetworkIndexBuilder<String>()
+            .add("cobblestone", 100L, ORIGIN)
+            .add("cobblestone", 200L, SECOND_ORIGIN)
+            .add("oak_log", 64L, ORIGIN)
+            .build(NetworkIndexEntry.byKey(Function.identity()));
+
+    final ListingPage<String> page =
+        NetworkListing.page(
+            spread,
+            TO_CANDIDATE,
+            new ItemFilter(Set.of("building_blocks"), TagCombinationMode.AND, SearchQuery.EMPTY),
+            ListingWindow.of(0, 10),
+            1L);
+
+    assertEquals(List.of(new ListingRow<>("cobblestone", 300L, 2)), page.rows());
+  }
+
+  @Test
   void aWindowIsTakenFromTheMatchesRatherThanFromTheWholeIndex() {
     ListingPage<String> page =
         page(

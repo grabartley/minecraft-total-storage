@@ -1,9 +1,7 @@
 package com.grahambartley.totalstorage.index;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.ArrayList;
@@ -27,21 +25,6 @@ class NetworkIndexEntryTest {
         new NetworkIndexEntry<>("stone", 64L, List.of(TestOrigins.chain(count)));
 
     assertEquals(count, entry.providerCount());
-  }
-
-  @Test
-  void isHeldByRecognisesAnOriginItWasBuiltWith() {
-    NetworkIndexEntry<String> entry = new NetworkIndexEntry<>("stone", 64L, List.of(FIRST));
-
-    assertTrue(entry.isHeldBy(FIRST));
-    assertFalse(entry.isHeldBy(SECOND));
-  }
-
-  @Test
-  void isHeldByComparesOriginsByValueRatherThanIdentity() {
-    NetworkIndexEntry<String> entry = new NetworkIndexEntry<>("stone", 64L, List.of(FIRST));
-
-    assertTrue(entry.isHeldBy(TestOrigins.at(0)));
   }
 
   @Test

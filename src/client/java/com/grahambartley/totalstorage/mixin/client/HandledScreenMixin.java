@@ -88,7 +88,7 @@ public abstract class HandledScreenMixin {
                   "Lnet/minecraft/client/gui/DrawContext;drawTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;Ljava/util/Optional;II)V"),
       index = 1)
   private List<Text> totalStorage$explainALockInText(List<Text> lines) {
-    if (!Screen.hasAltDown() || !LockedSlotState.isLocked(focusedSlot)) {
+    if (!LockedSlotState.explainsLock(focusedSlot, Screen.hasAltDown())) {
       return lines;
     }
     return LockedSlotOverlay.tooltipLines(
@@ -104,7 +104,7 @@ public abstract class HandledScreenMixin {
                   "Lnet/minecraft/client/gui/DrawContext;drawTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;Ljava/util/Optional;II)V"),
       index = 2)
   private Optional<TooltipData> totalStorage$explainALock(Optional<TooltipData> data) {
-    if (!Screen.hasAltDown() || !LockedSlotState.isLocked(focusedSlot)) {
+    if (!LockedSlotState.explainsLock(focusedSlot, Screen.hasAltDown())) {
       return data;
     }
     return LockedSlotOverlay.tooltipData(data, MinecraftClient.IS_SYSTEM_MAC);

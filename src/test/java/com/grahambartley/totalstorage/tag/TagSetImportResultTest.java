@@ -1,26 +1,10 @@
 package com.grahambartley.totalstorage.tag;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 class TagSetImportResultTest {
-  @Test
-  void anImportThatBroughtTagsAcrossSaysSo() {
-    assertTrue(
-        new TagSetImportResult(NetworkTagSet.defaults(), 1, TagSkips.NONE)
-            .broughtSomethingAcross());
-  }
-
-  @Test
-  void anImportThatBroughtNothingSaysSo() {
-    assertFalse(
-        new TagSetImportResult(NetworkTagSet.defaults(), 0, TagSkips.of(TagSkipReason.MALFORMED, 3))
-            .broughtSomethingAcross());
-  }
-
   @Test
   void negativeCountsAreNeverReportedBack() {
     final TagSetImportResult result =

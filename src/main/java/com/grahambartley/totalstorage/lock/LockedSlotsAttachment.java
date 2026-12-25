@@ -14,7 +14,7 @@ import net.minecraft.util.Identifier;
 public final class LockedSlotsAttachment {
   public static final Identifier ID = Identifier.of(TotalStorage.MOD_ID, "locked_slots");
 
-  public static final Codec<LockedSlots> CODEC =
+  static final Codec<LockedSlots> CODEC =
       Codec.INT.listOf().xmap(LockedSlots::of, LockedSlots::sortedIndices);
   public static final PacketCodec<RegistryByteBuf, LockedSlots> PACKET_CODEC =
       PacketCodecs.VAR_INT

@@ -12,8 +12,4 @@ public record TagSetImportResult(NetworkTagSet tags, int imported, TagSkips skip
   public int skipped() {
     return skips.total();
   }
-
-  public boolean broughtSomethingAcross() {
-    return imported > 0;
-  }
 }

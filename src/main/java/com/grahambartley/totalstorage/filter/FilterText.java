@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
-import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
 public final class FilterText {
@@ -25,7 +24,17 @@ public final class FilterText {
   }
 
   public static Set<String> tagIds(Collection<String> values) {
-    return canonicalise(values, FilterText::tagId);
+    if (values == null || values.isEmpty()) {
+      return Set.of();
+    }
+    final Set<String> canonical = new LinkedHashSet<>(values.size());
+    for (final String value : values) {
+      final String candidate = tagId(value);
+      if (!candidate.isEmpty()) {
+        canonical.add(candidate);
+      }
+    }
+    return Collections.unmodifiableSet(canonical);
   }
 
   private static boolean carriesWhitespace(String value) {
@@ -47,23 +56,5 @@ public final class FilterText {
 
   public static boolean isBlank(String value) {
     return normalise(value).isEmpty();
-  }
-
-  public static Set<String> normaliseAll(Collection<String> values) {
-    return canonicalise(values, FilterText::normalise);
-  }
-
-  private static Set<String> canonicalise(Collection<String> values, UnaryOperator<String> rule) {
-    if (values == null || values.isEmpty()) {
-      return Set.of();
-    }
-    final Set<String> canonical = new LinkedHashSet<>(values.size());
-    for (final String value : values) {
-      final String candidate = rule.apply(value);
-      if (!candidate.isEmpty()) {
-        canonical.add(candidate);
-      }
-    }
-    return Collections.unmodifiableSet(canonical);
   }
 }

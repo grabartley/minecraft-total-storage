@@ -41,7 +41,6 @@ class ServerConfigChangesTest {
 
     assertEquals(1, heard.size());
     assertEquals(1, second.size());
-    assertEquals(2, ServerConfigChanges.listenerCount());
   }
 
   @Test
@@ -52,7 +51,6 @@ class ServerConfigChangesTest {
     ServerConfigChanges.publish(null, TotalStorageConfig.defaults());
 
     assertEquals(1, heard.size());
-    assertEquals(1, ServerConfigChanges.listenerCount());
   }
 
   @Test
@@ -79,9 +77,9 @@ class ServerConfigChangesTest {
         });
 
     ServerConfigChanges.publish(null, TotalStorageConfig.defaults());
+    ServerConfigChanges.publish(null, TotalStorageConfig.defaults());
 
     assertEquals(1, heard.size());
-    assertEquals(0, ServerConfigChanges.listenerCount());
   }
 
   @Test
@@ -109,7 +107,8 @@ class ServerConfigChangesTest {
     ServerConfigChanges.subscribe(recorder);
 
     ServerConfigChanges.clear();
+    ServerConfigChanges.publish(null, TotalStorageConfig.defaults());
 
-    assertEquals(0, ServerConfigChanges.listenerCount());
+    assertTrue(heard.isEmpty());
   }
 }

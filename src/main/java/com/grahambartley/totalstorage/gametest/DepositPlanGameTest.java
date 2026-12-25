@@ -17,7 +17,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
 public final class DepositPlanGameTest implements FabricGameTest {
-  private static final String BATCH = "deposit-destinations";
+  private static final String BATCH = "deposit-plan";
   private static final int TICK_LIMIT = 60;
 
   private static final String CUSTOM_TAG = "shinies";

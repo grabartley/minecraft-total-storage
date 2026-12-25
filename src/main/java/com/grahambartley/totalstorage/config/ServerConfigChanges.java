@@ -29,10 +29,6 @@ public final class ServerConfigChanges {
     }
   }
 
-  public static int listenerCount() {
-    return listeners.size();
-  }
-
   public static boolean isSubscribed(ServerConfigListener listener) {
     return listeners.contains(listener);
   }

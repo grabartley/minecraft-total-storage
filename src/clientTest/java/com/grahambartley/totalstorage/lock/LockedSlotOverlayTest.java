@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -208,8 +209,10 @@ class LockedSlotOverlayTest {
 
   @ParameterizedTest
   @CsvSource({"false, alt", "true, option"})
-  void theHintsShowTheBadgeMeaningLockedThenTheModifierToUnlock(boolean onMac, String key) {
-    final List<HintLine> hints = LockedSlotOverlay.unlockHints(onMac);
+  void anItemWithoutItsOwnTooltipDataShowsTheLockBadgeThenTheModifierToUnlock(
+      boolean onMac, String key) {
+    final TooltipData data = LockedSlotOverlay.tooltipData(Optional.empty(), onMac).orElseThrow();
+    final List<HintLine> hints = assertInstanceOf(HintTooltipData.class, data).lines();
 
     assertEquals(2, hints.size());
     assertEquals(new HintLine.LockBadge(), hints.get(0).parts().get(0));
@@ -218,13 +221,6 @@ class LockedSlotOverlayTest {
         "screen.total-storage.terminal.key." + key,
         keyOf(((HintLine.Key) hints.get(1).parts().get(0)).label()));
     assertEquals(PREFIX + "unlock", keyOf(((HintLine.Words) hints.get(1).parts().get(1)).text()));
-  }
-
-  @Test
-  void anItemWithoutItsOwnTooltipDataGetsTheLockHints() {
-    final Optional<TooltipData> data = LockedSlotOverlay.tooltipData(Optional.empty(), false);
-
-    assertEquals(Optional.of(new HintTooltipData(LockedSlotOverlay.unlockHints(false))), data);
   }
 
   @Test

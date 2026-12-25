@@ -107,7 +107,6 @@ class TagSetImportTest {
 
     assertEquals(0, result.imported());
     assertEquals(0, result.skipped());
-    assertFalse(result.broughtSomethingAcross());
   }
 
   @Test

@@ -1,17 +1,28 @@
 package com.grahambartley.totalstorage.lock;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
+import com.grahambartley.totalstorage.MinecraftBootstrap;
+import java.util.List;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.screen.slot.Slot;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
 
+@ExtendWith(MinecraftBootstrap.class)
 class LockedSlotStateTest {
   private static final Inventory PLAYER_INVENTORY = mock(PlayerInventory.class);
   private static final Inventory CHEST = mock(SimpleInventory.class);
@@ -68,5 +79,27 @@ class LockedSlotStateTest {
   @Test
   void anAbsentSlotIsNotLockable() {
     assertFalse(LockedSlotState.isLockable(null));
+  }
+
+  @ParameterizedTest(name = "alt={0} locked={1}")
+  @CsvSource({
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
+  })
+  void aLockIsOnlyExplainedOnALockedSlotWhileAltIsHeld(
+      boolean altDown, boolean locked, boolean explained) {
+    final MinecraftClient client = mock(MinecraftClient.class);
+    client.player = mock(ClientPlayerEntity.class);
+    when(client.player.getAttachedOrElse(LockedSlotsAttachment.TYPE, LockedSlots.empty()))
+        .thenReturn(locked ? LockedSlots.of(List.of(9)) : LockedSlots.empty());
+
+    try (MockedStatic<MinecraftClient> running = mockStatic(MinecraftClient.class)) {
+      running.when(MinecraftClient::getInstance).thenReturn(client);
+
+      assertEquals(
+          explained, LockedSlotState.explainsLock(new Slot(PLAYER_INVENTORY, 9, 0, 0), altDown));
+    }
   }
 }

@@ -28,6 +28,10 @@ public final class LockedSlotState {
     return altDown && button == LEFT_BUTTON;
   }
 
+  public static boolean explainsLock(Slot slot, boolean altDown) {
+    return altDown && isLocked(slot);
+  }
+
   public static void requestToggle(Slot slot) {
     final int index = lockableIndex(slot);
     if (index != NOT_LOCKABLE) {

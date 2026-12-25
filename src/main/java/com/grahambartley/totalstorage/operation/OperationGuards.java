@@ -44,7 +44,7 @@ public final class OperationGuards {
     return refusal.isEmpty();
   }
 
-  public boolean claim(UUID player, ExpensiveOperation operation, long tick, int cooldownTicks) {
+  boolean claim(UUID player, ExpensiveOperation operation, long tick, int cooldownTicks) {
     Objects.requireNonNull(player, "player");
     Objects.requireNonNull(operation, "operation");
     if (cooldownTicks <= 0) {
@@ -60,7 +60,7 @@ public final class OperationGuards {
     return true;
   }
 
-  public long remaining(UUID player, ExpensiveOperation operation, long tick, int cooldownTicks) {
+  long remaining(UUID player, ExpensiveOperation operation, long tick, int cooldownTicks) {
     Objects.requireNonNull(player, "player");
     Objects.requireNonNull(operation, "operation");
     final Map<ExpensiveOperation, Long> byOperation = lastRun.get(player);
@@ -71,7 +71,7 @@ public final class OperationGuards {
     return Math.max(0L, cooldownTicks - (tick - previous));
   }
 
-  public void forget(UUID player) {
+  void forget(UUID player) {
     lastRun.remove(player);
   }
 
