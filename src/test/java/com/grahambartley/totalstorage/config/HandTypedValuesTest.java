@@ -60,9 +60,11 @@ class HandTypedValuesTest {
       value = {
         "{\"chest\": true, \"minecraft:chest\": false} | {\"minecraft:chest\": false}",
         "{\"minecraft:chest\": false, \"chest\": true} | {\"minecraft:chest\": true}",
+        "{\"chest\": true, \"minecraft:chest\": null} | {\"minecraft:chest\": true}",
+        "{\"chest\": null, \"minecraft:chest\": true} | {\"minecraft:chest\": true}",
         "{\"Not An Id\": true} | {\"Not An Id\": true}",
       })
-  void aBlockListedTwiceKeepsItsLastAnswer(String typed, String meant) {
+  void aBlockListedTwiceKeepsItsLastUsableAnswer(String typed, String meant) {
     assertEquals(
         object("{\"containerEligibilityOverrides\": " + meant + "}"),
         read("{\"containerEligibilityOverrides\": " + typed + "}"));

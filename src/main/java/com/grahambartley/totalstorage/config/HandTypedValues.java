@@ -41,7 +41,10 @@ public final class HandTypedValues implements LegacyReader {
   private static JsonObject flags(JsonObject values) {
     final JsonObject flags = new JsonObject();
     for (final Map.Entry<String, JsonElement> entry : values.entrySet()) {
-      flags.add(fullId(entry.getKey()), flag(entry.getValue()));
+      final String id = fullId(entry.getKey());
+      if (entry.getValue().isJsonPrimitive() || !flags.has(id)) {
+        flags.add(id, flag(entry.getValue()));
+      }
     }
     return flags;
   }

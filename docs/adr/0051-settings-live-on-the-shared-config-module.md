@@ -27,7 +27,7 @@ A setting added to the spec appears in the file, the commands, tab completion, t
 
 Accepted drawback: commands need permission level 2 in singleplayer too, so the owner of a world with cheats off changes settings on the screen.
 
-Accepted drawback: loose values count only until the file carries a schema version, which it gains the first time it is loaded. After that, a value typed by hand has to be exact, and anything else falls back to the default.
+Accepted drawback: loose values count only until the file carries a schema version, which it gains the first time it is loaded. After that, a value typed by hand needs the exact type and spelling, or it falls back to the default. A number out of range still moves to the nearest bound, and an unusable block override is dropped on its own.
 
 Accepted drawback: a setting's name is part of the command, so it has to be typed in its exact case. A true or false value has to be typed in lower case for the same reason. Tab completion offers both.
 
