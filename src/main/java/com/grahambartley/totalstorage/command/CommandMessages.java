@@ -77,19 +77,27 @@ public final class CommandMessages {
 
   public static Text eligibilityLine(Identifier blockId, boolean eligible) {
     return line(
-        "eligibility.entry", "%s is forced %s", blockId, eligible ? "eligible" : "ineligible");
+        "eligibility.entry",
+        "%s is forced %s",
+        blockId.toString(),
+        eligible ? "eligible" : "ineligible");
   }
 
   public static Text eligibilitySet(Identifier blockId, boolean eligible) {
-    return line("eligibility.set", "Forced %s %s", blockId, eligible ? "eligible" : "ineligible");
+    return line(
+        "eligibility.set",
+        "Forced %s %s",
+        blockId.toString(),
+        eligible ? "eligible" : "ineligible");
   }
 
   public static Text eligibilityCleared(Identifier blockId) {
-    return line("eligibility.cleared", "Stopped forcing eligibility for %s", blockId);
+    return line("eligibility.cleared", "Stopped forcing eligibility for %s", blockId.toString());
   }
 
   public static Text eligibilityNotOverridden(Identifier blockId) {
-    return line("eligibility.missing", "Nothing was forcing eligibility for %s", blockId);
+    return line(
+        "eligibility.missing", "Nothing was forcing eligibility for %s", blockId.toString());
   }
 
   public static Text everyEligibilityCleared() {
