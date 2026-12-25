@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
 import com.grahambartley.totalstorage.access.PlayerNameRule;
-import org.lwjgl.glfw.GLFW;
 
 public final class PlayerNameEntry {
   private final PromptEntryBuffer buffer = new PromptEntryBuffer("");
@@ -19,16 +18,7 @@ public final class PlayerNameEntry {
   }
 
   public PromptKey keyPressed(int keyCode, boolean selectAllHeld) {
-    if (selectAllHeld && keyCode == GLFW.GLFW_KEY_A) {
-      return buffer.selectAll() ? PromptKey.HANDLED : PromptKey.REFUSED;
-    }
-    return switch (keyCode) {
-      case GLFW.GLFW_KEY_ESCAPE -> PromptKey.CANCEL;
-      case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER ->
-          isReady() ? PromptKey.CONFIRM : PromptKey.REFUSED;
-      case GLFW.GLFW_KEY_BACKSPACE -> buffer.backspace() ? PromptKey.HANDLED : PromptKey.REFUSED;
-      default -> PromptKey.HANDLED;
-    };
+    return buffer.keyPressed(keyCode, selectAllHeld, isReady());
   }
 
   public PromptKey charTyped(char typedCharacter) {

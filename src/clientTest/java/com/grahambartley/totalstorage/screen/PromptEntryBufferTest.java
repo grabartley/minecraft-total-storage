@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.lwjgl.glfw.GLFW;
 
 class PromptEntryBufferTest {
   @ParameterizedTest
@@ -78,5 +80,32 @@ class PromptEntryBufferTest {
   void thereIsNothingToSelectInAnEmptyBuffer() {
     assertFalse(new PromptEntryBuffer("").selectAll());
     assertTrue(new PromptEntryBuffer("12").selectAll());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "256, 12, true, CANCEL",
+    "256, '', false, CANCEL",
+    "257, 12, true, CONFIRM",
+    "335, 12, true, CONFIRM",
+    "257, 12, false, REFUSED",
+    "335, 12, false, REFUSED",
+    "259, 12, true, HANDLED",
+    "259, '', true, REFUSED",
+    "69, 12, true, HANDLED",
+    "65, '', true, HANDLED"
+  })
+  void eachKeyEndsThePromptEditsTheTextOrIsKeptFromTheScreenBehind(
+      int keyCode, String text, boolean ready, PromptKey outcome) {
+    assertEquals(outcome, new PromptEntryBuffer(text).keyPressed(keyCode, false, ready));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"12, HANDLED, true", "'', REFUSED, false"})
+  void selectAllNeedsSomethingToSelect(String text, PromptKey outcome, boolean replacing) {
+    final PromptEntryBuffer buffer = new PromptEntryBuffer(text);
+
+    assertEquals(outcome, buffer.keyPressed(GLFW.GLFW_KEY_A, true, true));
+    assertEquals(replacing, buffer.isReplacing());
   }
 }

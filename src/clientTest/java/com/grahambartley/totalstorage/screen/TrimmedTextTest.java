@@ -4,37 +4,46 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.client.font.TextHandler;
-import net.minecraft.text.StringVisitable;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class EllipsisTrimTest {
+class TrimmedTextTest {
   private static final int CHARACTER_WIDTH = 6;
 
   private static final String LONG_NAME = "Everything And More";
 
-  private static final EllipsisTrim.TextRoom ROOM =
-      new TrimmedText.HandlerRoom(new TextHandler((codePoint, style) -> CHARACTER_WIDTH));
+  private static final TextRenderer TEXT_RENDERER = mock(TextRenderer.class);
 
-  private static String plainOf(StringVisitable text) {
+  @BeforeAll
+  static void measureEveryCharacterTheSame() {
+    when(TEXT_RENDERER.getTextHandler())
+        .thenReturn(new TextHandler((codePoint, style) -> CHARACTER_WIDTH));
+  }
+
+  private static String plainOf(OrderedText text) {
     final StringBuilder plain = new StringBuilder();
-    text.visit(
-        part -> {
-          plain.append(part);
-          return Optional.empty();
+    text.accept(
+        (index, style, codePoint) -> {
+          plain.appendCodePoint(codePoint);
+          return true;
         });
     return plain.toString();
   }
 
   private static String trim(String text, int characters) {
     return plainOf(
-        EllipsisTrim.toWidth(StringVisitable.plain(text), characters * CHARACTER_WIDTH, ROOM));
+        TrimmedText.toWidth(TEXT_RENDERER, Text.literal(text), characters * CHARACTER_WIDTH));
   }
 
   @Test
@@ -58,7 +67,7 @@ class EllipsisTrimTest {
   @ParameterizedTest
   @ValueSource(ints = {4, 8, 12, 18})
   void aShortenedNameAlwaysEndsInTheEllipsis(int characters) {
-    assertTrue(trim(LONG_NAME, characters).endsWith(EllipsisTrim.ELLIPSIS));
+    assertTrue(trim(LONG_NAME, characters).endsWith("..."));
   }
 
   @ParameterizedTest
@@ -78,16 +87,14 @@ class EllipsisTrimTest {
   }
 
   @Test
-  void trimmingNeedsBothSomethingToTrimAndAWayToMeasureIt() {
-    assertThrows(NullPointerException.class, () -> EllipsisTrim.toWidth(null, 24, ROOM));
-    assertThrows(
-        NullPointerException.class,
-        () -> EllipsisTrim.toWidth(StringVisitable.plain("Ores"), 24, null));
+  void nothingAtAllCannotBeTrimmed() {
+    assertThrows(NullPointerException.class, () -> TrimmedText.toWidth(TEXT_RENDERER, null, 24));
+    assertThrows(NullPointerException.class, () -> TrimmedText.toLines(TEXT_RENDERER, null, 24, 2));
   }
 
   private static List<String> lines(String text, int characters, int maxLines) {
-    return EllipsisTrim.toLines(text, characters * CHARACTER_WIDTH, maxLines, ROOM).stream()
-        .map(EllipsisTrimTest::plainOf)
+    return TrimmedText.toLines(TEXT_RENDERER, text, characters * CHARACTER_WIDTH, maxLines).stream()
+        .map(TrimmedTextTest::plainOf)
         .toList();
   }
 
@@ -113,7 +120,7 @@ class EllipsisTrimTest {
 
     assertEquals(2, kept.size());
     assertEquals("Every", kept.get(0));
-    assertTrue(kept.get(1).endsWith(EllipsisTrim.ELLIPSIS), kept.get(1));
+    assertTrue(kept.get(1).endsWith("..."), kept.get(1));
   }
 
   @ParameterizedTest
@@ -131,11 +138,5 @@ class EllipsisTrimTest {
   @CsvSource({"0, 2", "-1, 2", "10, 0", "10, -3"})
   void noRoomOrNoLinesDrawsNothing(int characters, int maxLines) {
     assertEquals(List.of(), lines(LONG_NAME, characters, maxLines));
-  }
-
-  @Test
-  void wrappingNeedsBothSomethingToWrapAndAWayToMeasureIt() {
-    assertThrows(NullPointerException.class, () -> EllipsisTrim.toLines(null, 24, 2, ROOM));
-    assertThrows(NullPointerException.class, () -> EllipsisTrim.toLines("Ores", 24, 2, null));
   }
 }

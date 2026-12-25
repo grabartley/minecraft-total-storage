@@ -21,7 +21,7 @@ class TerminalRequestsTest {
   private final TerminalRequests requests =
       new TerminalRequests(
           SYNC_ID,
-          new TerminalRequestSender() {
+          new TerminalRequests.Sender() {
             @Override
             public void rows(
                 int syncId,

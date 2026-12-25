@@ -7,8 +7,15 @@ import java.util.Objects;
 import java.util.Set;
 
 public final class TerminalRequests {
-  private static final TerminalRequestSender NETWORKING =
-      new TerminalRequestSender() {
+  interface Sender {
+    void rows(
+        int syncId, ListingWindow window, String search, TagCombinationMode mode, Set<String> tags);
+
+    void settingsShowing(int syncId, int offset, int length);
+  }
+
+  private static final Sender NETWORKING =
+      new Sender() {
         @Override
         public void rows(
             int syncId,
@@ -26,7 +33,7 @@ public final class TerminalRequests {
       };
 
   private final int syncId;
-  private final TerminalRequestSender sender;
+  private final Sender sender;
   private final ListingCriteria listing = new ListingCriteria();
 
   private ListingWindow containers = ListingWindow.EMPTY;
@@ -35,7 +42,7 @@ public final class TerminalRequests {
     this(syncId, NETWORKING);
   }
 
-  TerminalRequests(int syncId, TerminalRequestSender sender) {
+  TerminalRequests(int syncId, Sender sender) {
     this.syncId = syncId;
     this.sender = Objects.requireNonNull(sender, "sender");
   }

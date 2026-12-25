@@ -97,7 +97,7 @@ class HintTooltipTest {
 
     HintTooltip.draw(context, textRenderer, List.of(MESSAGE), List.of(), MOUSE_X, MOUSE_Y);
 
-    verify(textRenderer).wrapLines(MESSAGE, WrappedTooltip.widthFor(SCREEN_WIDTH));
+    verify(textRenderer).wrapLines(MESSAGE, SCREEN_WIDTH / 2);
     assertEquals(2, drawnComponents(context, textRenderer).size());
   }
 
@@ -172,5 +172,52 @@ class HintTooltipTest {
     HintTooltip.draw(context, textRenderer, List.of(), List.of(), MOUSE_X, MOUSE_Y);
 
     verify(context, never()).drawTooltip(any(), anyList(), anyInt(), anyInt(), any());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "1708, 200",
+    "854, 200",
+    "427, 200",
+    "400, 200",
+    "320, 160",
+    "240, 120",
+    "1, 1",
+    "0, 1"
+  })
+  void aTooltipIsNeverWiderThanHalfTheScreenNorWiderThanTheCap(int screenWidth, int expected) {
+    final DrawContext context = context();
+    when(context.getScaledWindowWidth()).thenReturn(screenWidth);
+    final TextRenderer textRenderer = wrappingInto(1);
+
+    HintTooltip.draw(context, textRenderer, List.of(MESSAGE), List.of(), MOUSE_X, MOUSE_Y);
+
+    verify(textRenderer).wrapLines(MESSAGE, expected);
+  }
+
+  @Test
+  void everyPieceKeepsItsPlaceAndABlankLineStillSeparates() {
+    final DrawContext context = context();
+    final TextRenderer textRenderer = mock(TextRenderer.class);
+    final Text blank = Text.empty();
+    final Text total = Text.literal("Total 3");
+    final OrderedText first = Text.literal("Sorted 9").asOrderedText();
+    final OrderedText second = Text.literal("containers").asOrderedText();
+    final OrderedText third = total.asOrderedText();
+    when(textRenderer.wrapLines(MESSAGE, SCREEN_WIDTH / 2)).thenReturn(List.of(first, second));
+    when(textRenderer.wrapLines(blank, SCREEN_WIDTH / 2)).thenReturn(List.of());
+    when(textRenderer.wrapLines(total, SCREEN_WIDTH / 2)).thenReturn(List.of(third));
+    when(textRenderer.getWidth(first)).thenReturn(48);
+    when(textRenderer.getWidth(second)).thenReturn(60);
+    when(textRenderer.getWidth(third)).thenReturn(42);
+
+    HintTooltip.draw(
+        context, textRenderer, List.of(MESSAGE, blank, total), List.of(), MOUSE_X, MOUSE_Y);
+
+    assertEquals(
+        List.of(48, 60, 0, 42),
+        drawnComponents(context, textRenderer).stream()
+            .map(component -> component.getWidth(textRenderer))
+            .toList());
   }
 }

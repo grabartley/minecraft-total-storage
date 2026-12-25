@@ -2,6 +2,7 @@ package com.grahambartley.totalstorage.screen;
 
 import com.grahambartley.totalstorage.listing.ListingRow;
 import com.grahambartley.totalstorage.network.ModNetworkingClient;
+import com.grahambartley.totalstorage.network.TagSourcesPayload;
 import com.grahambartley.totalstorage.operation.TerminalNoticeTone;
 import com.grahambartley.totalstorage.operation.WithdrawAmount;
 import com.grahambartley.totalstorage.operation.WithdrawDestination;
@@ -71,7 +72,7 @@ public final class TerminalPrompts {
 
   public void openTagging(ItemVariant subject) {
     tagging.open(subject);
-    TerminalTagRequests.openFor(syncId, subject);
+    ModNetworkingClient.sendTagPanelRequest(syncId, subject);
   }
 
   public void fit(NetworkSettingsView settings, NetworkTagView tags) {
@@ -85,11 +86,14 @@ public final class TerminalPrompts {
   }
 
   public void tick() {
-    TrustReplyMirror.take(syncId).ifPresent(trusting::answered);
+    ScreenReply.TRUST.take(syncId).ifPresent(trusting::answered);
   }
 
   private List<OwnedTerminal> sources() {
-    return TagSourceMirror.sourcesFor(syncId);
+    return ScreenReply.TAG_SOURCES
+        .valueFor(syncId)
+        .map(TagSourcesPayload::sources)
+        .orElse(List.of());
   }
 
   public Text tooltipAt(NetworkSettingsView settings, int windowX, int windowY) {
@@ -336,7 +340,7 @@ public final class TerminalPrompts {
 
   private void closeTagging() {
     tagging.close();
-    TerminalTagRequests.openPanel(syncId);
+    ModNetworkingClient.sendTagPanelRequest(syncId);
   }
 
   private boolean handleAmountKey(PromptKey outcome) {

@@ -5,16 +5,12 @@ import com.grahambartley.totalstorage.config.TerminalAccessMode;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.filter.TagCombinationMode;
 import com.grahambartley.totalstorage.listing.ListingWindow;
-import com.grahambartley.totalstorage.listing.TerminalListingMirror;
 import com.grahambartley.totalstorage.operation.WithdrawDestination;
 import com.grahambartley.totalstorage.render.ContainerHighlights;
-import com.grahambartley.totalstorage.screen.ContainerSettingsMirror;
-import com.grahambartley.totalstorage.screen.NetworkSettingsMirror;
-import com.grahambartley.totalstorage.screen.NetworkTagMirror;
-import com.grahambartley.totalstorage.screen.TagSourceMirror;
+import com.grahambartley.totalstorage.screen.ScreenMirror;
+import com.grahambartley.totalstorage.screen.ScreenReply;
 import com.grahambartley.totalstorage.screen.TerminalNoticeMirror;
 import com.grahambartley.totalstorage.screen.TerminalOperationMirror;
-import com.grahambartley.totalstorage.screen.TrustReplyMirror;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.tag.TagSetImportMode;
 import com.grahambartley.totalstorage.terminal.TerminalAction;
@@ -41,13 +37,13 @@ public final class ModNetworkingClient {
         (payload, context) ->
             context
                 .client()
-                .execute(() -> TerminalListingMirror.accept(payload.syncId(), payload.page())));
+                .execute(() -> ScreenMirror.LISTING.accept(payload.syncId(), payload.page())));
     ClientPlayNetworking.registerGlobalReceiver(
         NetworkSettingsPayload.ID,
         (payload, context) ->
             context
                 .client()
-                .execute(() -> NetworkSettingsMirror.accept(payload.syncId(), payload.view())));
+                .execute(() -> ScreenMirror.SETTINGS.accept(payload.syncId(), payload.view())));
     ClientPlayNetworking.registerGlobalReceiver(
         ContainerHighlightPayload.ID,
         (payload, context) ->
@@ -60,16 +56,21 @@ public final class ModNetworkingClient {
     ClientPlayNetworking.registerGlobalReceiver(
         ContainerSettingsOfferPayload.ID,
         (payload, context) ->
-            context.client().execute(() -> ContainerSettingsMirror.offered(payload.syncId())));
+            context
+                .client()
+                .execute(() -> ScreenReply.CONTAINER_SETTINGS.accept(payload.syncId(), payload)));
     ClientPlayNetworking.registerGlobalReceiver(
         TagPanelPayload.ID,
         (payload, context) ->
             context
                 .client()
-                .execute(() -> NetworkTagMirror.accept(payload.syncId(), payload.view())));
+                .execute(() -> ScreenMirror.TAGS.accept(payload.syncId(), payload.view())));
     ClientPlayNetworking.registerGlobalReceiver(
         TagSourcesPayload.ID,
-        (payload, context) -> context.client().execute(() -> TagSourceMirror.accept(payload)));
+        (payload, context) ->
+            context
+                .client()
+                .execute(() -> ScreenReply.TAG_SOURCES.accept(payload.syncId(), payload)));
     ClientPlayNetworking.registerGlobalReceiver(
         TerminalNoticePayload.ID,
         (payload, context) ->
@@ -96,21 +97,22 @@ public final class ModNetworkingClient {
                             payload.percentDone())));
     ClientPlayNetworking.registerGlobalReceiver(
         TerminalTrustReplyPayload.ID,
-        (payload, context) -> context.client().execute(() -> TrustReplyMirror.accept(payload)));
+        (payload, context) ->
+            context.client().execute(() -> ScreenReply.TRUST.accept(payload.syncId(), payload)));
     ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register(
         (client, world) -> ContainerHighlights.clear());
     ClientPlayConnectionEvents.DISCONNECT.register(
         (handler, client) -> {
           ClientConfigMirror.clear();
-          TerminalListingMirror.closed();
-          NetworkSettingsMirror.closed();
-          NetworkTagMirror.closed();
-          ContainerSettingsMirror.clear();
-          TagSourceMirror.clear();
+          ScreenMirror.LISTING.closed();
+          ScreenMirror.SETTINGS.closed();
+          ScreenMirror.TAGS.closed();
+          ScreenReply.CONTAINER_SETTINGS.clear();
+          ScreenReply.TAG_SOURCES.clear();
           ContainerHighlights.clear();
           TerminalNoticeMirror.clear();
           TerminalOperationMirror.clear();
-          TrustReplyMirror.clear();
+          ScreenReply.TRUST.clear();
         });
   }
 
@@ -184,11 +186,12 @@ public final class ModNetworkingClient {
     ClientPlayNetworking.send(new TerminalActionPayload(syncId, action));
   }
 
-  public static void sendTagPanelRequest(int syncId, boolean open, ItemVariant subject) {
-    ClientPlayNetworking.send(
-        open
-            ? TagPanelRequestPayload.forItem(syncId, subject)
-            : TagPanelRequestPayload.closed(syncId));
+  public static void sendTagPanelRequest(int syncId) {
+    ClientPlayNetworking.send(TagPanelRequestPayload.opened(syncId));
+  }
+
+  public static void sendTagPanelRequest(int syncId, ItemVariant subject) {
+    ClientPlayNetworking.send(TagPanelRequestPayload.forItem(syncId, subject));
   }
 
   public static void sendTagCreate(int syncId, String name) {

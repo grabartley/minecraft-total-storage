@@ -114,7 +114,9 @@ public final class TagSourcePrompt {
       final OrderedText text =
           TrimmedText.toWidth(
               textRenderer,
-              armed ? TerminalScreenText.of("tags.copy.replace.armed") : TagText.source(source),
+              armed
+                  ? TerminalScreenText.of("tags.copy.replace.armed")
+                  : TerminalScreenText.tagSource(source),
               geometry.rowWidth() - 2 * TagPromptLayout.TEXT_MARGIN);
       context.drawText(
           textRenderer,

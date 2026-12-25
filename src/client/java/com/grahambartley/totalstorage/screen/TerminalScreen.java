@@ -3,7 +3,6 @@ package com.grahambartley.totalstorage.screen;
 import com.grahambartley.totalstorage.filter.FuzzySearchAttachment;
 import com.grahambartley.totalstorage.listing.ListingRow;
 import com.grahambartley.totalstorage.listing.ListingStatus;
-import com.grahambartley.totalstorage.listing.TerminalListingMirror;
 import com.grahambartley.totalstorage.network.DepositRequestPayload;
 import com.grahambartley.totalstorage.network.ModNetworkingClient;
 import com.grahambartley.totalstorage.operation.ExpensiveOperation;
@@ -79,14 +78,14 @@ public class TerminalScreen extends HandledScreen<TerminalScreenHandler> {
         new TerminalSettingsButtons(
             this::addDrawableChild, x, y, new TerminalSettingsEditSender(handler.syncId, prompts));
     setInitialFocus(search.widget());
-    updateWidgets(TerminalListingMirror.page().status());
-    if (TerminalListingMirror.isShowing(handler.syncId)) {
+    updateWidgets(ScreenMirror.LISTING.value().status());
+    if (ScreenMirror.LISTING.isShowing(handler.syncId)) {
       return;
     }
-    TerminalListingMirror.opened(handler.syncId);
-    NetworkSettingsMirror.opened(handler.syncId);
-    NetworkTagMirror.opened(handler.syncId);
-    TerminalTagRequests.openPanel(handler.syncId);
+    ScreenMirror.LISTING.opened(handler.syncId);
+    ScreenMirror.SETTINGS.opened(handler.syncId);
+    ScreenMirror.TAGS.opened(handler.syncId);
+    ModNetworkingClient.sendTagPanelRequest(handler.syncId);
     requestVisibleRows();
     requestSettings();
   }
@@ -104,16 +103,16 @@ public class TerminalScreen extends HandledScreen<TerminalScreenHandler> {
     super.removed();
     TerminalNoticeMirror.clear();
     TerminalOperationMirror.clear();
-    TerminalListingMirror.closed();
-    NetworkSettingsMirror.closed();
-    NetworkTagMirror.closed();
+    ScreenMirror.LISTING.closed();
+    ScreenMirror.SETTINGS.closed();
+    ScreenMirror.TAGS.closed();
   }
 
   @Override
   public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-    items.beginFrame(TerminalListingMirror.page());
-    settingsThisFrame = NetworkSettingsMirror.view();
-    tagsThisFrame = NetworkTagMirror.view();
+    items.beginFrame(ScreenMirror.LISTING.value());
+    settingsThisFrame = ScreenMirror.SETTINGS.value();
+    tagsThisFrame = ScreenMirror.TAGS.value();
     settings.fit(settingsThisFrame, tagsThisFrame.custom().size());
     filters.fit(tagsThisFrame);
     prompts.fit(settingsThisFrame, tagsThisFrame);
@@ -329,7 +328,7 @@ public class TerminalScreen extends HandledScreen<TerminalScreenHandler> {
     }
     final int windowX = windowX(mouseX);
     final int windowY = windowY(mouseY);
-    final int listRows = ScrollNotches.rowsFor(verticalAmount);
+    final int listRows = ListingScroll.rowsFor(verticalAmount);
     if (tab.isSettings()) {
       if (settings.isOverList(windowX, windowY)) {
         settings.scroll().scrollBy(listRows);
@@ -342,7 +341,7 @@ public class TerminalScreen extends HandledScreen<TerminalScreenHandler> {
       return true;
     }
     if (items.scroll().overflows() && TerminalScreenLayout.isOverListing(windowX, windowY)) {
-      items.scroll().scrollBy(ScrollNotches.gridRowsFor(verticalAmount));
+      items.scroll().scrollBy(ListingScroll.gridRowsFor(verticalAmount));
       return true;
     }
     return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
@@ -516,11 +515,10 @@ public class TerminalScreen extends HandledScreen<TerminalScreenHandler> {
   }
 
   private boolean isDepositAllKey(int keyCode, int scanCode) {
-    return DepositAllKey.deposits(
-        ModKeyBindings.isDepositAll(keyCode, scanCode),
-        tab.isSettings(),
-        prompts.isTagging(),
-        search.isFocused());
+    return ModKeyBindings.isDepositAll(keyCode, scanCode)
+        && !tab.isSettings()
+        && !prompts.isTagging()
+        && !search.isFocused();
   }
 
   private void depositEverything() {

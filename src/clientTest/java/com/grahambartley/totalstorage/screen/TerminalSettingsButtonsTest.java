@@ -160,7 +160,7 @@ class TerminalSettingsButtonsTest {
 
     access().onClick(0, 0);
 
-    verify(edits).access(AccessModeCycle.next(mode));
+    verify(edits).access(EnumCycle.next(mode));
   }
 
   @Test

@@ -39,8 +39,8 @@ public final class TerminalSettingsButtons {
             TerminalSettingsLayout.BUTTON_WIDTH,
             TerminalSettingsLayout.BUTTON_HEIGHT,
             Text.empty(),
-            () -> edits.access(AccessModeCycle.next(view.accessMode())),
-            () -> edits.access(AccessModeCycle.previous(view.accessMode())));
+            () -> edits.access(EnumCycle.next(view.accessMode())),
+            () -> edits.access(EnumCycle.previous(view.accessMode())));
     trusted =
         new TerminalTextButton(
             originX + TerminalSettingsLayout.BUTTON_X,

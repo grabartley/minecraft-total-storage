@@ -49,7 +49,7 @@ public final class TerminalSettingsClicks {
       return false;
     }
     final SettingsAction action =
-        SettingsClick.of(
+        SettingsAction.of(
             button, settings.containerTargetAt(windowX, windowY), shiftDown, view.mayAdminister());
     switch (action) {
       case NONE -> {
@@ -59,11 +59,10 @@ public final class TerminalSettingsClicks {
       case LOCATE -> ModNetworkingClient.sendContainerLocate(syncId, entry.container());
       case EDIT -> prompts.card().open(entry.container());
       case CYCLE_FORWARD ->
-          ModNetworkingClient.sendRoleEdit(
-              syncId, entry.container(), ContainerRoleCycle.next(entry.role()));
+          ModNetworkingClient.sendRoleEdit(syncId, entry.container(), EnumCycle.next(entry.role()));
       case CYCLE_BACK ->
           ModNetworkingClient.sendRoleEdit(
-              syncId, entry.container(), ContainerRoleCycle.previous(entry.role()));
+              syncId, entry.container(), EnumCycle.previous(entry.role()));
     }
     return true;
   }

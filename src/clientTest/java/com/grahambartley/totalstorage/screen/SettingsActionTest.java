@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
-class SettingsClickTest {
+class SettingsActionTest {
   private static final int LEFT = GridClick.LEFT_BUTTON;
   private static final int RIGHT = GridClick.RIGHT_BUTTON;
   private static final ContainerRowTarget BODY = ContainerRowTarget.BODY;
@@ -44,21 +44,21 @@ class SettingsClickTest {
       boolean shiftDown,
       boolean mayAdminister,
       SettingsAction action) {
-    assertEquals(action, SettingsClick.of(button, target, shiftDown, mayAdminister));
+    assertEquals(action, SettingsAction.of(button, target, shiftDown, mayAdminister));
   }
 
   @ParameterizedTest
   @EnumSource(ContainerRowTarget.class)
   void aButtonWithNoMeaningIsHandedBack(ContainerRowTarget target) {
     assertEquals(
-        SettingsAction.NONE, SettingsClick.of(GridClick.MIDDLE_BUTTON, target, SHIFT, MAY));
+        SettingsAction.NONE, SettingsAction.of(GridClick.MIDDLE_BUTTON, target, SHIFT, MAY));
   }
 
   @ParameterizedTest(name = "button {0}")
   @MethodSource("buttons")
   void aClickOnNoRowIsHandedBack(int button) {
     assertEquals(
-        SettingsAction.NONE, SettingsClick.of(button, ContainerRowTarget.NONE, PLAIN, MAY));
+        SettingsAction.NONE, SettingsAction.of(button, ContainerRowTarget.NONE, PLAIN, MAY));
   }
 
   static Stream<Integer> buttons() {

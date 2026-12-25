@@ -3,9 +3,8 @@ package com.grahambartley.totalstorage.mixin.client;
 import com.grahambartley.totalstorage.lock.LockedSlotOverlay;
 import com.grahambartley.totalstorage.lock.LockedSlotState;
 import com.grahambartley.totalstorage.screen.ModKeyBindings;
-import com.grahambartley.totalstorage.screen.QuickStackRequests;
+import com.grahambartley.totalstorage.screen.ScreenButtonRequests;
 import com.grahambartley.totalstorage.screen.ScreenKeyboardFocus;
-import com.grahambartley.totalstorage.screen.SortRequests;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
@@ -48,7 +47,7 @@ public abstract class HandledScreenMixin {
         || !ModKeyBindings.isQuickStack(keyCode, scanCode)) {
       return;
     }
-    QuickStackRequests.send();
+    ScreenButtonRequests.sendQuickStack();
     callback.setReturnValue(true);
   }
 
@@ -59,7 +58,8 @@ public abstract class HandledScreenMixin {
         || ScreenKeyboardFocus.isTyping(((HandledScreen<?>) (Object) this).getFocused())) {
       return;
     }
-    if (SortRequests.send(((HandledScreen<?>) (Object) this).getScreenHandler().syncId)) {
+    if (ScreenButtonRequests.sendSort(
+        ((HandledScreen<?>) (Object) this).getScreenHandler().syncId)) {
       callback.setReturnValue(true);
     }
   }

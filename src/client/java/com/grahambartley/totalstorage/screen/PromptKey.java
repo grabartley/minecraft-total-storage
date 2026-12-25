@@ -7,5 +7,9 @@ public enum PromptKey {
 
   HANDLED,
 
-  REFUSED
+  REFUSED;
+
+  public static PromptKey edited(boolean changed) {
+    return changed ? HANDLED : REFUSED;
+  }
 }

@@ -3,6 +3,8 @@ package com.grahambartley.totalstorage.screen;
 import java.util.Objects;
 
 public final class TerminalScrollbar {
+  private static final int MIN_THUMB_HEIGHT = 6;
+
   private final ListingScroll scroll;
   private final int trackHeight;
   private final int fixedThumbHeight;
@@ -39,12 +41,11 @@ public final class TerminalScrollbar {
     if (fixedThumbHeight > 0) {
       return fixedThumbHeight;
     }
-    return ScrollbarMetrics.thumbHeight(trackHeight, scroll.visibleRows(), scroll.totalRows());
+    return thumbHeight(trackHeight, scroll.visibleRows(), scroll.totalRows());
   }
 
   public int thumbTop() {
-    return ScrollbarMetrics.thumbTop(
-        trackHeight, thumbHeight(), scroll.topRow(), scroll.maxTopRow());
+    return thumbTop(trackHeight, thumbHeight(), scroll.topRow(), scroll.maxTopRow());
   }
 
   public boolean grab(int offsetInTrack) {
@@ -65,11 +66,36 @@ public final class TerminalScrollbar {
 
   public void dragTo(int offsetInTrack) {
     scroll.scrollTo(
-        ScrollbarMetrics.rowAt(
-            trackHeight, thumbHeight(), offsetInTrack - grabOffset, scroll.maxTopRow()));
+        rowAt(trackHeight, thumbHeight(), offsetInTrack - grabOffset, scroll.maxTopRow()));
   }
 
   public void release() {
     dragging = false;
+  }
+
+  private static int thumbHeight(int trackHeight, int visibleRows, int totalRows) {
+    if (totalRows <= visibleRows) {
+      return trackHeight;
+    }
+    final int proportional = trackHeight * visibleRows / totalRows;
+    return Math.max(MIN_THUMB_HEIGHT, Math.min(trackHeight, proportional));
+  }
+
+  private static int thumbTop(int trackHeight, int thumbHeight, int topRow, int maxTopRow) {
+    if (maxTopRow <= 0) {
+      return 0;
+    }
+    final long travel = Math.max(0, trackHeight - thumbHeight);
+    final long row = Math.max(0, Math.min(maxTopRow, topRow));
+    return (int) ((row * travel + maxTopRow / 2) / maxTopRow);
+  }
+
+  private static int rowAt(int trackHeight, int thumbHeight, int thumbTop, int maxTopRow) {
+    final long travel = Math.max(0, trackHeight - thumbHeight);
+    if (maxTopRow <= 0 || travel == 0L) {
+      return 0;
+    }
+    final long clamped = Math.max(0L, Math.min(travel, thumbTop));
+    return (int) ((clamped * maxTopRow + travel / 2L) / travel);
   }
 }

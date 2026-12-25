@@ -50,7 +50,7 @@ class StatusEffectColumnTest {
   void aButtonIsCoveredWhenAnyOfItsPixelsSitsUnderTheColumn(int x, int y, boolean covered) {
     final StatusEffectColumn column = new StatusEffectColumn(570, 187, 120, 32);
 
-    assertEquals(covered, column.covers(new ScreenButtonSpot(x, y)));
+    assertEquals(covered, column.covers(new ScreenButtonLayout.Spot(x, y)));
   }
 
   @ParameterizedTest

@@ -11,6 +11,8 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 
 public final class HintTooltip {
+  private static final int MAX_WIDTH = 200;
+
   private HintTooltip() {}
 
   public static void register() {
@@ -27,12 +29,13 @@ public final class HintTooltip {
       int mouseX,
       int mouseY) {
     final List<TooltipComponent> components = new ArrayList<>();
-    for (final OrderedText line :
-        WrappedTooltip.wrap(
-            lines,
-            WrappedTooltip.widthFor(context.getScaledWindowWidth()),
-            textRenderer::wrapLines)) {
-      components.add(TooltipComponent.of(line));
+    final int width = Math.max(1, Math.min(MAX_WIDTH, context.getScaledWindowWidth() / 2));
+    for (final Text line : lines) {
+      final List<OrderedText> wrapped = textRenderer.wrapLines(line, width);
+      if (wrapped.isEmpty()) {
+        components.add(TooltipComponent.of(OrderedText.EMPTY));
+      }
+      wrapped.forEach(piece -> components.add(TooltipComponent.of(piece)));
     }
     if (!hints.isEmpty()) {
       components.add(new HintTooltipComponent(hints));

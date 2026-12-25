@@ -1,5 +1,8 @@
 package com.grahambartley.totalstorage.screen;
 
+import com.grahambartley.totalstorage.TotalStorage;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import net.minecraft.text.Text;
@@ -8,21 +11,21 @@ public enum ScreenButton {
   QUICK_STACK(
       IconButtonSprites.QUICK_STACK,
       "quick_stack",
-      QuickStackRequests::isOffered,
-      QuickStackRequests::isAvailable,
-      syncId -> QuickStackRequests.send()),
+      ScreenButtonRequests::isQuickStackOffered,
+      ScreenButtonRequests::isQuickStackAvailable,
+      syncId -> ScreenButtonRequests.sendQuickStack()),
   SORT(
       IconButtonSprites.SORT,
       "sort",
-      SortRequests::isOffered,
-      SortRequests::isAvailable,
-      SortRequests::send),
+      ScreenButtonRequests::isSortOffered,
+      ScreenButtonRequests::isSortAvailable,
+      ScreenButtonRequests::sendSort),
   CONTAINER_SETTINGS(
       IconButtonSprites.CONTAINER_SETTINGS,
       "container_settings",
-      ContainerSettingsRequests::isOffered,
-      ContainerSettingsRequests::isOffered,
-      ContainerSettingsRequests::send);
+      ScreenButtonRequests::isContainerSettingsOffered,
+      ScreenButtonRequests::isContainerSettingsOffered,
+      ScreenButtonRequests::sendContainerSettings);
 
   private final IconButtonSprites sprites;
   private final String translationSuffix;
@@ -48,7 +51,7 @@ public enum ScreenButton {
   }
 
   public Text label() {
-    return ScreenButtonText.of(translationSuffix);
+    return Text.translatable("screen." + TotalStorage.MOD_ID + ".button." + translationSuffix);
   }
 
   public boolean isOffered() {
@@ -61,5 +64,19 @@ public enum ScreenButton {
 
   public void press(int syncId) {
     press.accept(syncId);
+  }
+
+  public static List<ScreenButton> carriedBy(boolean playerInventory, boolean sortable) {
+    final List<ScreenButton> buttons = new ArrayList<>(values().length);
+    if (playerInventory) {
+      buttons.add(QUICK_STACK);
+    }
+    if (sortable) {
+      buttons.add(SORT);
+    }
+    if (!playerInventory) {
+      buttons.add(CONTAINER_SETTINGS);
+    }
+    return List.copyOf(buttons);
   }
 }
