@@ -2,7 +2,7 @@
 
 The thirteen preset tags are derived from vanilla and Fabric convention item tags, in
 `src/main/resources/data/total-storage/tags/item/preset/`. `PresetTagResolver` asks the registry
-which of them an item is in, and `PresetTagRules` falls back to Miscellaneous when none of them
+which of them an item is in, and `PresetTag.assign` falls back to Miscellaneous when none of them
 claim it, so TAG-2 holds by construction: every item resolves to at least one preset tag.
 
 The derivation is data, not code, which makes it easy to change and easy to get wrong in ways only a

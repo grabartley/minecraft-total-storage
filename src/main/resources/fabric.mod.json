@@ -54,7 +54,6 @@
       "com.grahambartley.totalstorage.gametest.LockedSlotsAttachmentGameTest",
       "com.grahambartley.totalstorage.gametest.FuzzySearchAttachmentGameTest",
       "com.grahambartley.totalstorage.gametest.FuzzySearchServiceGameTest",
-      "com.grahambartley.totalstorage.gametest.LockToggleServiceGameTest",
       "com.grahambartley.totalstorage.gametest.NetworkIndexInvalidationGameTest",
       "com.grahambartley.totalstorage.gametest.NetworkMembershipGameTest",
       "com.grahambartley.totalstorage.gametest.ContainerRoleEvictionGameTest",

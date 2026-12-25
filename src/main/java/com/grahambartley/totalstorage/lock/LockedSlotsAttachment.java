@@ -44,9 +44,12 @@ public final class LockedSlotsAttachment {
     player.setAttached(TYPE, locked == null ? LockedSlots.empty() : locked);
   }
 
-  public static LockedSlots toggle(PlayerEntity player, int slot) {
+  public static LockToggleOutcome toggle(PlayerEntity player, int slot) {
+    if (player == null || !LockedSlots.isValidSlot(slot)) {
+      return LockToggleOutcome.REJECTED;
+    }
     final LockedSlots toggled = get(player).toggled(slot);
     set(player, toggled);
-    return toggled;
+    return toggled.isLocked(slot) ? LockToggleOutcome.LOCKED : LockToggleOutcome.UNLOCKED;
   }
 }

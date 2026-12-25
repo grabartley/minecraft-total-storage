@@ -15,7 +15,7 @@ So an index typed directly on `ItemVariant` would have had no unit tests at all.
 
 `NetworkIndex`, `NetworkIndexEntry`, and `NetworkIndexBuilder` are generic over the variant type. They are used exclusively as `NetworkIndex<ItemVariant>` in production. The ordering takes a sort key function rather than reaching for the registry itself.
 
-`NetworkIndexScan` and `ItemVariantSortKey` are the only classes that name `ItemVariant`. They hold no logic beyond reading storage views and looking up a registry identifier, and they are covered by gametests.
+In the index package only `ContainerContentsReader`, `ItemVariantSortKey` and the factory method `NetworkIndexSession.forWorld` name `ItemVariant`. They hold no logic beyond reading storage views, looking up a registry identifier and wiring the two together, and they are covered by gametests.
 
 ## Consequences
 

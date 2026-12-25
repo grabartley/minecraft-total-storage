@@ -10,9 +10,6 @@ public final class TerminalNetworks {
       new TerminalNetworkRegistry<>();
   private static final TerminalPower POWER = new TerminalPower(REGISTRY);
 
-  private static final TerminalsHolding<NetworkMembership> HOLDING =
-      new TerminalsHolding<>(REGISTRY, NetworkMembership::containers);
-
   private TerminalNetworks() {}
 
   public static TerminalNetworkRegistry<NetworkMembership> registry() {
@@ -20,7 +17,7 @@ public final class TerminalNetworks {
   }
 
   public static List<TerminalAddress> holdingAny(Collection<StorageOrigin> origins) {
-    return HOLDING.any(origins);
+    return REGISTRY.holdingAny(origins, NetworkMembership::containers);
   }
 
   public static TerminalPower power() {

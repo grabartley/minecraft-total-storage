@@ -17,7 +17,7 @@ The failure modes are the worst a storage mod has. A half-applied move either du
 
 The operation decides, the runner enforces. A result that is not committed rolls back, an operation that throws rolls back and is reported rather than propagated, and a compound move runs its steps through `runNested` so one failing step neither survives alone nor takes the others with it. Every entry point refuses to run off the server thread.
 
-Index bookkeeping goes through `DeferredInvalidations`, a `SnapshotParticipant` that holds invalidations until the commit that makes them true.
+An operation does no index bookkeeping of its own. A container that changed marks itself dirty, `ContainerMutationRegistry` tells the networks watching it, and they read that container again. The index is always built from what a container really holds, so a rolled back move leaves nothing in it to undo.
 
 ## Consequences
 
