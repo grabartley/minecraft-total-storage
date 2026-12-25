@@ -4,11 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -247,5 +252,45 @@ class StorageTransfersTest {
       outer.commit();
       return result;
     }
+  }
+
+  private record Slot(String resource, long amount, boolean blank) {}
+
+  static Stream<Arguments> containers() {
+    return Stream.of(
+        Arguments.of("an empty container", List.of(), Set.of()),
+        Arguments.of(
+            "one kind in one slot", List.of(new Slot(DIAMOND, 8L, false)), Set.of(DIAMOND)),
+        Arguments.of(
+            "one kind over several slots",
+            List.of(new Slot(DIAMOND, 64L, false), new Slot(DIAMOND, 3L, false)),
+            Set.of(DIAMOND)),
+        Arguments.of(
+            "two kinds",
+            List.of(new Slot(DIAMOND, 8L, false), new Slot(COAL, 1L, false)),
+            Set.of(DIAMOND, COAL)),
+        Arguments.of("a blank view", List.of(new Slot("air", 0L, true)), Set.of()),
+        Arguments.of("a view holding none", List.of(new Slot(COAL, 0L, false)), Set.of()));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("containers")
+  void aContainerHoldsEveryKindInANonEmptySlot(String label, List<Slot> slots, Set<String> held) {
+    assertEquals(held, StorageTransfers.heldIn(storageOf(slots)));
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Storage<String> storageOf(List<Slot> slots) {
+    List<StorageView<String>> views = new ArrayList<>();
+    for (Slot slot : slots) {
+      StorageView<String> view = mock(StorageView.class);
+      when(view.getResource()).thenReturn(slot.resource());
+      when(view.getAmount()).thenReturn(slot.amount());
+      when(view.isResourceBlank()).thenReturn(slot.blank());
+      views.add(view);
+    }
+    Storage<String> storage = mock(Storage.class);
+    when(storage.nonEmptyViews()).thenReturn(views);
+    return storage;
   }
 }

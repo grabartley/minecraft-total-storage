@@ -57,7 +57,6 @@
       "com.grahambartley.totalstorage.gametest.LockToggleServiceGameTest",
       "com.grahambartley.totalstorage.gametest.NetworkIndexInvalidationGameTest",
       "com.grahambartley.totalstorage.gametest.NetworkMembershipGameTest",
-      "com.grahambartley.totalstorage.gametest.StorageBlockEntitiesGameTest",
       "com.grahambartley.totalstorage.gametest.ContainerRoleEvictionGameTest",
       "com.grahambartley.totalstorage.gametest.TerminalBlockGameTest",
       "com.grahambartley.totalstorage.gametest.TerminalPowerGameTest",

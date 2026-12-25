@@ -90,4 +90,12 @@ class TagSkipsTest {
     assertEquals(skips, skips.and(TagSkipReason.TOO_LONG, 0));
     assertFalse(skips.isEmpty());
   }
+
+  @Test
+  void aTallyDescribesEveryReasonItHasInOrder() {
+    final TagSkips skips = TagSkips.of(TagSkipReason.NO_ROOM, 1).and(TagSkipReason.MALFORMED, 2);
+
+    assertEquals("2 malformed, 1 over the limit", skips.describe().getString());
+    assertEquals("", TagSkips.NONE.describe().getString());
+  }
 }

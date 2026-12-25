@@ -6,6 +6,10 @@ import java.util.function.BiFunction;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.minecraft.block.Block;
+import net.minecraft.block.InventoryProvider;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -46,5 +50,16 @@ public final class StorageProviderResolver {
   public Optional<StorageProvider> revalidate(World world, StorageProvider provider) {
     Objects.requireNonNull(provider, "provider");
     return resolve(world, provider.origin(), provider.role());
+  }
+
+  public static boolean mayHoldItems(BlockEntity blockEntity) {
+    if (blockEntity == null) {
+      return false;
+    }
+    if (blockEntity instanceof Inventory) {
+      return true;
+    }
+    final Block block = blockEntity.getCachedState().getBlock();
+    return block instanceof InventoryProvider || ItemStorage.SIDED.getProvider(block) != null;
   }
 }

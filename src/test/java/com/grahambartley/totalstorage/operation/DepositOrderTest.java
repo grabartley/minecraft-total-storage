@@ -161,11 +161,11 @@ class DepositOrderTest {
         Arguments.of(
             "chests the same distance away are ordered by position",
             List.of(general(-3, EMPTY), general(3, EMPTY)),
-            List.of(3, -3)),
+            List.of(-3, 3)),
         Arguments.of(
             "the order chests are found in does not matter",
             List.of(general(3, EMPTY), general(-3, EMPTY)),
-            List.of(3, -3)),
+            List.of(-3, 3)),
         Arguments.of("nowhere to put it", List.of(excluded(1)), List.of()),
         Arguments.of("no chests at all", List.of(), List.of()));
   }

@@ -1,5 +1,6 @@
 package com.grahambartley.totalstorage.operation;
 
+import com.grahambartley.totalstorage.ModSounds;
 import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.filter.FilterCandidate;
 import com.grahambartley.totalstorage.filter.FilterCandidateFactory;
@@ -16,6 +17,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 
 public final class QuickStackService {
   private final QuickStackTargets targets;
@@ -48,6 +50,21 @@ public final class QuickStackService {
       return QuickStackOutcome.nothingToStack();
     }
     return stack(player, world, nearby, sources);
+  }
+
+  public void quickStackFromButton(ServerPlayerEntity player) {
+    if (!quickStack(player).result().movedAnything()) {
+      return;
+    }
+    player
+        .getWorld()
+        .playSound(
+            null,
+            player.getBlockPos(),
+            ModSounds.TERMINAL_DEPOSIT_CONFIRM,
+            SoundCategory.BLOCKS,
+            0.5f,
+            1.0f);
   }
 
   private QuickStackOutcome stack(

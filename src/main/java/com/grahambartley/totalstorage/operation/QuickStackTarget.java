@@ -6,12 +6,11 @@ import com.grahambartley.totalstorage.storage.ContainerAssignment;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
 import com.grahambartley.totalstorage.tag.NetworkTagSet;
-import java.util.HashSet;
+import com.grahambartley.totalstorage.transaction.StorageTransfers;
 import java.util.Objects;
 import java.util.Set;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 
 public final class QuickStackTarget {
   private final StorageProvider provider;
@@ -24,7 +23,7 @@ public final class QuickStackTarget {
     this.provider = Objects.requireNonNull(provider, "provider");
     this.assignment = assignment == null ? ContainerAssignment.DEFAULT : assignment;
     this.tags = tags == null ? NetworkTagSet.defaults() : tags;
-    this.held = heldIn(provider.storage());
+    this.held = StorageTransfers.heldIn(provider.storage());
   }
 
   public static QuickStackTarget of(
@@ -54,15 +53,5 @@ public final class QuickStackTarget {
 
   public boolean holds(ItemVariant variant) {
     return variant != null && !variant.isBlank() && held.contains(variant);
-  }
-
-  private static Set<ItemVariant> heldIn(Storage<ItemVariant> storage) {
-    final Set<ItemVariant> held = new HashSet<>();
-    for (final StorageView<ItemVariant> view : storage.nonEmptyViews()) {
-      if (!view.isResourceBlank() && view.getAmount() > 0L) {
-        held.add(view.getResource());
-      }
-    }
-    return Set.copyOf(held);
   }
 }
