@@ -17,10 +17,13 @@ class HandTypedValuesTest {
         "24, 24",
         "12.9, 12",
         "-3.5, -3",
-        "1e999999999, 2147483647",
-        "-1e999999999, -2147483648",
+        "4294967320, 24",
         "\"24\", 24",
-        "\" 24 \", 24",
+        "\"+24\", 24",
+        "\" 24 \", \"24\"",
+        "\"24.7\", \"24.7\"",
+        "\"2e1\", \"2e1\"",
+        "\"5000000000\", \"5000000000\"",
         "\"Display_Name\", \"display_name\"",
         "\" OWNER \", \"owner\"",
         "null, null",
@@ -48,6 +51,21 @@ class HandTypedValuesTest {
       })
   void onlyTheWordTrueTurnsAFlagOn(String typed, String meant) {
     assertEquals(object(flags(meant)), read(flags(typed)));
+  }
+
+  @ParameterizedTest(name = "{0} reads as {1}")
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '`',
+      value = {
+        "{\"chest\": true, \"minecraft:chest\": false} | {\"minecraft:chest\": false}",
+        "{\"minecraft:chest\": false, \"chest\": true} | {\"minecraft:chest\": true}",
+        "{\"Not An Id\": true} | {\"Not An Id\": true}",
+      })
+  void aBlockListedTwiceKeepsItsLastAnswer(String typed, String meant) {
+    assertEquals(
+        object("{\"containerEligibilityOverrides\": " + meant + "}"),
+        read("{\"containerEligibilityOverrides\": " + typed + "}"));
   }
 
   private static String flags(String value) {

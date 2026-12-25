@@ -145,7 +145,7 @@ server.
 | `quickStackEnabled` | Lets players quick stack | `true` | `true`, `false` |
 | `depositAllSkipsHotbar` | Deposit all leaves the hotbar alone | `false` | `true`, `false` |
 | `nearCapacityWarningPercent` | How full a network gets before its terminal warns | 90% | 0 to 100, 0 for never |
-| `containerEligibilityOverrides` | Blocks that are always or never part of a network | none | a block and `true` or `false` |
+| `containerEligibilityOverrides` | Blocks that are always or never part of a network | `none` | `none`, or blocks such as `minecraft:chest=true,minecraft:barrel=false` |
 | `expensiveOperationCooldownTicks` | How long a player waits between big jobs | 10 ticks | 0 to 200 |
 | `movesPerTickBudget` | How many containers and slots a sort or gathering reads each tick | 64 | 1 to 1024 |
 | `largeOperationContainers` | How many containers a job reaches before it asks first | 8 | 0 to 1024, 0 for never |

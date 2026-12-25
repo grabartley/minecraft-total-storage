@@ -4,11 +4,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.grahambartley.shared.config.api.LegacyReader;
-import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.util.Identifier;
 
 public final class HandTypedValues implements LegacyReader {
   private static final Set<String> FLAGS =
@@ -18,8 +18,6 @@ public final class HandTypedValues implements LegacyReader {
           "depositAllSkipsHotbar",
           "sortButtonVisible",
           "lockedSlotTintVisible");
-  private static final BigDecimal LOWEST = BigDecimal.valueOf(Integer.MIN_VALUE);
-  private static final BigDecimal HIGHEST = BigDecimal.valueOf(Integer.MAX_VALUE);
 
   @Override
   public Optional<JsonObject> read(JsonObject old) {
@@ -43,9 +41,14 @@ public final class HandTypedValues implements LegacyReader {
   private static JsonObject flags(JsonObject values) {
     final JsonObject flags = new JsonObject();
     for (final Map.Entry<String, JsonElement> entry : values.entrySet()) {
-      flags.add(entry.getKey(), flag(entry.getValue()));
+      flags.add(fullId(entry.getKey()), flag(entry.getValue()));
     }
     return flags;
+  }
+
+  private static String fullId(String typed) {
+    final Identifier id = Identifier.tryParse(typed);
+    return id == null ? typed : id.toString();
   }
 
   private static JsonElement flag(JsonElement value) {
@@ -53,11 +56,10 @@ public final class HandTypedValues implements LegacyReader {
   }
 
   private static JsonElement numberOrWord(JsonElement value) {
-    final String text = value.getAsString().trim().toLowerCase(Locale.ROOT);
     try {
-      return new JsonPrimitive(new BigDecimal(text).max(LOWEST).min(HIGHEST).intValue());
+      return new JsonPrimitive(value.getAsInt());
     } catch (NumberFormatException word) {
-      return new JsonPrimitive(text);
+      return new JsonPrimitive(value.getAsString().trim().toLowerCase(Locale.ROOT));
     }
   }
 }
