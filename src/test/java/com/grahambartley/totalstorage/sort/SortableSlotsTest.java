@@ -15,6 +15,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.screen.AnvilScreenHandler;
 import net.minecraft.screen.BrewingStandScreenHandler;
 import net.minecraft.screen.CraftingScreenHandler;
@@ -23,7 +25,9 @@ import net.minecraft.screen.FurnaceScreenHandler;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.ShulkerBoxScreenHandler;
+import net.minecraft.screen.slot.Slot;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Named;
@@ -90,6 +94,64 @@ class SortableSlotsTest {
   }
 
   @Test
+  void aDeniedScreenOffersNothingEvenWhenItsSlotsLookLikeAChest() {
+    ScreenHandler denied =
+        new GenericContainerScreenHandler(
+            ScreenHandlerType.CRAFTING, SYNC_ID, inventory, new SimpleInventory(CHEST_SLOTS), 3);
+
+    assertTrue(SortableSlots.resolve(denied, player, LockedSlots.empty()).isEmpty());
+  }
+
+  @Test
+  void aScreenOverTwoInventoriesOffersNothing() {
+    ScreenHandler chest = chestOver(new SimpleInventory(CHEST_SLOTS));
+    chest.slots.add(new Slot(new SimpleInventory(1), 0, 0, 0));
+
+    assertTrue(SortableSlots.resolve(chest, player, LockedSlots.empty()).isEmpty());
+  }
+
+  private static List<Named<Function<Inventory, Slot>>> slotsWithARule() {
+    return List.of(
+        Named.of(
+            "holds less than a stack",
+            held ->
+                new Slot(held, 0, 0, 0) {
+                  @Override
+                  public int getMaxItemCount() {
+                    return 1;
+                  }
+                }),
+        Named.of(
+            "cannot be emptied",
+            held ->
+                new Slot(held, 0, 0, 0) {
+                  @Override
+                  public boolean canTakeItems(PlayerEntity taker) {
+                    return false;
+                  }
+                }),
+        Named.of(
+            "takes only one item",
+            held ->
+                new Slot(held, 0, 0, 0) {
+                  @Override
+                  public boolean canInsert(ItemStack stack) {
+                    return stack.isOf(Items.DIAMOND);
+                  }
+                }));
+  }
+
+  @ParameterizedTest
+  @MethodSource("slotsWithARule")
+  void oneSlotWithARuleOfItsOwnRulesOutTheWholeScreen(Function<Inventory, Slot> slot) {
+    Inventory held = new SimpleInventory(CHEST_SLOTS);
+    ScreenHandler chest = chestOver(held);
+    chest.slots.set(0, slot.apply(held));
+
+    assertTrue(SortableSlots.resolve(chest, player, LockedSlots.empty()).isEmpty());
+  }
+
+  @Test
   void theInventoryScreenOffersTheMainInventoryWithoutHotbarArmourOrOffhand() {
     SortTarget target =
         SortableSlots.resolve(ownScreen(), player, LockedSlots.empty()).orElseThrow();
@@ -114,6 +176,10 @@ class SortableSlotsTest {
   void aMissingScreenOrPlayerOffersNothing() {
     assertTrue(SortableSlots.resolve(null, player, LockedSlots.empty()).isEmpty());
     assertTrue(SortableSlots.resolve(ownScreen(), null, LockedSlots.empty()).isEmpty());
+  }
+
+  private ScreenHandler chestOver(Inventory held) {
+    return GenericContainerScreenHandler.createGeneric9x3(SYNC_ID, inventory, held);
   }
 
   private ScreenHandler ownScreen() {
