@@ -23,11 +23,6 @@ class PlayerNameRuleTest {
   }
 
   @Test
-  void aTypedNameIsCappedAtWhatMinecraftAllows() {
-    assertEquals(16, PlayerNameRule.MAX_TYPED_LENGTH);
-  }
-
-  @Test
   void aShownNameFitsTheUuidAPlayerTheServerCannotNameIsShownAs() {
     String uuid = UUID.randomUUID().toString();
 

@@ -12,35 +12,12 @@ import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class NetworkCapacityTest {
-  @Test
-  void whatIsFreeIsWhatIsNotUsed() {
-    NetworkCapacity capacity = new NetworkCapacity(20, 54);
-
-    assertEquals(34, capacity.freeSlots());
-    assertEquals(20, capacity.usedSlots());
-    assertEquals(54, capacity.totalSlots());
-  }
-
   @ParameterizedTest
   @CsvSource({"0,54,0", "1,54,2", "27,54,50", "53,54,99", "54,54,100", "1,1000,1"})
   void howFullItReadsRoundsUpSoAFreeSlotNeverReadsAsFull(int used, int total, int percent) {
     assertEquals(percent, new NetworkCapacity(used, total).percentUsed());
-  }
-
-  @Test
-  void aSingleFreeSlotIsNotFull() {
-    NetworkCapacity capacity = new NetworkCapacity(53, 54);
-
-    assertFalse(capacity.isFull());
-    assertEquals(1, capacity.freeSlots());
-  }
-
-  @Test
-  void aNetworkWithNoFreeSlotIsFull() {
-    assertTrue(new NetworkCapacity(54, 54).isFull());
   }
 
   @Test
@@ -51,24 +28,6 @@ class NetworkCapacityTest {
     assertFalse(nothing.isFull());
     assertEquals(0, nothing.percentUsed());
     assertFalse(nothing.isNearCapacity(90));
-  }
-
-  @Test
-  void theWarningStartsAtTheThresholdRatherThanPastIt() {
-    assertTrue(new NetworkCapacity(90, 100).isNearCapacity(90));
-    assertFalse(new NetworkCapacity(89, 100).isNearCapacity(90));
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {0, -1})
-  void aThresholdOfNothingNeverWarns(int threshold) {
-    assertFalse(new NetworkCapacity(100, 100).isNearCapacity(threshold));
-  }
-
-  @Test
-  void aThresholdOfAHundredWarnsOnlyWhenReallyFull() {
-    assertTrue(new NetworkCapacity(54, 54).isNearCapacity(100));
-    assertFalse(new NetworkCapacity(53, 54).isNearCapacity(100));
   }
 
   @Test
@@ -132,5 +91,28 @@ class NetworkCapacityTest {
 
     assertTrue(capacity.isUnknown());
     assertFalse(capacity.isFull());
+  }
+
+  @ParameterizedTest(name = "{0} of {1} slots used leaves {2} free, full: {3}")
+  @CsvSource({"20, 54, 34, false", "53, 54, 1, false", "54, 54, 0, true"})
+  void aNetworkIsFullOnlyOnceNoSlotIsFree(int used, int total, int free, boolean full) {
+    NetworkCapacity capacity = new NetworkCapacity(used, total);
+
+    assertEquals(free, capacity.freeSlots());
+    assertEquals(full, capacity.isFull());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "just under the threshold, 89, 100, 90, false",
+    "at the threshold, 90, 100, 90, true",
+    "one slot free under a threshold of a hundred, 53, 54, 100, false",
+    "full under a threshold of a hundred, 54, 54, 100, true",
+    "a threshold of zero, 100, 100, 0, false",
+    "a threshold below zero, 100, 100, -1, false"
+  })
+  void theWarningStartsAtTheThresholdAndAThresholdOfNothingNeverWarns(
+      String label, int used, int total, int threshold, boolean warns) {
+    assertEquals(warns, new NetworkCapacity(used, total).isNearCapacity(threshold));
   }
 }

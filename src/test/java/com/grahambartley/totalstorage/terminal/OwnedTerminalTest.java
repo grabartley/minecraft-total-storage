@@ -1,23 +1,13 @@
 package com.grahambartley.totalstorage.terminal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class OwnedTerminalTest {
-  @Test
-  void aTerminalHoldingCustomTagsIsWorthCopyingFrom() {
-    assertTrue(new OwnedTerminal(BlockPos.ORIGIN, 3).holdsAnythingToCopy());
-  }
-
-  @Test
-  void aTerminalHoldingNoCustomTagsIsNot() {
-    assertFalse(new OwnedTerminal(BlockPos.ORIGIN, 0).holdsAnythingToCopy());
-  }
-
   @Test
   void aNegativeCountIsNeverReportedBack() {
     assertEquals(0, new OwnedTerminal(BlockPos.ORIGIN, -4).customTags());
@@ -31,5 +21,12 @@ class OwnedTerminalTest {
     moving.set(9, 9, 9);
 
     assertEquals(new BlockPos(1, 2, 3), terminal.pos());
+  }
+
+  @ParameterizedTest(name = "{0} custom tags: {1}")
+  @CsvSource({"0, false", "1, true", "3, true"})
+  void aTerminalIsWorthCopyingFromOnceItHoldsACustomTag(int customTags, boolean worthCopying) {
+    assertEquals(
+        worthCopying, new OwnedTerminal(BlockPos.ORIGIN, customTags).holdsAnythingToCopy());
   }
 }

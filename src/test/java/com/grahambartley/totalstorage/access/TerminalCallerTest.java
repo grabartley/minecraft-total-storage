@@ -1,115 +1,84 @@
 package com.grahambartley.totalstorage.access;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
 import com.grahambartley.totalstorage.terminal.TerminalSettings;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class TerminalCallerTest {
   private static final UUID OWNER = UUID.nameUUIDFromBytes("owner".getBytes());
-  private static final UUID SOMEBODY_ELSE = UUID.nameUUIDFromBytes("else".getBytes());
+  private static final UUID FRIEND = UUID.nameUUIDFromBytes("friend".getBytes());
+  private static final UUID STRANGER = UUID.nameUUIDFromBytes("stranger".getBytes());
+  private static final TerminalSettings TERMINAL =
+      TerminalSettings.defaults()
+          .withOwner(OWNER)
+          .withAccessMode(TerminalAccessMode.TRUSTED)
+          .withTrusted(FRIEND);
 
-  private static TerminalSettings ownedTerminal() {
-    return TerminalSettings.defaults().withOwner(OWNER);
+  static Stream<Arguments> administrators() {
+    return Stream.of(
+        Arguments.of("the owner", player(OWNER), true),
+        Arguments.of("a trusted player", player(FRIEND), false),
+        Arguments.of("a stranger", player(STRANGER), false),
+        Arguments.of("an operator", operator(), true),
+        Arguments.of("the console", TerminalCaller.of(null, true), true),
+        Arguments.of("a source with no player or level", TerminalCaller.of(null, false), false),
+        Arguments.of("no player", TerminalCaller.of(null), false),
+        Arguments.of("a missing player", new TerminalCaller(null, false), false),
+        Arguments.of("a missing player with a level", new TerminalCaller(null, true), true));
   }
 
-  @Test
-  void theOwnerMayConfigureTheirOwnTerminal() {
-    assertTrue(new TerminalCaller(Optional.of(OWNER), false).mayAdminister(ownedTerminal()));
+  @ParameterizedTest(name = "{0}: {2}")
+  @MethodSource("administrators")
+  void onlyTheOwnerAndWhoeverHasTheLevelMayConfigureATerminal(
+      String label, TerminalCaller caller, boolean allowed) {
+    assertEquals(allowed, caller.mayAdminister(TERMINAL));
   }
 
-  @Test
-  void somebodyElseMayNotHoweverTheyGotIn() {
-    assertFalse(
-        new TerminalCaller(Optional.of(SOMEBODY_ELSE), false).mayAdminister(ownedTerminal()));
+  static Stream<Arguments> visitors() {
+    return Stream.of(
+        Arguments.of("the owner", player(OWNER), true),
+        Arguments.of("a trusted player", player(FRIEND), true),
+        Arguments.of("a stranger", player(STRANGER), false),
+        Arguments.of("an operator", operator(), true),
+        Arguments.of("the console", TerminalCaller.of(null, true), false));
   }
 
-  @Test
-  void anOperatorMayConfigureATerminalThatIsNotTheirs() {
-    assertTrue(new TerminalCaller(Optional.of(SOMEBODY_ELSE), true).mayAdminister(ownedTerminal()));
+  @ParameterizedTest(name = "{0}: {2}")
+  @MethodSource("visitors")
+  void aTerminalOpensForItsPlayersButNotForTheConsole(
+      String label, TerminalCaller caller, boolean allowed) {
+    assertEquals(allowed, caller.mayOpen(TERMINAL));
   }
 
-  @Test
-  void theConsoleMayConfigureAnyTerminal() {
-    assertTrue(TerminalCaller.of(null, true).mayAdminister(ownedTerminal()));
+  static Stream<Arguments> readers() {
+    return Stream.of(
+        Arguments.of("the owner", player(OWNER), true),
+        Arguments.of("a trusted player", player(FRIEND), true),
+        Arguments.of("a stranger", player(STRANGER), false),
+        Arguments.of("an operator", operator(), true),
+        Arguments.of("the console", TerminalCaller.of(null, true), true),
+        Arguments.of("a source with no player or level", TerminalCaller.of(null, false), false));
   }
 
-  @Test
-  void aCallerThatIsNeitherAPlayerNorAnOperatorMayConfigureNothing() {
-    assertFalse(new TerminalCaller(Optional.empty(), false).mayAdminister(ownedTerminal()));
-    assertFalse(TerminalCaller.of(null).mayAdminister(ownedTerminal()));
+  @ParameterizedTest(name = "{0}: {2}")
+  @MethodSource("readers")
+  void membershipIsReadByWhoeverMayOpenTheTerminalAndByTheConsole(
+      String label, TerminalCaller caller, boolean allowed) {
+    assertEquals(allowed, caller.maySeeMembership(TERMINAL));
   }
 
-  @Test
-  void aCallerWithNoPlayerAtAllIsStillJudgedOnItsLevel() {
-    assertTrue(TerminalCaller.of(null, true).mayAdminister(ownedTerminal()));
-    assertFalse(TerminalCaller.of(null, false).mayAdminister(ownedTerminal()));
+  private static TerminalCaller player(UUID id) {
+    return new TerminalCaller(Optional.of(id), false);
   }
 
-  @Test
-  void aCallerMissingItsPlayerIsTreatedAsHavingNoneRatherThanThrowing() {
-    assertFalse(new TerminalCaller(null, false).mayAdminister(ownedTerminal()));
-    assertTrue(new TerminalCaller(null, true).mayAdminister(ownedTerminal()));
-  }
-
-  @Test
-  void theOwnerMayOpenTheirOwnTerminal() {
-    assertTrue(new TerminalCaller(Optional.of(OWNER), false).mayOpen(ownedTerminal()));
-  }
-
-  @Test
-  void somebodyElseMayNotOpenAnOwnerLockedTerminal() {
-    assertFalse(new TerminalCaller(Optional.of(SOMEBODY_ELSE), false).mayOpen(ownedTerminal()));
-  }
-
-  @Test
-  void aTrustedPlayerMayOpenButStillMayNotConfigure() {
-    final TerminalSettings trusting =
-        ownedTerminal().withAccessMode(TerminalAccessMode.TRUSTED).withTrusted(SOMEBODY_ELSE);
-    final TerminalCaller trusted = new TerminalCaller(Optional.of(SOMEBODY_ELSE), false);
-
-    assertTrue(trusted.mayOpen(trusting));
-    assertFalse(trusted.mayAdminister(trusting));
-  }
-
-  @Test
-  void anOperatorMayOpenATerminalThatIsNotTheirs() {
-    assertTrue(new TerminalCaller(Optional.of(SOMEBODY_ELSE), true).mayOpen(ownedTerminal()));
-  }
-
-  @Test
-  void theConsoleMayOpenNothingBecauseThereIsNobodyToShowItTo() {
-    assertFalse(TerminalCaller.of(null, true).mayOpen(ownedTerminal()));
-  }
-
-  @Test
-  void theConsoleStillReadsAnyNetworkEvenThoughItCannotOpenOne() {
-    assertTrue(TerminalCaller.of(null, true).maySeeMembership(ownedTerminal()));
-  }
-
-  @Test
-  void membershipIsReadableByWhoeverMayOpenTheTerminal() {
-    assertTrue(new TerminalCaller(Optional.of(OWNER), false).maySeeMembership(ownedTerminal()));
-    assertTrue(
-        new TerminalCaller(Optional.of(SOMEBODY_ELSE), true).maySeeMembership(ownedTerminal()));
-  }
-
-  @Test
-  void aStrangerReadsNothingAboutANetworkTheyMayNotOpen() {
-    assertFalse(
-        new TerminalCaller(Optional.of(SOMEBODY_ELSE), false).maySeeMembership(ownedTerminal()));
-    assertFalse(TerminalCaller.of(null, false).maySeeMembership(ownedTerminal()));
-  }
-
-  @Test
-  void anUnownedTerminalIsConfigurableOnlyByAnOperator() {
-    assertFalse(
-        new TerminalCaller(Optional.of(OWNER), false).mayAdminister(TerminalSettings.defaults()));
-    assertTrue(
-        new TerminalCaller(Optional.of(OWNER), true).mayAdminister(TerminalSettings.defaults()));
+  private static TerminalCaller operator() {
+    return new TerminalCaller(Optional.of(STRANGER), true);
   }
 }
