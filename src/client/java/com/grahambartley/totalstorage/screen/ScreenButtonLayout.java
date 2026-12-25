@@ -8,11 +8,10 @@ import java.util.stream.IntStream;
 public final class ScreenButtonLayout {
   public static final int SIZE = 14;
   public static final int GAP = 2;
+  public static final int NO_PLACE = -1;
   private static final int BAND_INSET_X = 8;
   private static final int BAND_INSET_Y = 3;
-
   private static final int STEP = SIZE + GAP;
-  public static final int NO_PLACE = -1;
   private static final int SLOT_SIZE = 18;
 
   public record Spot(int x, int y) {}

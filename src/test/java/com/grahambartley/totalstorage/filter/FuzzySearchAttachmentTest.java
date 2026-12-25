@@ -19,7 +19,8 @@ class FuzzySearchAttachmentTest {
     "dmndpckx,NONE"
   })
   void aSearchWithNoPlayerBehindItMatchesLiterally(String raw, MatchStrength expected) {
-    final ItemFilter filter = ItemFilter.ofSearch(raw).withFuzzy(FuzzySearchAttachment.get(null));
+    final ItemFilter filter =
+        ItemFilter.ofQuery(SearchQuery.parse(raw)).withFuzzy(FuzzySearchAttachment.get(null));
 
     assertEquals(expected, FilterEvaluator.strengthOf(PICKAXE, filter));
   }

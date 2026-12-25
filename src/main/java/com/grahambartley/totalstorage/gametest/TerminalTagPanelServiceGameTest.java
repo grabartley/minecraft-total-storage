@@ -2,6 +2,7 @@ package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.filter.FuzzySearchAttachment;
 import com.grahambartley.totalstorage.filter.ItemFilter;
+import com.grahambartley.totalstorage.filter.SearchQuery;
 import com.grahambartley.totalstorage.network.DepositRequestPayload;
 import com.grahambartley.totalstorage.network.TagPanelRequestPayload;
 import com.grahambartley.totalstorage.network.TerminalSettingsNetworking;
@@ -151,7 +152,7 @@ public final class TerminalTagPanelServiceGameTest implements FabricGameTest {
     NetworkOperationFixture.stockedBarrel(
         context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, 5);
     ServerPlayerEntity player = panelOpenOnEmptyNetwork(context);
-    handler(player).listing().requested(null, ItemFilter.ofSearch("dmnd"));
+    handler(player).listing().requested(null, ItemFilter.ofQuery(SearchQuery.parse("dmnd")));
 
     panels.refresh(player);
     int literal = matching(player);

@@ -39,7 +39,7 @@ class TerminalNetworkRegistryTest {
 
   @Test
   void aRegistryStartsWithNothingRunning() {
-    assertEquals(0, registry.activeCount());
+    assertEquals(List.of(), registry.addresses());
     assertFalse(registry.isActive(FIRST));
     assertEquals(Optional.empty(), registry.find(FIRST));
   }
@@ -50,7 +50,7 @@ class TerminalNetworkRegistryTest {
 
     assertTrue(registry.isActive(FIRST));
     assertEquals(Optional.of("network"), registry.find(FIRST));
-    assertEquals(1, registry.activeCount());
+    assertEquals(List.of(FIRST), registry.addresses());
   }
 
   @Test
@@ -72,7 +72,7 @@ class TerminalNetworkRegistryTest {
 
     assertEquals(Optional.of("first"), replaced);
     assertEquals(Optional.of("second"), registry.find(FIRST));
-    assertEquals(1, registry.activeCount());
+    assertEquals(List.of(FIRST), registry.addresses());
   }
 
   @Test
@@ -86,7 +86,7 @@ class TerminalNetworkRegistryTest {
 
     assertEquals(Optional.of("network"), registry.deactivate(FIRST));
     assertFalse(registry.isActive(FIRST));
-    assertEquals(0, registry.activeCount());
+    assertEquals(List.of(), registry.addresses());
   }
 
   @Test
@@ -118,7 +118,7 @@ class TerminalNetworkRegistryTest {
     List<String> cleared = registry.clear();
 
     assertEquals(List.of("first", "second"), cleared);
-    assertEquals(0, registry.activeCount());
+    assertEquals(List.of(), registry.addresses());
     assertEquals(List.of(), registry.clear());
   }
 
@@ -129,7 +129,7 @@ class TerminalNetworkRegistryTest {
     assertFalse(registry.isActive(null));
     assertEquals(Optional.empty(), registry.find(null));
     assertEquals(Optional.empty(), registry.deactivate(null));
-    assertEquals(1, registry.activeCount());
+    assertEquals(List.of(FIRST), registry.addresses());
   }
 
   @Test

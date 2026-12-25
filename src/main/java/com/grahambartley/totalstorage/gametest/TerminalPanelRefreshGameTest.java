@@ -21,7 +21,7 @@ public final class TerminalPanelRefreshGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void seedFromTheWorldsConfig(ServerWorld world) {
-    ContainerEligibilityRefresh.seedFrom(ServerConfigService.current());
+    ContainerEligibilityRefresh.shared().seed(ServerConfigService.current());
   }
 
   @GameTest(

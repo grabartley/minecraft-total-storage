@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import java.util.ArrayList;
@@ -14,13 +16,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import net.minecraft.Bootstrap;
+import net.minecraft.SharedConstants;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.ChestBlock;
+import net.minecraft.block.enums.ChestType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class ContainerOutlineTest {
@@ -29,6 +40,12 @@ class ContainerOutlineTest {
   private static final Box BLOCK = new Box(0, 0, 0, 1, 1, 1);
   private static final Vec3d VIEWER = new Vec3d(9, 9, 9);
   private static final BlockPos CHEST = new BlockPos(4, 64, 4);
+
+  @BeforeAll
+  static void startMinecraft() {
+    SharedConstants.createGameVersion();
+    Bootstrap.initialize();
+  }
 
   static Stream<Arguments> roles() {
     return Stream.of(
@@ -59,6 +76,95 @@ class ContainerOutlineTest {
   @Test
   void aContainerInNoWorldIsOutlinedAlone() {
     assertEquals(new Box(CHEST), ContainerOutline.footprint(null, CHEST));
+  }
+
+  @ParameterizedTest(name = "{1} half facing {0}: partner at {2}, {3}")
+  @CsvSource({
+    "NORTH, LEFT, 1, 0",
+    "NORTH, RIGHT, -1, 0",
+    "EAST, RIGHT, 0, -1",
+    "SOUTH, LEFT, -1, 0",
+    "WEST, LEFT, 0, -1"
+  })
+  void bothHalvesOfADoubleChestShareOneOutline(
+      Direction facing, ChestType type, int partnerX, int partnerZ) {
+    final ChestBlock chest = mock(ChestBlock.class);
+    final BlockPos partner = CHEST.add(partnerX, 0, partnerZ);
+
+    final Box outline =
+        ContainerOutline.footprint(
+            world(
+                chestState(chest, facing, type),
+                partner,
+                chestState(chest, facing, type.getOpposite())),
+            CHEST);
+
+    assertEquals(new Box(CHEST).union(new Box(partner)), outline);
+  }
+
+  @ParameterizedTest(name = "neighbour facing {0}, {1} half")
+  @CsvSource({"SOUTH, RIGHT", "NORTH, LEFT", "NORTH, SINGLE"})
+  void aNeighbourThatIsNotTheOtherHalfIsLeftOut(Direction facing, ChestType type) {
+    final ChestBlock chest = mock(ChestBlock.class);
+
+    assertEquals(
+        new Box(CHEST),
+        ContainerOutline.footprint(
+            world(
+                chestState(chest, Direction.NORTH, ChestType.LEFT),
+                CHEST.east(),
+                chestState(chest, facing, type)),
+            CHEST));
+  }
+
+  @Test
+  void aNeighbourOfAnotherKindOfChestIsLeftOut() {
+    assertEquals(
+        new Box(CHEST),
+        ContainerOutline.footprint(
+            world(
+                chestState(mock(ChestBlock.class), Direction.NORTH, ChestType.LEFT),
+                CHEST.east(),
+                chestState(mock(ChestBlock.class), Direction.NORTH, ChestType.RIGHT)),
+            CHEST));
+  }
+
+  @Test
+  void aSingleChestIsOutlinedAlone() {
+    final ChestBlock chest = mock(ChestBlock.class);
+
+    assertEquals(
+        new Box(CHEST),
+        ContainerOutline.footprint(
+            world(
+                chestState(chest, Direction.NORTH, ChestType.SINGLE),
+                CHEST.east(),
+                chestState(chest, Direction.NORTH, ChestType.SINGLE)),
+            CHEST));
+  }
+
+  @Test
+  void aContainerThatIsNotAChestIsOutlinedAlone() {
+    final BlockState barrel = mock(BlockState.class);
+    when(barrel.getBlock()).thenReturn(mock(Block.class));
+
+    assertEquals(
+        new Box(CHEST), ContainerOutline.footprint(world(barrel, CHEST.east(), barrel), CHEST));
+  }
+
+  private static BlockView world(BlockState container, BlockPos beside, BlockState neighbour) {
+    final BlockView world = mock(BlockView.class);
+    when(world.getBlockState(CHEST)).thenReturn(container);
+    when(world.getBlockState(beside)).thenReturn(neighbour);
+    return world;
+  }
+
+  private static BlockState chestState(ChestBlock chest, Direction facing, ChestType type) {
+    final BlockState state = mock(BlockState.class);
+    when(state.getBlock()).thenReturn(chest);
+    when(state.get(ChestBlock.FACING)).thenReturn(facing);
+    when(state.get(ChestBlock.CHEST_TYPE)).thenReturn(type);
+    return state;
   }
 
   @Test

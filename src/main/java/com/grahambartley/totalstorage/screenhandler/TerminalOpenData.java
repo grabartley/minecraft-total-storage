@@ -1,6 +1,6 @@
 package com.grahambartley.totalstorage.screenhandler;
 
-import com.grahambartley.totalstorage.tag.NetworkTagPacketCodec;
+import com.grahambartley.totalstorage.tag.NetworkTagCodec;
 import com.grahambartley.totalstorage.tag.NetworkTagSet;
 import com.grahambartley.totalstorage.terminal.TerminalSettings;
 import java.util.Objects;
@@ -29,7 +29,7 @@ public record TerminalOpenData(
     buf.writeBlockPos(data.terminal());
     buf.writeVarInt(data.radius());
     buf.writeString(data.permission().id());
-    NetworkTagPacketCodec.INSTANCE.encode(buf, data.tags());
+    NetworkTagCodec.PACKET_CODEC.encode(buf, data.tags());
   }
 
   private static TerminalOpenData read(RegistryByteBuf buf) {
@@ -38,6 +38,6 @@ public record TerminalOpenData(
     final TerminalPermission permission =
         TerminalPermission.fromId(buf.readString()).orElse(TerminalPermission.USE);
     return new TerminalOpenData(
-        terminal, radius, permission, NetworkTagPacketCodec.INSTANCE.decode(buf));
+        terminal, radius, permission, NetworkTagCodec.PACKET_CODEC.decode(buf));
   }
 }

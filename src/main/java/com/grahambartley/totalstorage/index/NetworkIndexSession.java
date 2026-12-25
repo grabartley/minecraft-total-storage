@@ -38,7 +38,7 @@ public final class NetworkIndexSession<V> implements ContainerMutationListener {
     return new NetworkIndexSession<>(
         ContainerMutationRegistry.shared(),
         new ContainerContentsReader(world),
-        NetworkIndexOrdering.byKey(new ItemVariantSortKey()));
+        NetworkIndexEntry.byKey(new ItemVariantSortKey()));
   }
 
   public void begin(ContainerScanResult scan) {

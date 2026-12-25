@@ -21,7 +21,6 @@ class NextTickTest {
   @Test
   void aQueueNobodyHasSubmittedToOwesNothing() {
     assertTrue(queue.isEmpty());
-    assertEquals(0, queue.pendingCount());
     assertFalse(queue.isPending(KEY));
   }
 
@@ -63,8 +62,6 @@ class NextTickTest {
       queue.submit(KEY, record("work"));
     }
 
-    assertEquals(1, queue.pendingCount());
-
     queue.runPending();
 
     assertEquals(List.of("work"), ran);
@@ -96,7 +93,8 @@ class NextTickTest {
     queue.submit(KEY, record("terminal"));
     queue.submit(OTHER_KEY, record("chunk"));
 
-    assertEquals(2, queue.pendingCount());
+    assertTrue(queue.isPending(KEY));
+    assertTrue(queue.isPending(OTHER_KEY));
 
     queue.runPending();
 
@@ -197,7 +195,7 @@ class NextTickTest {
     queue.runPending();
 
     assertEquals(List.of("run"), ran);
-    assertEquals(1, queue.pendingCount());
+    assertTrue(queue.isPending(KEY));
   }
 
   @DisplayName("a submission missing either half of what it needs is ignored")

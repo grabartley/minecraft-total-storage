@@ -27,7 +27,7 @@ class TagPanelRequestPayloadTest {
 
   @Test
   void closingSurvivesTheWireAndNamesNoSubject() {
-    final TagPanelRequestPayload sent = TagPanelRequestPayload.closed(4);
+    final TagPanelRequestPayload sent = new TagPanelRequestPayload(4, false, Optional.empty());
 
     assertEquals(sent, roundTrip(sent));
     assertFalse(sent.open());

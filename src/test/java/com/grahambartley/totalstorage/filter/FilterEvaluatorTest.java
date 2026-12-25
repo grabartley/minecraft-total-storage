@@ -52,7 +52,7 @@ class FilterEvaluatorTest {
   @MethodSource("tagCombinations")
   void tagFiltersCombineByMode(
       TagCombinationMode mode, Set<String> activeTags, List<FilterCandidate> expected) {
-    assertEquals(expected, filter(ItemFilter.ofTags(mode, activeTags)));
+    assertEquals(expected, filter(new ItemFilter(activeTags, mode, SearchQuery.EMPTY)));
   }
 
   private static Stream<Arguments> searches() {
@@ -74,7 +74,7 @@ class FilterEvaluatorTest {
   @ParameterizedTest
   @MethodSource("searches")
   void eachSearchPrefixIsHonouredAloneAndWithFreeText(String raw, List<FilterCandidate> expected) {
-    assertEquals(expected, filter(ItemFilter.ofSearch(raw)));
+    assertEquals(expected, filter(ItemFilter.ofQuery(SearchQuery.parse(raw))));
   }
 
   private static Stream<Arguments> fuzzySearches() {
@@ -91,7 +91,7 @@ class FilterEvaluatorTest {
   @MethodSource("fuzzySearches")
   void nameTermsMatchLettersInOrderOnlyWhenTheFilterIsFuzzy(
       String raw, boolean fuzzy, List<FilterCandidate> expected) {
-    assertEquals(expected, filter(ItemFilter.ofSearch(raw).withFuzzy(fuzzy)));
+    assertEquals(expected, filter(ItemFilter.ofQuery(SearchQuery.parse(raw)).withFuzzy(fuzzy)));
   }
 
   private static Stream<Arguments> identifierTerms() {
@@ -115,7 +115,7 @@ class FilterEvaluatorTest {
   @MethodSource("identifierTerms")
   void tagAndModTermsMatchAnIdentifierByExactOrPrefixOnly(
       String raw, List<FilterCandidate> expected) {
-    assertEquals(expected, filter(ItemFilter.ofSearch(raw)));
+    assertEquals(expected, filter(ItemFilter.ofQuery(SearchQuery.parse(raw))));
   }
 
   @ParameterizedTest
@@ -124,7 +124,7 @@ class FilterEvaluatorTest {
     FilterCandidate kit =
         new FilterCandidate("minecraft:torch", "Torch", Set.of(FilterText.tagId("Base Kit")));
 
-    assertEquals(expected, accepts(kit, ItemFilter.ofSearch(raw)));
+    assertEquals(expected, accepts(kit, ItemFilter.ofQuery(SearchQuery.parse(raw))));
   }
 
   private static Stream<Arguments> baseKitTerms() {
@@ -160,19 +160,23 @@ class FilterEvaluatorTest {
   @ParameterizedTest
   @EnumSource(TagCombinationMode.class)
   void noActiveTagsMatchesTheWholeNetworkUnderEitherMode(TagCombinationMode mode) {
-    assertEquals(TestCandidates.all(), filter(ItemFilter.ofTags(mode, Set.of())));
+    assertEquals(TestCandidates.all(), filter(new ItemFilter(Set.of(), mode, SearchQuery.EMPTY)));
   }
 
   @Test
   void aFilterMatchingNothingReturnsEmptyRatherThanEverything() {
-    assertTrue(filter(ItemFilter.ofTags(TagCombinationMode.AND, Set.of("brewing"))).isEmpty());
-    assertTrue(filter(ItemFilter.ofSearch("#brewing")).isEmpty());
-    assertTrue(filter(ItemFilter.ofSearch("@nonexistent_mod")).isEmpty());
+    assertTrue(
+        filter(new ItemFilter(Set.of("brewing"), TagCombinationMode.AND, SearchQuery.EMPTY))
+            .isEmpty());
+    assertTrue(filter(ItemFilter.ofQuery(SearchQuery.parse("#brewing"))).isEmpty());
+    assertTrue(filter(ItemFilter.ofQuery(SearchQuery.parse("@nonexistent_mod"))).isEmpty());
   }
 
   @Test
   void anUntaggedItemIsExcludedByAnyActiveTag() {
-    assertFalse(accepts(UNTAGGED, ItemFilter.ofTags(TagCombinationMode.OR, Set.of("tools"))));
+    assertFalse(
+        accepts(
+            UNTAGGED, new ItemFilter(Set.of("tools"), TagCombinationMode.OR, SearchQuery.EMPTY)));
     assertTrue(accepts(UNTAGGED, ItemFilter.NONE));
   }
 
@@ -188,7 +192,8 @@ class FilterEvaluatorTest {
   }
 
   private static MatchStrength rankOf(FilterCandidate candidate, String raw) {
-    return FilterEvaluator.strengthOf(candidate, ItemFilter.ofSearch(raw).withFuzzy(true));
+    return FilterEvaluator.strengthOf(
+        candidate, ItemFilter.ofQuery(SearchQuery.parse(raw)).withFuzzy(true));
   }
 
   @ParameterizedTest
@@ -209,7 +214,9 @@ class FilterEvaluatorTest {
   })
   void aQueryIsRankedByHowCloselyItNamesTheItem(String raw, boolean fuzzy, MatchStrength expected) {
     assertEquals(
-        expected, FilterEvaluator.strengthOf(CHEST, ItemFilter.ofSearch(raw).withFuzzy(fuzzy)));
+        expected,
+        FilterEvaluator.strengthOf(
+            CHEST, ItemFilter.ofQuery(SearchQuery.parse(raw)).withFuzzy(fuzzy)));
   }
 
   @ParameterizedTest
@@ -219,7 +226,9 @@ class FilterEvaluatorTest {
     final FilterCandidate steak =
         new FilterCandidate("minecraft:cooked_beef", displayName, Set.of("food"));
     assertEquals(
-        expected, FilterEvaluator.strengthOf(steak, ItemFilter.ofSearch(term).withFuzzy(fuzzy)));
+        expected,
+        FilterEvaluator.strengthOf(
+            steak, ItemFilter.ofQuery(SearchQuery.parse(term)).withFuzzy(fuzzy)));
   }
 
   @Test
@@ -258,19 +267,22 @@ class FilterEvaluatorTest {
   void aTermIsRankedAgainstOneCandidateAtATime() {
     assertEquals(
         MatchStrength.PREFIX,
-        FilterEvaluator.strengthOf(CHEST, ItemFilter.ofSearch("che").withFuzzy(false)));
+        FilterEvaluator.strengthOf(
+            CHEST, ItemFilter.ofQuery(SearchQuery.parse("che")).withFuzzy(false)));
     assertEquals(
         MatchStrength.NONE,
-        FilterEvaluator.strengthOf(CHEST, ItemFilter.ofSearch("diamond").withFuzzy(true)));
+        FilterEvaluator.strengthOf(
+            CHEST, ItemFilter.ofQuery(SearchQuery.parse("diamond")).withFuzzy(true)));
   }
 
   @Test
   void aRowKeptOutByAGateIsNotGradedByItsText() {
-    final ItemFilter gated = ItemFilter.ofSearch("#storage @create ch");
+    final ItemFilter gated = ItemFilter.ofQuery(SearchQuery.parse("#storage @create ch"));
     assertEquals(MatchStrength.PREFIX, rankOf(CHEST, "ch"));
     assertEquals(MatchStrength.NONE, FilterEvaluator.strengthOf(CHEST, gated));
     assertEquals(
         MatchStrength.PREFIX,
-        FilterEvaluator.strengthOf(CHEST, ItemFilter.ofSearch("#storage @minecraft ch")));
+        FilterEvaluator.strengthOf(
+            CHEST, ItemFilter.ofQuery(SearchQuery.parse("#storage @minecraft ch"))));
   }
 }

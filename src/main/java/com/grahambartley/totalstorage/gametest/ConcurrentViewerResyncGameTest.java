@@ -8,15 +8,17 @@ import com.grahambartley.totalstorage.operation.WithdrawService;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenHandler;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
+import com.grahambartley.totalstorage.transaction.OperationResult;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.util.math.BlockPos;
 
 public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
   private static final String BATCH = "concurrent-viewer-resync";
@@ -77,17 +79,19 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
         context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, STACK);
     ServerPlayerEntity acting =
         NetworkOperationFixture.watching(NetworkOperationFixture.openTerminal(context));
+    ServerPlayerEntity bystander =
+        NetworkOperationFixture.watching(NetworkOperationFixture.alsoOpen(context));
+    long actingBefore = revisionOf(acting);
+    long bystanderBefore = revisionOf(bystander);
 
-    int reached =
-        NetworkStep.resync(
-            context.getWorld().getServer(),
-            List.of(originOf(context, NetworkOperationFixture.EAST_BARREL)),
-            acting.getUuid());
+    emptyTheEastBarrel(context, acting);
 
     context.assertTrue(
-        reached == 0,
-        "The acting player's own screen was resent by the fan-out as well, reaching " + reached);
-    NetworkOperationFixture.finish(context, acting);
+        revisionOf(bystander) > bystanderBefore, "The step should have resent the other player");
+    context.assertTrue(
+        revisionOf(acting) == actingBefore,
+        "The acting player's own screen was resent by the fan-out as well");
+    NetworkOperationFixture.finish(context, acting, bystander);
   }
 
   @GameTest(
@@ -101,16 +105,13 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
     ServerPlayerEntity byHand = NetworkOperationFixture.standingPlayer(context);
     context.useBlock(NetworkOperationFixture.EAST_BARREL, byHand);
 
-    int reached =
-        NetworkStep.resync(
-            context.getWorld().getServer(),
-            List.of(originOf(context, NetworkOperationFixture.EAST_BARREL)),
-            acting.getUuid());
+    int before = byHand.currentScreenHandler.getRevision();
+
+    emptyTheEastBarrel(context, acting);
 
     context.assertTrue(
-        reached == 1,
-        "The player with the barrel open by hand should have been the one screen resent, reached "
-            + reached);
+        byHand.currentScreenHandler.getRevision() != before,
+        "The player with the barrel open by hand was left looking at stale contents");
     NetworkOperationFixture.finish(context, acting, byHand);
   }
 
@@ -126,14 +127,13 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
     ServerPlayerEntity byHand = NetworkOperationFixture.standingPlayer(context);
     context.useBlock(NetworkOperationFixture.WEST_BARREL, byHand);
 
-    int reached =
-        NetworkStep.resync(
-            context.getWorld().getServer(),
-            List.of(originOf(context, NetworkOperationFixture.EAST_BARREL)),
-            acting.getUuid());
+    int before = byHand.currentScreenHandler.getRevision();
+
+    emptyTheEastBarrel(context, acting);
 
     context.assertTrue(
-        reached == 0, "A screen open on another container was resent anyway, reaching " + reached);
+        byHand.currentScreenHandler.getRevision() == before,
+        "A screen open on another container was resent anyway");
     NetworkOperationFixture.finish(context, acting, byHand);
   }
 
@@ -177,10 +177,7 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
             context.getWorld(), context.getAbsolutePos(NetworkOperationFixture.TERMINAL));
     TerminalAccessControl.viewers().opened(terminal, UUID.randomUUID());
 
-    NetworkStep.resync(
-        context.getWorld().getServer(),
-        List.of(originOf(context, NetworkOperationFixture.EAST_BARREL)),
-        player.getUuid());
+    emptyTheEastBarrel(context, player);
 
     context.assertTrue(
         TerminalAccessControl.viewers().viewing(terminal).size() == 1,
@@ -203,7 +200,21 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
     return ((TerminalScreenHandler) player.currentScreenHandler).listing().revision();
   }
 
-  private static StorageOrigin originOf(TestContext context, BlockPos where) {
-    return StorageOrigin.of(context.getWorld(), context.getAbsolutePos(where));
+  private static void emptyTheEastBarrel(TestContext context, ServerPlayerEntity actor) {
+    BarrelBlockEntity barrel = context.getBlockEntity(NetworkOperationFixture.EAST_BARREL);
+    OperationResult<Long> taken =
+        NetworkStep.run(
+            context.getWorld().getServer(),
+            List.of(
+                StorageOrigin.of(
+                    context.getWorld(),
+                    context.getAbsolutePos(NetworkOperationFixture.EAST_BARREL))),
+            actor.getUuid(),
+            transaction ->
+                OperationResult.committed(
+                    InventoryStorage.of(barrel, null)
+                        .extract(ItemVariant.of(Items.DIAMOND), STACK, transaction)));
+    context.assertTrue(
+        taken.committed() && taken.value().orElse(0L) == STACK, "The step should empty the barrel");
   }
 }

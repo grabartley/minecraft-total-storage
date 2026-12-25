@@ -47,11 +47,6 @@ public final class StorageProviderResolver {
     return resolve(world, origin.pos(), role);
   }
 
-  public Optional<StorageProvider> revalidate(World world, StorageProvider provider) {
-    Objects.requireNonNull(provider, "provider");
-    return resolve(world, provider.origin(), provider.role());
-  }
-
   public static boolean mayHoldItems(BlockEntity blockEntity) {
     if (blockEntity == null) {
       return false;

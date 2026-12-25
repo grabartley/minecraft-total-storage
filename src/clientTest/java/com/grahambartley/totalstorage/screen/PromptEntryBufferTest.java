@@ -43,7 +43,6 @@ class PromptEntryBufferTest {
     buffer.selectAll();
     buffer.accept("4");
 
-    assertFalse(buffer.isReplacing());
     assertEquals("44", buffer.candidate('4'));
   }
 
@@ -63,7 +62,6 @@ class PromptEntryBufferTest {
 
     assertTrue(selected.backspace());
     assertEquals("", selected.text());
-    assertFalse(selected.isReplacing());
 
     final PromptEntryBuffer plain = new PromptEntryBuffer("12");
 
@@ -107,11 +105,11 @@ class PromptEntryBufferTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"12, HANDLED, true", "'', REFUSED, false"})
-  void selectAllNeedsSomethingToSelect(String text, PromptKey outcome, boolean replacing) {
+  @CsvSource({"12, HANDLED, 4", "'', REFUSED, 4"})
+  void selectAllNeedsSomethingToSelect(String text, PromptKey outcome, String typed) {
     final PromptEntryBuffer buffer = new PromptEntryBuffer(text);
 
     assertEquals(outcome, buffer.keyPressed(GLFW.GLFW_KEY_A, true, true));
-    assertEquals(replacing, buffer.isReplacing());
+    assertEquals(typed, buffer.candidate('4'));
   }
 }

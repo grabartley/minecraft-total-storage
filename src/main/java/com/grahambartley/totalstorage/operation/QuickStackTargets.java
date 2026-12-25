@@ -102,7 +102,7 @@ public final class QuickStackTargets {
     }
   }
 
-  record Claim(ContainerAssignment assignment, NetworkTagSet tags) {
+  private record Claim(ContainerAssignment assignment, NetworkTagSet tags) {
     public Claim {
       Objects.requireNonNull(assignment, "assignment");
       tags = tags == null ? NetworkTagSet.defaults() : tags;

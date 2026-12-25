@@ -15,10 +15,6 @@ import net.minecraft.server.world.ServerWorld;
 public final class ContainerViewerSync {
   private ContainerViewerSync() {}
 
-  public static int resync(MinecraftServer server, Inventory inventory) {
-    return inventory == null ? 0 : resyncAll(server, Set.of(inventory));
-  }
-
   public static int resyncOrigins(MinecraftServer server, Collection<StorageOrigin> origins) {
     return resyncAll(server, inventoriesOf(server, origins));
   }

@@ -355,7 +355,8 @@ public final class NetworkMembershipGameTest implements FabricGameTest {
   }
 
   private long withdrawThroughRevalidation(TestContext context, StorageProvider held) {
-    Optional<StorageProvider> live = resolver.revalidate(context.getWorld(), held);
+    Optional<StorageProvider> live =
+        resolver.resolve(context.getWorld(), held.origin(), held.role());
     if (live.isEmpty()) {
       return 0L;
     }

@@ -138,7 +138,7 @@ public final class StorageProviderResolverGameTest implements FabricGameTest {
     context.setBlockState(CONTAINER, Blocks.AIR.getDefaultState());
 
     context.assertTrue(
-        resolver.revalidate(context.getWorld(), held).isEmpty(),
+        resolver.resolve(context.getWorld(), held.origin(), held.role()).isEmpty(),
         "A provider held past the removal of its container should not revalidate");
     context.complete();
   }

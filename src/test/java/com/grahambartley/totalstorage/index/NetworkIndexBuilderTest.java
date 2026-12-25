@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class NetworkIndexBuilderTest {
   private static final Comparator<NetworkIndexEntry<String>> BY_NAME =
-      NetworkIndexOrdering.byKey(Function.identity());
+      NetworkIndexEntry.byKey(Function.identity());
   private static final StorageOrigin FIRST = TestOrigins.at(0);
   private static final StorageOrigin SECOND = TestOrigins.at(1);
   private static final StorageOrigin THIRD = TestOrigins.at(2);

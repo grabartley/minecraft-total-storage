@@ -78,8 +78,4 @@ public final class OperationGuards {
   public void clear() {
     lastRun.clear();
   }
-
-  public boolean isEmpty() {
-    return lastRun.isEmpty();
-  }
 }

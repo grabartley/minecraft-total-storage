@@ -22,10 +22,6 @@ public final class PromptEntryBuffer {
     return typed.isEmpty();
   }
 
-  public boolean isReplacing() {
-    return replacing;
-  }
-
   public boolean selectAll() {
     if (typed.isEmpty()) {
       return false;

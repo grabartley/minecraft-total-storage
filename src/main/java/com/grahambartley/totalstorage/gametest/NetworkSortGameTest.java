@@ -9,7 +9,6 @@ import com.grahambartley.totalstorage.operation.NetworkSortJob;
 import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.operation.OperationReport;
 import com.grahambartley.totalstorage.operation.TerminalNoticeTone;
-import com.grahambartley.totalstorage.screenhandler.TerminalActions;
 import com.grahambartley.totalstorage.screenhandler.TerminalSettingsEdits;
 import com.grahambartley.totalstorage.screenhandler.TerminalSettingsService;
 import com.grahambartley.totalstorage.storage.ContainerRole;
@@ -181,11 +180,10 @@ public final class NetworkSortGameTest implements FabricGameTest {
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
     ServerPlayerEntity guest = NetworkOperationFixture.alsoOpen(context);
     long before = NetworkOperationFixture.countInWorld(context, Items.COBBLESTONE, owner, guest);
-    TerminalActions actions =
-        new TerminalActions(new TerminalSettingsEdits(new TerminalSettingsService()));
+    TerminalSettingsEdits edits = new TerminalSettingsEdits(new TerminalSettingsService());
 
     boolean acted =
-        actions.act(
+        edits.act(
             guest,
             new TerminalActionPayload(
                 NetworkOperationFixture.handlerOf(guest).syncId, TerminalAction.SORT_NETWORK));

@@ -16,8 +16,8 @@ import com.grahambartley.totalstorage.network.PayloadCapLog;
 import com.grahambartley.totalstorage.operation.NetworkOperations;
 import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.screenhandler.TerminalListingBroadcast;
+import com.grahambartley.totalstorage.screenhandler.TerminalOpener;
 import com.grahambartley.totalstorage.screenhandler.TerminalPanelRefresh;
-import com.grahambartley.totalstorage.screenhandler.TerminalScreenLifecycle;
 import com.grahambartley.totalstorage.terminal.ContainerEligibilityRefresh;
 import com.grahambartley.totalstorage.terminal.TerminalCapacityBroadcast;
 import com.grahambartley.totalstorage.terminal.TerminalLifecycle;
@@ -50,7 +50,7 @@ public class TotalStorage implements ModInitializer {
     TerminalAccessControl.register();
     OperationGuards.register();
     NetworkOperations.register();
-    TerminalScreenLifecycle.register();
+    TerminalOpener.register();
     TerminalListingBroadcast.register();
     new TerminalCapacityBroadcast().register();
     ServerConfigChanges.subscribe(
@@ -60,7 +60,7 @@ public class TotalStorage implements ModInitializer {
     ServerLifecycleEvents.SERVER_STARTING.register(
         server -> {
           ServerConfigService.loadFromWorld(server);
-          ContainerEligibilityRefresh.seedFrom(ServerConfigService.current());
+          ContainerEligibilityRefresh.shared().seed(ServerConfigService.current());
         });
     ServerLifecycleEvents.SERVER_STOPPED.register(
         server -> {

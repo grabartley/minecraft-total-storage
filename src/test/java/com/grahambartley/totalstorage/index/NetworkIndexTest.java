@@ -26,7 +26,7 @@ class NetworkIndexTest {
         .add("cobblestone", 64L, SECOND)
         .add("diamond", 12L, SECOND)
         .add("torch", 5L, FIRST)
-        .build(NetworkIndexOrdering.byKey(Function.identity()));
+        .build(NetworkIndexEntry.byKey(Function.identity()));
   }
 
   @ParameterizedTest
@@ -87,7 +87,7 @@ class NetworkIndexTest {
         new NetworkIndexBuilder<String>()
             .add("stone", Long.MAX_VALUE, FIRST)
             .add("dirt", 64L, SECOND)
-            .build(NetworkIndexOrdering.byKey(Function.identity()));
+            .build(NetworkIndexEntry.byKey(Function.identity()));
 
     assertEquals(Long.MAX_VALUE, index.totalCount());
   }
@@ -113,7 +113,7 @@ class NetworkIndexTest {
   @Test
   void anIndexBuiltFromNothingIsTheSharedEmptyIndex() {
     NetworkIndex<String> built =
-        new NetworkIndexBuilder<String>().build(NetworkIndexOrdering.byKey(Function.identity()));
+        new NetworkIndexBuilder<String>().build(NetworkIndexEntry.byKey(Function.identity()));
 
     assertSame(NetworkIndex.empty(), built);
   }

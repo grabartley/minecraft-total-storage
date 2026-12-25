@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.filter.ItemFilter;
+import com.grahambartley.totalstorage.filter.SearchQuery;
 import com.grahambartley.totalstorage.filter.TagCombinationMode;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ class TerminalListingStateTest {
 
   @Test
   void whatAScreenAsksForIsRememberedForTheNextAnswer() {
-    ItemFilter filter = ItemFilter.ofTags(TagCombinationMode.OR, Set.of("wood"));
+    ItemFilter filter = new ItemFilter(Set.of("wood"), TagCombinationMode.OR, SearchQuery.EMPTY);
 
     state.requested(ListingWindow.of(72, 72), filter);
 
@@ -34,7 +35,7 @@ class TerminalListingStateTest {
 
   @Test
   void aLaterRequestReplacesTheOneBeforeItRatherThanAddingToIt() {
-    state.requested(ListingWindow.of(0, 72), ItemFilter.ofSearch("oak"));
+    state.requested(ListingWindow.of(0, 72), ItemFilter.ofQuery(SearchQuery.parse("oak")));
 
     state.requested(ListingWindow.of(144, 72), ItemFilter.NONE);
 

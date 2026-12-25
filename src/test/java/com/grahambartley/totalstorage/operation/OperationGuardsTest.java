@@ -106,7 +106,6 @@ class OperationGuardsTest {
 
     cooldowns.forget(PLAYER);
 
-    assertTrue(cooldowns.isEmpty());
     assertTrue(cooldowns.claim(PLAYER, ExpensiveOperation.RESCAN, 101L, COOLDOWN));
   }
 
@@ -118,7 +117,8 @@ class OperationGuardsTest {
 
     cooldowns.clear();
 
-    assertTrue(cooldowns.isEmpty());
+    assertTrue(cooldowns.claim(PLAYER, ExpensiveOperation.RESCAN, 2L, COOLDOWN));
+    assertTrue(cooldowns.claim(SOMEBODY_ELSE, ExpensiveOperation.DEPOSIT_ALL, 2L, COOLDOWN));
   }
 
   @ParameterizedTest

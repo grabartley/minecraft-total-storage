@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class TagSetFile {
-  public static final int MAX_NAME_LENGTH = 32;
+  private static final int MAX_NAME_LENGTH = 32;
 
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
   private static final Logger LOGGER = LoggerFactory.getLogger(TagSetFile.class);

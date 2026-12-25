@@ -6,10 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.filter.FilterCandidate;
 import com.grahambartley.totalstorage.filter.ItemFilter;
+import com.grahambartley.totalstorage.filter.SearchQuery;
 import com.grahambartley.totalstorage.filter.TagCombinationMode;
 import com.grahambartley.totalstorage.index.NetworkIndex;
 import com.grahambartley.totalstorage.index.NetworkIndexBuilder;
-import com.grahambartley.totalstorage.index.NetworkIndexOrdering;
+import com.grahambartley.totalstorage.index.NetworkIndexEntry;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -70,7 +71,7 @@ class NetworkListingTest {
         .add("iron_pickaxe", 1L, ORIGIN)
         .add("oak_log", 64L, ORIGIN)
         .add("oak_planks", 128L, ORIGIN)
-        .build(NetworkIndexOrdering.byKey(Function.identity()));
+        .build(NetworkIndexEntry.byKey(Function.identity()));
   }
 
   private static ListingPage<String> page(ItemFilter filter, ListingWindow window, long revision) {
@@ -104,7 +105,7 @@ class NetworkListingTest {
             new NetworkIndexBuilder<String>()
                 .add("cobblestone", 100L, ORIGIN)
                 .add("cobblestone", 200L, SECOND_ORIGIN)
-                .build(NetworkIndexOrdering.byKey(Function.identity())),
+                .build(NetworkIndexEntry.byKey(Function.identity())),
             TO_CANDIDATE,
             ItemFilter.NONE,
             ListingWindow.of(0, 10),
@@ -125,7 +126,10 @@ class NetworkListingTest {
   @Test
   void filteringNarrowsTheTotalAsWellAsTheRows() {
     ListingPage<String> page =
-        page(ItemFilter.ofTags(TagCombinationMode.OR, Set.of("wood")), ListingWindow.of(0, 10), 1L);
+        page(
+            new ItemFilter(Set.of("wood"), TagCombinationMode.OR, SearchQuery.EMPTY),
+            ListingWindow.of(0, 10),
+            1L);
 
     assertEquals(List.of("oak_log", "oak_planks"), variantsOf(page));
     assertEquals(2, page.totalMatching());
@@ -134,7 +138,10 @@ class NetworkListingTest {
   @Test
   void aWindowIsTakenFromTheMatchesRatherThanFromTheWholeIndex() {
     ListingPage<String> page =
-        page(ItemFilter.ofTags(TagCombinationMode.OR, Set.of("wood")), ListingWindow.of(1, 1), 1L);
+        page(
+            new ItemFilter(Set.of("wood"), TagCombinationMode.OR, SearchQuery.EMPTY),
+            ListingWindow.of(1, 1),
+            1L);
 
     assertEquals(List.of("oak_planks"), variantsOf(page));
     assertEquals(1, page.offset());
@@ -143,7 +150,8 @@ class NetworkListingTest {
 
   @Test
   void searchingNarrowsTheListingTheSameWayFilteringDoes() {
-    ListingPage<String> page = page(ItemFilter.ofSearch("oak"), ListingWindow.of(0, 10), 1L);
+    ListingPage<String> page =
+        page(ItemFilter.ofQuery(SearchQuery.parse("oak")), ListingWindow.of(0, 10), 1L);
 
     assertEquals(List.of("oak_log", "oak_planks"), variantsOf(page));
     assertEquals(2, page.totalMatching());
@@ -160,7 +168,8 @@ class NetworkListingTest {
 
   @Test
   void criteriaMatchingNothingLeaveAnEmptyPageAndNothingToScrollThrough() {
-    ListingPage<String> page = page(ItemFilter.ofSearch("diamond"), ListingWindow.of(0, 10), 1L);
+    ListingPage<String> page =
+        page(ItemFilter.ofQuery(SearchQuery.parse("diamond")), ListingWindow.of(0, 10), 1L);
 
     assertTrue(page.isEmpty());
     assertEquals(0, page.totalMatching());
@@ -185,7 +194,8 @@ class NetworkListingTest {
   void criteriaThatMatchedNothingReadDifferentlyFromANetworkHoldingNothing() {
     assertEquals(
         ListingStatus.NO_RESULTS,
-        page(ItemFilter.ofSearch("diamond"), ListingWindow.of(0, 10), 1L).status());
+        page(ItemFilter.ofQuery(SearchQuery.parse("diamond")), ListingWindow.of(0, 10), 1L)
+            .status());
     assertEquals(
         ListingStatus.EMPTY_NETWORK,
         NetworkListing.page(
@@ -220,7 +230,7 @@ class NetworkListingTest {
         .add("chest", 12L, ORIGIN)
         .add("chest_minecart", 1L, ORIGIN)
         .add("ender_chest", 2L, ORIGIN)
-        .build(NetworkIndexOrdering.byKey(Function.identity()));
+        .build(NetworkIndexEntry.byKey(Function.identity()));
   }
 
   private static List<String> chestsMatching(String search) {
@@ -228,7 +238,7 @@ class NetworkListingTest {
         NetworkListing.page(
             chests(),
             CHEST_CANDIDATES::get,
-            ItemFilter.ofSearch(search),
+            ItemFilter.ofQuery(SearchQuery.parse(search)),
             ListingWindow.of(0, 10),
             1L));
   }

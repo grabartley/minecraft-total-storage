@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.grahambartley.totalstorage.filter.FilterCandidate;
 import com.grahambartley.totalstorage.index.NetworkIndexBuilder;
-import com.grahambartley.totalstorage.index.NetworkIndexOrdering;
+import com.grahambartley.totalstorage.index.NetworkIndexEntry;
 import com.grahambartley.totalstorage.storage.ContainerAssignment;
 import com.grahambartley.totalstorage.storage.ContainerAssignments;
 import com.grahambartley.totalstorage.storage.ContainerFilter;
@@ -223,7 +223,7 @@ class DepositOrderTest {
         TERMINAL,
         containers,
         TerminalSettings.defaults().withContainers(assignments),
-        new ContainerOccupancy<>(index.build(NetworkIndexOrdering.byKey(Function.identity()))),
+        new ContainerOccupancy<>(index.build(NetworkIndexEntry.byKey(Function.identity()))),
         item -> new FilterCandidate(item, item, DIAMOND.equals(item) ? Set.of(ORES) : Set.of()),
         offered);
   }
@@ -250,7 +250,7 @@ class DepositOrderTest {
         new ContainerOccupancy<>(
             new NetworkIndexBuilder<String>()
                 .add(COBBLESTONE, 64L, origin(COBBLE_CHEST))
-                .build(NetworkIndexOrdering.byKey(Function.identity()))),
+                .build(NetworkIndexEntry.byKey(Function.identity()))),
         item -> new FilterCandidate(item, item, Set.of()));
   }
 

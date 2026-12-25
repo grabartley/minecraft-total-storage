@@ -37,27 +37,23 @@ public final class NetworkStep {
     return result;
   }
 
-  public static int resync(
+  private static void resync(
       MinecraftServer server, Collection<StorageOrigin> changed, UUID actingPlayer) {
-    if (server == null || changed == null || changed.isEmpty()) {
-      return 0;
+    if (server == null || changed.isEmpty()) {
+      return;
     }
-    return resyncTerminals(server, changed, actingPlayer)
-        + ContainerViewerSync.resyncOrigins(server, changed);
+    resyncTerminals(server, changed, actingPlayer);
+    ContainerViewerSync.resyncOrigins(server, changed);
   }
 
-  private static int resyncTerminals(
+  private static void resyncTerminals(
       MinecraftServer server, Collection<StorageOrigin> changed, UUID actingPlayer) {
-    int resynced = 0;
     for (final TerminalAddress terminal : TerminalNetworks.holdingAny(changed)) {
       for (final ServerPlayerEntity viewer : TerminalViewerSync.playersOn(server, terminal)) {
-        if (viewer.getUuid().equals(actingPlayer)) {
-          continue;
+        if (!viewer.getUuid().equals(actingPlayer)) {
+          TerminalResync.of(viewer);
         }
-        TerminalResync.of(viewer);
-        resynced++;
       }
     }
-    return resynced;
   }
 }

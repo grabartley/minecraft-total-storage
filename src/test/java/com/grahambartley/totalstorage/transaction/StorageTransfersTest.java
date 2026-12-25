@@ -1,9 +1,7 @@
 package com.grahambartley.totalstorage.transaction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -66,34 +64,6 @@ class StorageTransfersTest {
   }
 
   @Test
-  void anExactMoveThatTheDestinationCannotTakeInFullMovesNothing() {
-    FakeContainer from = FakeContainer.withSlots(3, 64).holding(DIAMOND, 64);
-    FakeContainer to = FakeContainer.withSlots(1, 64).holding(DIAMOND, 60);
-    Map<Integer, FakeContainer.ResourceEntry> fromBefore = from.contents();
-    Map<Integer, FakeContainer.ResourceEntry> toBefore = to.contents();
-
-    boolean moved =
-        commit(transaction -> StorageTransfers.moveExactly(from, to, DIAMOND, 64, transaction));
-
-    assertFalse(moved);
-    assertEquals(fromBefore, from.contents());
-    assertEquals(toBefore, to.contents());
-  }
-
-  @Test
-  void anExactMoveThatFitsMovesTheWholeAmount() {
-    FakeContainer from = FakeContainer.withSlots(3, 64).holding(DIAMOND, 64);
-    FakeContainer to = FakeContainer.withSlots(3, 64);
-
-    boolean moved =
-        commit(transaction -> StorageTransfers.moveExactly(from, to, DIAMOND, 40, transaction));
-
-    assertTrue(moved);
-    assertEquals(24L, from.amountOf(DIAMOND));
-    assertEquals(40L, to.amountOf(DIAMOND));
-  }
-
-  @Test
   void aGatherPullsFromEachContainerInTurnUntilTheRequestIsMet() {
     FakeContainer first = FakeContainer.withSlots(1, 64).holding(DIAMOND, 10);
     FakeContainer second = FakeContainer.withSlots(1, 64).holding(DIAMOND, 10);
@@ -111,44 +81,6 @@ class StorageTransfersTest {
     assertEquals(0L, second.amountOf(DIAMOND));
     assertEquals(5L, third.amountOf(DIAMOND));
     assertEquals(25L, to.amountOf(DIAMOND));
-  }
-
-  @Test
-  void anExactGatherTheNetworkCannotSatisfyLeavesEveryContainerUntouched() {
-    FakeContainer first = FakeContainer.withSlots(1, 64).holding(DIAMOND, 10);
-    FakeContainer second = FakeContainer.withSlots(1, 64).holding(DIAMOND, 10);
-    FakeContainer third = FakeContainer.withSlots(1, 64).holding(DIAMOND, 10);
-    FakeContainer to = FakeContainer.withSlots(3, 64);
-    List<Map<Integer, FakeContainer.ResourceEntry>> before =
-        List.of(first.contents(), second.contents(), third.contents(), to.contents());
-
-    boolean moved =
-        commit(
-            transaction ->
-                StorageTransfers.gatherExactly(
-                    List.of(first, second, third), to, DIAMOND, 35, transaction));
-
-    assertFalse(moved);
-    assertEquals(
-        before, List.of(first.contents(), second.contents(), third.contents(), to.contents()));
-  }
-
-  @Test
-  void anExactGatherAcrossContainersCommitsEveryHopTogether() {
-    FakeContainer first = FakeContainer.withSlots(1, 64).holding(DIAMOND, 10);
-    FakeContainer second = FakeContainer.withSlots(1, 64).holding(DIAMOND, 10);
-    FakeContainer to = FakeContainer.withSlots(3, 64);
-
-    boolean moved =
-        commit(
-            transaction ->
-                StorageTransfers.gatherExactly(
-                    List.of(first, second), to, DIAMOND, 20, transaction));
-
-    assertTrue(moved);
-    assertEquals(0L, first.amountOf(DIAMOND));
-    assertEquals(0L, second.amountOf(DIAMOND));
-    assertEquals(20L, to.amountOf(DIAMOND));
   }
 
   @Test
@@ -192,27 +124,6 @@ class StorageTransfersTest {
             commit(
                 transaction ->
                     StorageTransfers.gather(List.of(from), to, DIAMOND, -1, transaction)));
-  }
-
-  @ParameterizedTest
-  @ValueSource(longs = {0L, -1L})
-  void anExactMoveOfNothingIsRejected(long amount) {
-    FakeContainer from = FakeContainer.withSlots(1, 64).holding(DIAMOND, 10);
-    FakeContainer to = FakeContainer.withSlots(1, 64);
-
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            commit(
-                transaction ->
-                    StorageTransfers.moveExactly(from, to, DIAMOND, amount, transaction)));
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            commit(
-                transaction ->
-                    StorageTransfers.gatherExactly(
-                        List.<Storage<String>>of(from), to, DIAMOND, amount, transaction)));
   }
 
   static Stream<Arguments> whatTheSourcesHold() {

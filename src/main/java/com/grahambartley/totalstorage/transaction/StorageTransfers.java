@@ -40,19 +40,6 @@ public final class StorageTransfers {
     }
   }
 
-  public static <V> boolean moveExactly(
-      Storage<V> from, Storage<V> to, V resource, long amount, TransactionContext transaction) {
-    requirePositive(amount);
-    Objects.requireNonNull(transaction, "transaction");
-    try (Transaction moving = transaction.openNested()) {
-      if (move(from, to, resource, amount, moving) != amount) {
-        return false;
-      }
-      moving.commit();
-      return true;
-    }
-  }
-
   public static <V> long gather(
       List<? extends Storage<V>> sources,
       Storage<V> to,
@@ -66,23 +53,6 @@ public final class StorageTransfers {
         maxAmount,
         transaction,
         (source, remaining, nested) -> move(source, to, resource, remaining, nested));
-  }
-
-  public static <V> boolean gatherExactly(
-      List<? extends Storage<V>> sources,
-      Storage<V> to,
-      V resource,
-      long amount,
-      TransactionContext transaction) {
-    requirePositive(amount);
-    Objects.requireNonNull(transaction, "transaction");
-    try (Transaction gathering = transaction.openNested()) {
-      if (gather(sources, to, resource, amount, gathering) != amount) {
-        return false;
-      }
-      gathering.commit();
-      return true;
-    }
   }
 
   public static <V> boolean holdsAny(
@@ -137,12 +107,6 @@ public final class StorageTransfers {
   private static void requireNotNegative(long amount) {
     if (amount < 0L) {
       throw new IllegalArgumentException("maxAmount must not be negative: " + amount);
-    }
-  }
-
-  private static void requirePositive(long amount) {
-    if (amount <= 0L) {
-      throw new IllegalArgumentException("amount must be positive: " + amount);
     }
   }
 }

@@ -16,7 +16,7 @@ class ItemFilterTest {
   @Test
   void aFilterIsLiteralUnlessFuzzyMatchingIsAskedFor() {
     assertFalse(ItemFilter.NONE.fuzzy());
-    assertFalse(ItemFilter.ofSearch("dpick").fuzzy());
+    assertFalse(ItemFilter.ofQuery(SearchQuery.parse("dpick")).fuzzy());
     assertFalse(new ItemFilter(Set.of(), null, SearchQuery.EMPTY).fuzzy());
   }
 
@@ -44,23 +44,24 @@ class ItemFilterTest {
 
   @Test
   void aFilterWithTagsOrAQueryIsNotEmpty() {
-    assertFalse(ItemFilter.ofTags(TagCombinationMode.OR, Set.of("ores")).isEmpty());
-    assertFalse(ItemFilter.ofSearch("gear").isEmpty());
+    assertFalse(new ItemFilter(Set.of("ores"), TagCombinationMode.OR, SearchQuery.EMPTY).isEmpty());
+    assertFalse(ItemFilter.ofQuery(SearchQuery.parse("gear")).isEmpty());
   }
 
   @Test
   void aFilterOfOnlyBlankTagsIsEmpty() {
-    assertTrue(ItemFilter.ofTags(TagCombinationMode.AND, Set.of("  ")).isEmpty());
+    assertTrue(new ItemFilter(Set.of("  "), TagCombinationMode.AND, SearchQuery.EMPTY).isEmpty());
   }
 
   @Test
   void aSearchOfOnlyWhitespaceIsEmpty() {
-    assertTrue(ItemFilter.ofSearch("   ").isEmpty());
+    assertTrue(ItemFilter.ofQuery(SearchQuery.parse("   ")).isEmpty());
   }
 
   @Test
   void activeTagsAreNormalised() {
-    ItemFilter filter = ItemFilter.ofTags(TagCombinationMode.AND, Set.of(" ORES ", "Tools"));
+    ItemFilter filter =
+        new ItemFilter(Set.of(" ORES ", "Tools"), TagCombinationMode.AND, SearchQuery.EMPTY);
 
     assertEquals(Set.of("ores", "tools"), filter.activeTags());
   }
@@ -81,7 +82,7 @@ class ItemFilterTest {
 
   @Test
   void ofSearchParsesPrefixes() {
-    ItemFilter filter = ItemFilter.ofSearch("@create #tools gear");
+    ItemFilter filter = ItemFilter.ofQuery(SearchQuery.parse("@create #tools gear"));
 
     assertEquals(List.of("create"), filter.query().modIdTerms());
     assertEquals(List.of("tools"), filter.query().tagTerms());
@@ -91,7 +92,7 @@ class ItemFilterTest {
   @Test
   void mutatingTheSourceTagsDoesNotChangeTheFilter() {
     Set<String> source = new HashSet<>(Set.of("ores"));
-    ItemFilter filter = ItemFilter.ofTags(TagCombinationMode.AND, source);
+    ItemFilter filter = new ItemFilter(source, TagCombinationMode.AND, SearchQuery.EMPTY);
     source.add("tools");
 
     assertEquals(Set.of("ores"), filter.activeTags());

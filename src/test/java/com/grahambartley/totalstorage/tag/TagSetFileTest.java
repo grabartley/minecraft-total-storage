@@ -99,7 +99,12 @@ class TagSetFileTest {
   }
 
   @Test
+  void aNameAsLongAsTheLimitIsTaken() {
+    assertEquals("a".repeat(32), TagSetFile.nameOf("a".repeat(32)).orElseThrow());
+  }
+
+  @Test
   void aNameLongerThanTheLimitIsRefused() {
-    assertTrue(TagSetFile.nameOf("a".repeat(TagSetFile.MAX_NAME_LENGTH + 1)).isEmpty());
+    assertTrue(TagSetFile.nameOf("a".repeat(33)).isEmpty());
   }
 }

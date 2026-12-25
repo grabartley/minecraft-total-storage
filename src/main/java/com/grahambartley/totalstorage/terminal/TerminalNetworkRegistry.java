@@ -33,10 +33,6 @@ public final class TerminalNetworkRegistry<N> {
     return address != null && active.containsKey(address);
   }
 
-  public int activeCount() {
-    return active.size();
-  }
-
   public List<TerminalAddress> addresses() {
     return List.copyOf(active.keySet());
   }

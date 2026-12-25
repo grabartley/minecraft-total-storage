@@ -5,6 +5,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
 
 public final class NetworkTagCodec {
   private record StoredTag(String id, String displayName, List<String> items) {
@@ -30,6 +33,9 @@ public final class NetworkTagCodec {
   public static final Codec<TagSetContents> CONTENTS_CODEC =
       StoredTag.CODEC.listOf().xmap(NetworkTagCodec::assemble, contents -> store(contents.tags()));
 
+  public static final PacketCodec<RegistryByteBuf, NetworkTagSet> PACKET_CODEC =
+      PacketCodec.of(NetworkTagCodec::write, NetworkTagCodec::read);
+
   private NetworkTagCodec() {}
 
   private static TagSetContents assemble(List<StoredTag> stored) {
@@ -53,5 +59,32 @@ public final class NetworkTagCodec {
     return tags.stream()
         .map(tag -> new StoredTag(tag.id(), tag.displayName(), List.copyOf(tag.items())))
         .toList();
+  }
+
+  private static void write(NetworkTagSet tags, RegistryByteBuf buf) {
+    buf.writeCollection(
+        tags.custom(),
+        (target, tag) -> {
+          target.writeString(tag.id());
+          target.writeString(tag.displayName());
+          target.writeCollection(tag.items(), PacketByteBuf::writeString);
+        });
+  }
+
+  private static NetworkTagSet read(RegistryByteBuf buf) {
+    final List<NetworkTag> tags = new ArrayList<>();
+    for (final NetworkTag tag :
+        buf.readList(
+            source -> {
+              final String id = source.readString();
+              final String displayName = source.readString();
+              final List<String> items = source.readList(PacketByteBuf::readString);
+              return FilterText.isBlank(id) ? null : NetworkTag.custom(id, displayName, items);
+            })) {
+      if (tag != null) {
+        tags.add(tag);
+      }
+    }
+    return new NetworkTagSet(tags);
   }
 }

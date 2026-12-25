@@ -36,10 +36,6 @@ public final class NextTick {
     return key != null && pending.containsKey(key);
   }
 
-  public int pendingCount() {
-    return pending.size();
-  }
-
   public boolean isEmpty() {
     return pending.isEmpty();
   }

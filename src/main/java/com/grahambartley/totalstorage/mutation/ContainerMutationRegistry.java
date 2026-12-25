@@ -47,11 +47,6 @@ public final class ContainerMutationRegistry {
     everywhere = remaining == null ? List.of() : remaining;
   }
 
-  public void unwatchAll(ContainerMutationListener listener) {
-    watchers.replaceAll((origin, registered) -> minus(registered, listener));
-    watchers.values().removeIf(Objects::isNull);
-  }
-
   public void publish(RegistryKey<World> worldKey, BlockPos pos) {
     if (isIdle() || worldKey == null || pos == null) {
       return;

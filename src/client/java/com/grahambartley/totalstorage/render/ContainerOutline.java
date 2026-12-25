@@ -78,7 +78,7 @@ public final class ContainerOutline {
       return Optional.empty();
     }
     final ChestType type = state.get(ChestBlock.CHEST_TYPE);
-    if (!DoubleChestFootprint.hasAPartner(type)) {
+    if (type == ChestType.SINGLE) {
       return Optional.empty();
     }
     final BlockPos partner = container.offset(ChestBlock.getFacing(state));
@@ -93,8 +93,8 @@ public final class ContainerOutline {
     if (state.getBlock() != chest) {
       return false;
     }
-    return DoubleChestFootprint.joins(
-        facing, type, state.get(ChestBlock.FACING), state.get(ChestBlock.CHEST_TYPE));
+    return state.get(ChestBlock.FACING) == facing
+        && state.get(ChestBlock.CHEST_TYPE) == type.getOpposite();
   }
 
   private static List<Segment> dashes(Box box) {
