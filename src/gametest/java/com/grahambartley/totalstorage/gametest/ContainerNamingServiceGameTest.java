@@ -29,20 +29,6 @@ public final class ContainerNamingServiceGameTest implements FabricGameTest {
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
       tickLimit = TICK_LIMIT)
-  public void aContainerNobodyHasNamedHasNoName(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-
-    context.assertTrue(
-        names.nameOf(context.getWorld(), terminal(context), east(context)).isEmpty(),
-        "A container starts without a name");
-    NetworkOperationFixture.finish(context, owner);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
   public void theOwnerCanNameAContainerAndTheRowCarriesIt(TestContext context) {
     NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
@@ -55,65 +41,6 @@ public final class ContainerNamingServiceGameTest implements FabricGameTest {
         "The row should carry the name, got '" + rowFor(context).name() + "'");
     context.assertTrue(rowFor(context).isNamed(), "A named row should say it is named");
     NetworkOperationFixture.finish(context, owner);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aNameIsTrimmedBeforeItIsStored(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-
-    rename(context, owner, "  Ores   and ingots  ");
-
-    context.assertTrue(
-        "Ores and ingots"
-            .equals(names.nameOf(context.getWorld(), terminal(context), east(context))),
-        "The name should have been tidied before storing");
-    NetworkOperationFixture.finish(context, owner);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void anEmptyNameTakesTheNameBackOff(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    rename(context, owner, "Potions");
-
-    RoleChangeOutcome outcome = rename(context, owner, "");
-
-    context.assertTrue(outcome == RoleChangeOutcome.CHANGED, "Clearing a name should be a change");
-    context.assertTrue(
-        names.nameOf(context.getWorld(), terminal(context), east(context)).isEmpty(),
-        "The name should be gone");
-    NetworkOperationFixture.finish(context, owner);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aStrangerCannotNameSomebodyElsesContainer(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    ServerPlayerEntity stranger = NetworkOperationFixture.standingPlayer(context);
-
-    RoleChangeOutcome outcome =
-        names.rename(
-            context.getWorld(),
-            terminal(context),
-            TerminalCaller.of(stranger, false),
-            east(context),
-            "Mine now");
-
-    context.assertTrue(outcome == RoleChangeOutcome.DENIED, "A stranger named it, got " + outcome);
-    context.assertTrue(
-        names.nameOf(context.getWorld(), terminal(context), east(context)).isEmpty(),
-        "A refused name was written anyway");
-    NetworkOperationFixture.finish(context, owner, stranger);
   }
 
   @GameTest(

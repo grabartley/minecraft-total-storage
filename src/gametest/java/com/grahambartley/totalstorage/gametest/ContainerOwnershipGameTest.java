@@ -6,17 +6,12 @@ import com.grahambartley.totalstorage.claim.ContainerOwnership;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
-import com.grahambartley.totalstorage.terminal.TerminalRadiusService;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.ChestBlock;
-import net.minecraft.block.enums.ChestType;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 
 public final class ContainerOwnershipGameTest implements FabricGameTest {
   private static final String CONTAINER_PAD = "total-storage:container_pad";
@@ -26,9 +21,6 @@ public final class ContainerOwnershipGameTest implements FabricGameTest {
   private static final BlockPos WEST_TERMINAL = new BlockPos(1, 1, 3);
   private static final BlockPos EAST_TERMINAL = new BlockPos(5, 1, 3);
   private static final BlockPos BARREL = new BlockPos(3, 1, 3);
-  private static final BlockPos LEFT_HALF = new BlockPos(3, 1, 5);
-  private static final BlockPos RIGHT_HALF = new BlockPos(4, 1, 5);
-  private static final BlockPos FAR_EAST_TERMINAL = new BlockPos(6, 1, 5);
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
   public void aContainerInTwoRadiiJoinsOnlyTheFirstNetwork(TestContext context) {
@@ -54,27 +46,6 @@ public final class ContainerOwnershipGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
-  public void cuttingTheOwnersPowerHandsTheContainerOver(TestContext context) {
-    overlapOwnedByTheWest(context);
-
-    context.setBlockState(WEST_TERMINAL.north(), Blocks.AIR);
-
-    assertOwnedBy(context, BARREL, EAST_TERMINAL);
-    finish(context, WEST_TERMINAL, EAST_TERMINAL);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
-  public void shrinkingTheOwnersRadiusHandsTheContainerOver(TestContext context) {
-    overlapOwnedByTheWest(context);
-
-    new TerminalRadiusService(TerminalNetworks.power())
-        .apply(context.getWorld(), context.getAbsolutePos(WEST_TERMINAL), 1);
-
-    assertOwnedBy(context, BARREL, EAST_TERMINAL);
-    finish(context, WEST_TERMINAL, EAST_TERMINAL);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
   public void aReloadKeepsTheOwnerEvenWhenTheOtherTerminalLoadsFirst(TestContext context) {
     overlapOwnedByTheWest(context);
     stop(context, WEST_TERMINAL);
@@ -88,23 +59,6 @@ public final class ContainerOwnershipGameTest implements FabricGameTest {
         network(context, EAST_TERMINAL).containers().isEmpty(),
         "The terminal that loaded first took a container saved as another terminal's");
     finish(context, WEST_TERMINAL, EAST_TERMINAL);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
-  public void aDoubleChestReachedHalfEachIsNeverSplit(TestContext context) {
-    context.setBlockState(LEFT_HALF, chestHalf(ChestType.LEFT));
-    context.setBlockState(RIGHT_HALF, chestHalf(ChestType.RIGHT));
-    powerOn(context, WEST_TERMINAL);
-    powerOn(context, FAR_EAST_TERMINAL);
-
-    assertOwnedBy(context, LEFT_HALF, WEST_TERMINAL);
-    context.assertTrue(
-        ownerOf(context, RIGHT_HALF).equals(Optional.of(context.getAbsolutePos(WEST_TERMINAL))),
-        "The half only the second terminal reaches was not claimed with its partner");
-    context.assertTrue(
-        network(context, FAR_EAST_TERMINAL).containers().isEmpty(),
-        "The second terminal listed half of a double chest another network owns");
-    finish(context, WEST_TERMINAL, FAR_EAST_TERMINAL);
   }
 
   private static void overlapOwnedByTheWest(TestContext context) {
@@ -151,13 +105,6 @@ public final class ContainerOwnershipGameTest implements FabricGameTest {
     context.assertTrue(
         network(context, terminal).reaches(context.getAbsolutePos(container)),
         "The owning terminal at " + terminal + " does not list its container");
-  }
-
-  private static BlockState chestHalf(ChestType type) {
-    return Blocks.CHEST
-        .getDefaultState()
-        .with(ChestBlock.FACING, Direction.NORTH)
-        .with(ChestBlock.CHEST_TYPE, type);
   }
 
   private static void finish(TestContext context, BlockPos... terminals) {

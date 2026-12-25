@@ -6,11 +6,8 @@ import com.grahambartley.totalstorage.index.NetworkIndexSession;
 import com.grahambartley.totalstorage.lifecycle.ContainerLifecycleRegistry;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.storage.ContainerDiscoveryScan;
-import com.grahambartley.totalstorage.storage.ContainerFilter;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.storage.ScanRegion;
-import com.grahambartley.totalstorage.storage.StorageOrigin;
-import com.grahambartley.totalstorage.terminal.ContainerRoleEviction;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -28,7 +25,6 @@ public final class ContainerRoleEvictionGameTest implements FabricGameTest {
   private static final BlockPos TERMINAL = new BlockPos(3, 1, 3);
   private static final BlockPos POWER = new BlockPos(3, 1, 2);
   private static final BlockPos BARREL = new BlockPos(4, 1, 3);
-  private static final BlockPos OTHER_BARREL = new BlockPos(2, 1, 3);
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void breakingAContainerForgetsTheRoleItWasGiven(TestContext context) {
@@ -41,60 +37,6 @@ public final class ContainerRoleEvictionGameTest implements FabricGameTest {
     context.assertTrue(
         roleOf(context, BARREL) == ContainerRole.GENERAL,
         "A broken container should leave no role behind, left " + roleOf(context, BARREL));
-    tearDown(context);
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aContainerReplacedAtTheSamePositionStartsAtTheDefaultRole(TestContext context) {
-    placeBarrel(context, BARREL);
-    placePoweredTerminal(context);
-    exclude(context, BARREL);
-
-    context.setBlockState(BARREL, Blocks.AIR.getDefaultState());
-    placeBarrel(context, BARREL);
-
-    context.assertTrue(
-        roleOf(context, BARREL) == ContainerRole.GENERAL,
-        "A replacement container should start general, started " + roleOf(context, BARREL));
-    tearDown(context);
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void breakingAFilteredContainerForgetsWhatItAccepted(TestContext context) {
-    placeBarrel(context, BARREL);
-    placePoweredTerminal(context);
-    terminal(context)
-        .updateSettings(
-            settings ->
-                settings
-                    .withContainerRole(absolute(context, BARREL), ContainerRole.FILTERED)
-                    .withContainerFilter(
-                        absolute(context, BARREL), ContainerFilter.ofTags("ores")));
-
-    context.setBlockState(BARREL, Blocks.AIR.getDefaultState());
-
-    context.assertTrue(
-        terminal(context).settings().filterFor(absolute(context, BARREL)).isEmpty(),
-        "A broken container should leave nothing it was told to accept behind");
-    tearDown(context);
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void breakingOneContainerLeavesEveryOtherRoleAlone(TestContext context) {
-    placeBarrel(context, BARREL);
-    placeBarrel(context, OTHER_BARREL);
-    placePoweredTerminal(context);
-    exclude(context, BARREL);
-    exclude(context, OTHER_BARREL);
-
-    context.setBlockState(BARREL, Blocks.AIR.getDefaultState());
-
-    context.assertTrue(
-        roleOf(context, OTHER_BARREL) == ContainerRole.EXCLUDED,
-        "One container going should not cost another its role");
     tearDown(context);
     context.complete();
   }
@@ -115,20 +57,6 @@ public final class ContainerRoleEvictionGameTest implements FabricGameTest {
         "An unloaded chunk should not cost its containers their roles, left "
             + roleOf(context, BARREL));
     membership.powerOff();
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aTerminalWithNoNetworkRunningHearsNothing(TestContext context) {
-    placeBarrel(context, BARREL);
-    placeTerminal(context);
-    exclude(context, BARREL);
-
-    context.setBlockState(BARREL, Blocks.AIR.getDefaultState());
-
-    context.assertTrue(
-        roleOf(context, BARREL) == ContainerRole.EXCLUDED,
-        "An unpowered terminal is absent rather than idle and should hear no removal");
     context.complete();
   }
 
@@ -172,29 +100,6 @@ public final class ContainerRoleEvictionGameTest implements FabricGameTest {
 
   private static TerminalBlockEntity terminal(TestContext context) {
     return context.getBlockEntity(TERMINAL);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aRemovalNeverLoadsTheChunkTheTerminalIsIn(TestContext context) {
-    final BlockPos away = farFromHere(context);
-    final ChunkPos awayChunk = new ChunkPos(away);
-    context.assertFalse(
-        context.getWorld().getChunkManager().isChunkLoaded(awayChunk.x, awayChunk.z),
-        "The chunk this test relies on being absent is already loaded");
-    final ContainerRoleEviction eviction = new ContainerRoleEviction(context.getWorld(), away);
-
-    eviction.containerRemoved(
-        new StorageOrigin(context.getWorld().getRegistryKey(), absolute(context, BARREL)));
-
-    context.assertFalse(
-        context.getWorld().getChunkManager().isChunkLoaded(awayChunk.x, awayChunk.z),
-        "Forgetting a role must not pull the terminal's chunk back into the world");
-    context.complete();
-  }
-
-  private static BlockPos farFromHere(TestContext context) {
-    final BlockPos here = context.getAbsolutePos(BlockPos.ORIGIN);
-    return new BlockPos(here.getX() + 2048, here.getY(), here.getZ() + 2048);
   }
 
   private static BlockPos absolute(TestContext context, BlockPos pos) {

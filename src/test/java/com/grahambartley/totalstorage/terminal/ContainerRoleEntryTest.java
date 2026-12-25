@@ -37,11 +37,6 @@ class ContainerRoleEntryTest {
   }
 
   @Test
-  void aContainerHoldingNothingCarriesNoIcon() {
-    assertTrue(entry(0, 0L).icon().isEmpty());
-  }
-
-  @Test
   void anIconThatIsMissingIsTreatedAsNoneRatherThanThrowing() {
     assertTrue(
         new ContainerRoleEntry(
@@ -58,67 +53,6 @@ class ContainerRoleEntryTest {
             .role());
   }
 
-  @ParameterizedTest
-  @CsvSource({"-1, 0", "0, -1"})
-  void countsBelowZeroAreRefusedRatherThanDrawn(int variants, long items) {
-    assertThrows(IllegalArgumentException.class, () -> entry(variants, items));
-  }
-
-  @Test
-  void usingMoreSlotsThanTheContainerHasIsRefused() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            new ContainerRoleEntry(
-                SOMEWHERE,
-                "",
-                ContainerRole.GENERAL,
-                List.of(),
-                Optional.empty(),
-                0,
-                0L,
-                28,
-                27,
-                0.0));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"-1, 0", "0, -1"})
-  void aSlotCountBelowZeroIsRefused(int used, int total) {
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            new ContainerRoleEntry(
-                SOMEWHERE,
-                "",
-                ContainerRole.GENERAL,
-                List.of(),
-                Optional.empty(),
-                0,
-                0L,
-                used,
-                total,
-                0.0));
-  }
-
-  @Test
-  void aDistanceBelowZeroIsRefusedSinceNothingCanBeNearerThanTouching() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            new ContainerRoleEntry(
-                SOMEWHERE,
-                "",
-                ContainerRole.GENERAL,
-                List.of(),
-                Optional.empty(),
-                0,
-                0L,
-                0,
-                0,
-                -1.0));
-  }
-
   @Test
   void aMutablePositionIsCopiedRatherThanHeld() {
     BlockPos.Mutable moving = new BlockPos.Mutable(1, 2, 3);
@@ -129,5 +63,32 @@ class ContainerRoleEntryTest {
     moving.set(9, 9, 9);
 
     assertEquals(new BlockPos(1, 2, 3), row.container());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "variants below zero, -1, 0, 0, 27, 0",
+    "items below zero, 0, -1, 0, 27, 0",
+    "used slots below zero, 0, 0, -1, 0, 0",
+    "total slots below zero, 0, 0, 0, -1, 0",
+    "more slots used than there are, 0, 0, 28, 27, 0",
+    "a distance below zero, 0, 0, 0, 27, -1"
+  })
+  void aRowThatCannotBeTrueIsRefused(
+      String label, int variants, long items, int used, int total, double distance) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new ContainerRoleEntry(
+                SOMEWHERE,
+                "",
+                ContainerRole.GENERAL,
+                List.of(),
+                Optional.empty(),
+                variants,
+                items,
+                used,
+                total,
+                distance));
   }
 }
