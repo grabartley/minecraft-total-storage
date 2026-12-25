@@ -2,12 +2,20 @@ package com.grahambartley.totalstorage.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.totalstorage.lock.LockedSlots;
-import net.minecraft.item.Item;
+import com.grahambartley.totalstorage.MinecraftBootstrap;
+import com.grahambartley.totalstorage.operation.WithdrawDestination;
+import io.netty.buffer.Unpooled;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.minecraft.item.Items;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Registries;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ExtendWith(MinecraftBootstrap.class)
 class WithdrawRequestPayloadTest {
   @ParameterizedTest
   @ValueSource(ints = {Integer.MAX_VALUE, 100_000})
@@ -28,7 +36,16 @@ class WithdrawRequestPayloadTest {
   }
 
   @Test
-  void theCeilingIsWhatThePlayersOwnSlotsCouldEverHold() {
-    assertEquals(LockedSlots.SLOT_COUNT * Item.MAX_MAX_COUNT, WithdrawRequestPayload.MAX_AMOUNT);
+  void everythingARequestNamedSurvivesTheWireUnchanged() {
+    RegistryByteBuf buffer =
+        new RegistryByteBuf(Unpooled.buffer(), DynamicRegistryManager.of(Registries.REGISTRIES));
+    WithdrawRequestPayload sent =
+        new WithdrawRequestPayload(
+            7, ItemVariant.of(Items.DIAMOND), 32, WithdrawDestination.INVENTORY);
+
+    WithdrawRequestPayload.CODEC.encode(buffer, sent);
+
+    assertEquals(sent, WithdrawRequestPayload.CODEC.decode(buffer));
+    assertEquals(0, buffer.readableBytes());
   }
 }

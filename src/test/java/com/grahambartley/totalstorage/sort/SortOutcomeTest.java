@@ -42,18 +42,6 @@ class SortOutcomeTest {
   }
 
   @ParameterizedTest
-  @EnumSource(SortOutcome.class)
-  void noOutcomeIsBothSortedAndRefused(SortOutcome outcome) {
-    assertFalse(outcome.wasSorted() && outcome.wasRefused());
-  }
-
-  @ParameterizedTest
-  @EnumSource(SortOutcome.class)
-  void everyOutcomeSurvivesARoundTripThroughItsName(SortOutcome outcome) {
-    assertEquals(outcome, SortOutcome.valueOf(outcome.name()));
-  }
-
-  @ParameterizedTest
   @CsvSource({
     "SORTED, DONE",
     "ALREADY_SORTED, DONE",

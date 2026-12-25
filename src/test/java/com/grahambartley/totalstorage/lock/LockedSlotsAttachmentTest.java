@@ -1,15 +1,28 @@
 package com.grahambartley.totalstorage.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.google.gson.JsonElement;
+import com.grahambartley.totalstorage.MinecraftBootstrap;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+@ExtendWith(MinecraftBootstrap.class)
 class LockedSlotsAttachmentTest {
   private static List<LockedSlots> roundTripCases() {
     return List.of(
@@ -77,5 +90,43 @@ class LockedSlotsAttachmentTest {
         LockedSlotsAttachment.CODEC.encodeStart(JsonOps.INSTANCE, LockedSlots.empty()).getOrThrow();
 
     assertTrue(LockedSlotsAttachment.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow().isEmpty());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"3, LOCKED, true", "0, LOCKED, true", "35, LOCKED, true", "7, UNLOCKED, false"})
+  void aToggleSwitchesTheLockOnThatSlotOnly(int slot, LockToggleOutcome outcome, boolean locked) {
+    PlayerEntity player = playerWithLocks(LockedSlots.of(List.of(2, 7)));
+
+    assertEquals(outcome, LockedSlotsAttachment.toggle(player, slot));
+
+    LockedSlots before = LockedSlots.of(List.of(2, 7));
+    verify(player)
+        .setAttached(LockedSlotsAttachment.TYPE, locked ? before.with(slot) : before.without(slot));
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {-1, 36, 40, Integer.MIN_VALUE, Integer.MAX_VALUE})
+  void aSlotOutsideTheInventoryIsRejectedAndLeavesTheLocksAlone(int slot) {
+    PlayerEntity player = playerWithLocks(LockedSlots.of(List.of(2, 7)));
+
+    assertEquals(LockToggleOutcome.REJECTED, LockedSlotsAttachment.toggle(player, slot));
+
+    verify(player, never()).setAttached(any(), any());
+  }
+
+  @Test
+  void locksAreSentToTheirOwnerOnly() {
+    ServerPlayerEntity owner = mock(ServerPlayerEntity.class);
+    ServerPlayerEntity bystander = mock(ServerPlayerEntity.class);
+
+    assertTrue(LockedSlotsAttachment.SYNC_PREDICATE.test(owner, owner));
+    assertFalse(LockedSlotsAttachment.SYNC_PREDICATE.test(owner, bystander));
+  }
+
+  private static PlayerEntity playerWithLocks(LockedSlots locks) {
+    PlayerEntity player = mock(PlayerEntity.class);
+    when(player.getAttachedOrElse(LockedSlotsAttachment.TYPE, LockedSlots.empty()))
+        .thenReturn(locks);
+    return player;
   }
 }

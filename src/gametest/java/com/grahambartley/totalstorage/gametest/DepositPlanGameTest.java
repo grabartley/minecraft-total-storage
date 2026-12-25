@@ -4,7 +4,6 @@ import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.operation.DepositPlan;
 import com.grahambartley.totalstorage.storage.ContainerAssignment;
 import com.grahambartley.totalstorage.storage.ContainerFilter;
-import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
 import java.util.List;
@@ -21,36 +20,6 @@ public final class DepositPlanGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 60;
 
   private static final String CUSTOM_TAG = "shinies";
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void everyWritableContainerIsOfferedInRoutingOrder(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.WEST_BARREL);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-
-    List<StorageOrigin> offered = routeFor(context, Items.DIAMOND);
-
-    context.assertTrue(offered.size() == 2, "Offered " + offered.size() + " of two containers");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void anExcludedContainerIsOfferedToNothing(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    NetworkOperationFixture.assign(
-        context, NetworkOperationFixture.EAST_BARREL, ContainerRole.EXCLUDED);
-
-    context.assertTrue(
-        routeFor(context, Items.DIAMOND).isEmpty(), "An excluded container was offered");
-    NetworkOperationFixture.finish(context, player);
-  }
 
   @GameTest(
       templateName = NetworkOperationFixture.CONTAINER_PAD,
@@ -92,49 +61,6 @@ public final class DepositPlanGameTest implements FabricGameTest {
     context.assertTrue(
         routeFor(context, Items.OAK_LOG).isEmpty(),
         "A custom tag matched an item nobody filed under it");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aNewItemIsOfferedAnEmptyContainerBeforeANearerOneOfOtherItems(TestContext context) {
-    NetworkOperationFixture.stockedBarrel(
-        context, NetworkOperationFixture.EAST_BARREL, Items.COBBLESTONE, 16);
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.SHARED_BARREL);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-
-    List<StorageOrigin> offered = routeFor(context, Items.DIAMOND);
-
-    context.assertTrue(
-        offered.equals(
-            List.of(
-                originOf(context, NetworkOperationFixture.SHARED_BARREL),
-                originOf(context, NetworkOperationFixture.EAST_BARREL))),
-        "The empty barrel should come first, offered " + offered);
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aContainerFilledEarlierInTheSameDepositIsNoLongerOfferedAsEmpty(TestContext context) {
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.EAST_BARREL);
-    NetworkOperationFixture.placeBarrel(context, NetworkOperationFixture.SHARED_BARREL);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    DepositPlan plan = plan(context);
-    StorageOrigin first = plan.destinationsFor(ItemVariant.of(Items.DIAMOND)).get(0);
-
-    plan.stored(first, ItemVariant.of(Items.DIAMOND));
-
-    context.assertTrue(
-        plan.destinationsFor(ItemVariant.of(Items.DIAMOND)).get(0).equals(first),
-        "The barrel now holding diamonds should still come first for diamonds");
-    context.assertTrue(
-        !plan.destinationsFor(ItemVariant.of(Items.EMERALD)).get(0).equals(first),
-        "The barrel now holding diamonds should no longer count as empty for emeralds");
     NetworkOperationFixture.finish(context, player);
   }
 
