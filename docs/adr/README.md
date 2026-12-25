@@ -59,6 +59,7 @@ The engineering standards for every mod in this family are the [shared mod stand
 | [0049](0049-one-container-card-two-ways-in.md) | One container card, two ways in |
 | [0050](0050-client-tests-run-inside-fabrics-class-loader.md) | Client tests run inside Fabric's class loader |
 | [0051](0051-settings-live-on-the-shared-config-module.md) | Settings live on the shared config module |
+| [0052](0052-a-key-yields-to-a-more-specific-one.md) | A key yields to a more specific one |
 
 ## Writing A New Record
 
