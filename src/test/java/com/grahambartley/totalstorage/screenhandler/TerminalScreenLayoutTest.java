@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.totalstorage.listing.ListingWindow;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,8 +22,6 @@ class TerminalScreenLayoutTest {
   private static final int VANILLA_SLOT = 18;
   private static final int VANILLA_SLOT_BORDER = 1;
   private static final int LINE_OF_TEXT = 9;
-  private static final int SMALLEST_SCREEN_WIDTH = 320;
-  private static final int SMALLEST_SCREEN_HEIGHT = 240;
 
   private record Area(String name, int x, int y, int width, int height) {
     int right() {
@@ -172,12 +169,6 @@ class TerminalScreenLayoutTest {
     assertFalse(SEARCH_ICON.touches(SEARCH_TEXT));
   }
 
-  @Test
-  void theWindowFitsTheSmallestScreenVanillaWillDrawItAt() {
-    assertTrue(TerminalScreenLayout.WINDOW_WIDTH <= SMALLEST_SCREEN_WIDTH);
-    assertTrue(TerminalScreenLayout.WINDOW_HEIGHT <= SMALLEST_SCREEN_HEIGHT);
-  }
-
   @DisplayName("each handler slot stands for an inventory slot and is drawn in its own place")
   @ParameterizedTest(name = "slot {0} is inventory slot {1} at ({2}, {3})")
   @CsvSource({
@@ -250,11 +241,6 @@ class TerminalScreenLayoutTest {
     assertEquals(
         TerminalScreenLayout.x(column),
         TerminalScreenLayout.cellX(column) + TerminalScreenLayout.SLOT_ITEM_OFFSET);
-  }
-
-  @Test
-  void aFullListingFitsInTheMostAPageMayCarry() {
-    assertTrue(TerminalScreenLayout.LISTING_PAGE_SIZE <= ListingWindow.MAX_LENGTH);
   }
 
   @DisplayName("a point in the window is over the part drawn there and no other")

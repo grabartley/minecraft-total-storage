@@ -15,6 +15,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 @ExtendWith(MinecraftBootstrap.class)
@@ -42,6 +43,18 @@ class NetworkTagTransferTest {
     assertEquals(1, result.imported());
     assertEquals(
         Set.of("minecraft:stone"), placed.settings().tags().byId("castle").orElseThrow().items());
+  }
+
+  @ParameterizedTest(name = "{0} keeps the tag the terminal already had: {1}")
+  @CsvSource({"MERGE, true", "REPLACE, false"})
+  void onlyMergingKeepsTheTagsTheTerminalAlreadyHad(TagSetImportMode mode, boolean kept) {
+    placed.configure(settings -> settings.withTags(settings.tags().withCustomTag("harbour")));
+    SecondTerminal.placedBy(placed.owner(), placed, CASTLE);
+
+    copyAs(owner, mode);
+
+    assertTrue(placed.settings().tags().byId("castle").isPresent());
+    assertEquals(kept, placed.settings().tags().byId("harbour").isPresent());
   }
 
   @ParameterizedTest

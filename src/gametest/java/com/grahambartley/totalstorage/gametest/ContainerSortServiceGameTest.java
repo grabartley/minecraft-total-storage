@@ -177,4 +177,86 @@ public final class ContainerSortServiceGameTest implements FabricGameTest {
     }
     context.complete();
   }
+
+  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void sortingABarrelWorksTheSameAsAChest(TestContext context) {
+    assertGathersCobblestone(context, Blocks.BARREL);
+  }
+
+  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void sortingAPlacedShulkerBoxWorksTheSameAsAChest(TestContext context) {
+    assertGathersCobblestone(context, Blocks.SHULKER_BOX);
+  }
+
+  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void sortingThePlayerInventoryGathersItsPartStacks(TestContext context) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    Inventory inventory = player.getInventory();
+    inventory.setStack(12, new ItemStack(Items.COBBLESTONE, 20));
+    inventory.setStack(20, new ItemStack(Items.COBBLESTONE, 30));
+
+    SortOutcome outcome = sorting.sort(player, player.currentScreenHandler.syncId);
+
+    context.assertTrue(outcome.wasSorted(), "An inventory should sort but reported " + outcome);
+    context.assertEquals(
+        inventory.getStack(FIRST_MAIN_SLOT).getCount(), 50, "Both part stacks should merge");
+    context.assertEquals(totalIn(inventory), 50, "Nothing should be lost or invented");
+    finish(context, player);
+  }
+
+  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void everyLockedSlotSurvivesASortOfAFullInventory(TestContext context) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    LockedSlotsAttachment.set(player, LockedSlots.of(List.of(12, 17, 31)));
+    Inventory inventory = player.getInventory();
+    for (int slot = 0; slot < LockedSlots.SLOT_COUNT; slot++) {
+      inventory.setStack(slot, new ItemStack(Items.COBBLESTONE, slot + 1));
+    }
+    List<ItemStack> lockedBefore =
+        List.of(
+            inventory.getStack(12).copy(),
+            inventory.getStack(17).copy(),
+            inventory.getStack(31).copy());
+    int before = totalIn(inventory);
+
+    sorting.sort(player, player.currentScreenHandler.syncId);
+
+    context.assertTrue(
+        ItemStack.areEqual(inventory.getStack(12), lockedBefore.get(0))
+            && ItemStack.areEqual(inventory.getStack(17), lockedBefore.get(1))
+            && ItemStack.areEqual(inventory.getStack(31), lockedBefore.get(2)),
+        "Every locked slot must hold exactly what it held before");
+    context.assertEquals(totalIn(inventory), before, "Sorting must conserve every item");
+    finish(context, player);
+  }
+
+  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aStacksizeLimitedItemIsSplitAcrossSlotsRatherThanOverfilled(TestContext context) {
+    ServerPlayerEntity player = openContainer(context, Blocks.CHEST);
+    Inventory chest = context.getBlockEntity(CONTAINER);
+    chest.setStack(0, new ItemStack(Items.ENDER_PEARL, 10));
+    chest.setStack(4, new ItemStack(Items.ENDER_PEARL, 10));
+
+    sorting.sort(player, player.currentScreenHandler.syncId);
+
+    context.assertEquals(chest.getStack(0).getCount(), 16, "Ender pearls stack to sixteen");
+    context.assertEquals(chest.getStack(1).getCount(), 4, "The remainder goes in the next slot");
+    context.assertEquals(totalIn(chest), 20, "Nothing should be lost or invented");
+    finish(context, player);
+  }
+
+  private void assertGathersCobblestone(TestContext context, Block block) {
+    ServerPlayerEntity player = openContainer(context, block);
+    Inventory container = context.getBlockEntity(CONTAINER);
+    container.setStack(2, new ItemStack(Items.COBBLESTONE, 20));
+    container.setStack(7, new ItemStack(Items.COBBLESTONE, 30));
+
+    SortOutcome outcome = sorting.sort(player, player.currentScreenHandler.syncId);
+
+    context.assertTrue(
+        outcome.wasSorted(), block.getName().getString() + " should sort but reported " + outcome);
+    context.assertEquals(container.getStack(0).getCount(), 50, "Both part stacks should merge");
+    context.assertEquals(totalIn(container), 50, "Nothing should be lost or invented");
+    finish(context, player);
+  }
 }

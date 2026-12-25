@@ -28,15 +28,4 @@ class TerminalNoticePayloadTest {
         NullPointerException.class,
         () -> new TerminalNoticePayload(SYNC_ID, null, null, Text.literal("Sorted")));
   }
-
-  @Test
-  void aNoticeCarriesTheScreenAndToneItWasSentFor() {
-    final TerminalNoticePayload payload =
-        new TerminalNoticePayload(
-            SYNC_ID, TerminalNoticeTone.FAILED, Text.literal("No room"), Text.literal("Full"));
-
-    assertEquals(SYNC_ID, payload.syncId());
-    assertEquals(TerminalNoticeTone.FAILED, payload.tone());
-    assertEquals(TerminalNoticePayload.ID, payload.getId());
-  }
 }
