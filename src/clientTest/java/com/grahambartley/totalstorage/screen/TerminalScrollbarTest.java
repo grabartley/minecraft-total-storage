@@ -106,6 +106,14 @@ class TerminalScrollbarTest {
     assertThrows(IllegalArgumentException.class, () -> new TerminalScrollbar(scroll, trackHeight));
   }
 
+  @ParameterizedTest(name = "{0} rows")
+  @ValueSource(ints = {6, 50, 500})
+  void aThumbGivenItsOwnHeightKeepsItHoweverLongTheListingIs(int rows) {
+    scroll.fit(rows * COLUMNS);
+
+    assertEquals(15, new TerminalScrollbar(scroll, TRACK, 15).thumbHeight());
+  }
+
   @ParameterizedTest(name = "{0} rows of {1} visible fills {2} of the track")
   @CsvSource({"10, 5, 50", "20, 5, 25", "50, 5, 10", "100000, 1, 6"})
   void theThumbMeasuresTheShareOfTheListingOnScreenAndStaysBigEnoughToGrab(

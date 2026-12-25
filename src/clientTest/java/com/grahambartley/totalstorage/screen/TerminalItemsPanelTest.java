@@ -117,9 +117,4 @@ class TerminalItemsPanelTest {
 
     assertFalse(panel.grabScrollbar(TerminalScreenLayout.SCROLLBAR_Y + 10));
   }
-
-  @Test
-  void theScrollerIsTheFixedSizeCreativeThumb() {
-    assertEquals(TerminalChrome.SCROLLER_HEIGHT, showing(live(500)).scrollbar().thumbHeight());
-  }
 }
