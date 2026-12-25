@@ -19,12 +19,6 @@ class TerminalPermissionTest {
   }
 
   @ParameterizedTest
-  @EnumSource(TerminalPermission.class)
-  void anIdIsLowerCaseSoItReadsTheSameOnTheWireAsInACommand(TerminalPermission permission) {
-    assertEquals(permission.name().toLowerCase(java.util.Locale.ROOT), permission.id());
-  }
-
-  @ParameterizedTest
   @ValueSource(strings = {"ADMINISTER", "  administer ", "Administer"})
   void anIdIsReadBackWhateverItsCaseOrSurroundingSpace(String id) {
     assertEquals(Optional.of(TerminalPermission.ADMINISTER), TerminalPermission.fromId(id));

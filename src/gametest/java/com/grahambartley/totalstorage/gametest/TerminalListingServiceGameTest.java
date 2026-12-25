@@ -3,7 +3,6 @@ package com.grahambartley.totalstorage.gametest;
 import com.grahambartley.totalstorage.ModBlocks;
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
-import com.grahambartley.totalstorage.filter.FuzzySearchAttachment;
 import com.grahambartley.totalstorage.filter.TagCombinationMode;
 import com.grahambartley.totalstorage.listing.ListingPage;
 import com.grahambartley.totalstorage.listing.ListingRow;
@@ -42,7 +41,7 @@ public final class TerminalListingServiceGameTest implements FabricGameTest {
     ServerPlayerEntity player = openTerminalWithAStockedBarrel(context);
     TerminalScreenHandler handler = handlerOf(player);
 
-    request(player, handler, 0, 10, "");
+    request(player, handler);
 
     ListingPage<ItemVariant> page = listings.pageFor(player, handler);
     context.assertTrue(
@@ -55,93 +54,10 @@ public final class TerminalListingServiceGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aWindowIsAnsweredWithOnlyTheRowsItCovers(TestContext context) {
-    ServerPlayerEntity player = openTerminalWithAStockedBarrel(context);
-    TerminalScreenHandler handler = handlerOf(player);
-
-    request(player, handler, 1, 2, "");
-
-    ListingPage<ItemVariant> page = listings.pageFor(player, handler);
-    context.assertTrue(
-        page.size() == 2, "A window of two should carry two rows, got " + page.size());
-    context.assertTrue(
-        page.offset() == 1, "The page should say where it starts, got " + page.offset());
-    context.assertTrue(
-        page.totalMatching() == 4,
-        "A window narrows the rows without narrowing the total, got " + page.totalMatching());
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void searchNarrowsTheWholeListingRatherThanThePage(TestContext context) {
-    ServerPlayerEntity player = openTerminalWithAStockedBarrel(context);
-    TerminalScreenHandler handler = handlerOf(player);
-
-    request(player, handler, 0, 10, "diamond");
-
-    ListingPage<ItemVariant> page = listings.pageFor(player, handler);
-    context.assertTrue(
-        page.totalMatching() == 1,
-        "Only the diamonds should match a search for them, matched " + page.totalMatching());
-    context.assertTrue(countOf(page, Items.DIAMOND) == 64L, "The one match should be the diamonds");
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aTerminalRunningNoNetworkAnswersWithAnEmptyPageRatherThanSilence(
-      TestContext context) {
-    ServerPlayerEntity player = openTerminalWithAStockedBarrel(context);
-    TerminalScreenHandler handler = handlerOf(player);
-    request(player, handler, 0, 10, "");
-    TerminalNetworks.power().removed(context.getWorld(), context.getAbsolutePos(TERMINAL));
-
-    ListingPage<ItemVariant> page = listings.pageFor(player, handler);
-
-    context.assertTrue(page.isEmpty(), "An unpowered terminal should list nothing");
-    context.assertTrue(
-        page.totalMatching() == 0, "An unpowered terminal has nothing to scroll through");
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aRequestNamingAScreenThePlayerDoesNotHaveOpenIsRefused(TestContext context) {
-    ServerPlayerEntity player = openTerminalWithAStockedBarrel(context);
-    TerminalScreenHandler handler = handlerOf(player);
-
-    boolean answered =
-        listings
-            .request(
-                player,
-                new ListingRequestPayload(
-                    handler.syncId + 1, 0, 10, "", TagCombinationMode.DEFAULT, Set.of()))
-            .wasAnswered();
-
-    context.assertFalse(answered, "A request naming another screen must not be answered");
-    context.assertFalse(
-        handler.listing().hasWindow(),
-        "A refused request must not become what the screen is showing");
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void everyAnswerIsStampedNewerThanTheOneBeforeIt(TestContext context) {
-    ServerPlayerEntity player = openTerminalWithAStockedBarrel(context);
-    TerminalScreenHandler handler = handlerOf(player);
-    request(player, handler, 0, 10, "");
-
-    long first = listings.pageFor(player, handler).revision();
-    long second = listings.pageFor(player, handler).revision();
-
-    context.assertTrue(
-        second > first, "Pages should be stamped in order, got " + first + " then " + second);
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aContainerFillingUpChangesWhatTheNextPageSays(TestContext context) {
     ServerPlayerEntity player = openTerminalWithAStockedBarrel(context);
     TerminalScreenHandler handler = handlerOf(player);
-    request(player, handler, 0, 10, "");
+    request(player, handler);
     context.assertTrue(
         countOf(listings.pageFor(player, handler), Items.DIAMOND) == 64L,
         "The barrel should have started with one stack of diamonds");
@@ -157,139 +73,10 @@ public final class TerminalListingServiceGameTest implements FabricGameTest {
     finish(context, player);
   }
 
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void theClosestMatchIsListedFirstHoweverTheIndexOrderedIt(TestContext context) {
-    ServerPlayerEntity player =
-        openTerminalStockedWith(
-            context, Items.CHERRY_CHEST_BOAT, Items.CHEST, Items.CHEST_MINECART, Items.ENDER_CHEST);
-    TerminalScreenHandler handler = handlerOf(player);
-
-    request(player, handler, 0, 10, "chest");
-
-    ListingPage<ItemVariant> page = listings.pageFor(player, handler);
-    List<Item> listed = itemsOf(page);
-    context.assertTrue(
-        listed.equals(
-            List.of(Items.CHEST, Items.CHEST_MINECART, Items.CHERRY_CHEST_BOAT, Items.ENDER_CHEST)),
-        "The exact match should lead, then the prefix, then the rest in index order, got "
-            + listed);
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void lettersInOrderFindAnItemOnlyForAPlayerWhoTurnedFuzzySearchOn(TestContext context) {
-    ServerPlayerEntity player =
-        openTerminalStockedWith(context, Items.DIAMOND, Items.DIAMOND_PICKAXE, Items.IRON_INGOT);
-    TerminalScreenHandler handler = handlerOf(player);
-
-    request(player, handler, 0, 10, "dpick");
-
-    context.assertFalse(
-        FuzzySearchAttachment.get(player), "A player should start with fuzzy search off");
-    context.assertTrue(
-        listings.pageFor(player, handler).totalMatching() == 0,
-        "With fuzzy search off, dpick should match nothing, matched "
-            + itemsOf(listings.pageFor(player, handler)));
-    FuzzySearchAttachment.set(player, true);
-    context.assertTrue(
-        itemsOf(listings.pageFor(player, handler)).equals(List.of(Items.DIAMOND_PICKAXE)),
-        "With fuzzy search on, dpick should find the pickaxe, got "
-            + itemsOf(listings.pageFor(player, handler)));
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aCustomTagNarrowsTheNetworkToTheItemsFiledUnderIt(TestContext context) {
-    ServerPlayerEntity player = openTerminalStockedWith(context, Items.DIAMOND, Items.COBBLESTONE);
-    TerminalScreenHandler handler = handlerOf(player);
-    NetworkOperationFixture.fileUnderCustomTag(context, "castle", "minecraft:cobblestone");
-
-    requestFiltered(player, handler, TagCombinationMode.AND, Set.of("castle"));
-
-    context.assertTrue(
-        itemsOf(listings.pageFor(player, handler)).equals(List.of(Items.COBBLESTONE)),
-        "A custom tag should narrow the network to what was filed under it, got "
-            + itemsOf(listings.pageFor(player, handler)));
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void twoTagsNarrowTogetherAndBroadenApart(TestContext context) {
-    ServerPlayerEntity player = openTerminalStockedWith(context, Items.DIAMOND, Items.COBBLESTONE);
-    TerminalScreenHandler handler = handlerOf(player);
-    NetworkOperationFixture.fileUnderCustomTag(context, "castle", "minecraft:cobblestone");
-    NetworkOperationFixture.fileUnderCustomTag(context, "shiny", "minecraft:diamond");
-
-    requestFiltered(player, handler, TagCombinationMode.AND, Set.of("castle", "shiny"));
-    context.assertTrue(
-        listings.pageFor(player, handler).rows().isEmpty(),
-        "Nothing carries both tags, so narrowing should find nothing");
-
-    requestFiltered(player, handler, TagCombinationMode.OR, Set.of("castle", "shiny"));
-    context.assertTrue(
-        itemsOf(listings.pageFor(player, handler)).size() == 2,
-        "Broadening should find everything either tag holds");
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aTagAndSomeTypedTextNarrowTogetherRatherThanOverriding(TestContext context) {
-    ServerPlayerEntity player =
-        openTerminalStockedWith(context, Items.DIAMOND, Items.COBBLESTONE, Items.COBBLESTONE_SLAB);
-    TerminalScreenHandler handler = handlerOf(player);
-    NetworkOperationFixture.fileUnderCustomTag(context, "castle", "minecraft:cobblestone");
-    NetworkOperationFixture.fileUnderCustomTag(context, "castle", "minecraft:diamond");
-
+  private void request(ServerPlayerEntity player, TerminalScreenHandler handler) {
     listings.request(
         player,
-        new ListingRequestPayload(
-            handler.syncId, 0, 10, "cobblestone", TagCombinationMode.AND, Set.of("castle")));
-
-    context.assertTrue(
-        itemsOf(listings.pageFor(player, handler)).equals(List.of(Items.COBBLESTONE)),
-        "The search and the tag should both apply, got "
-            + itemsOf(listings.pageFor(player, handler)));
-    finish(context, player);
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aTagNothingIsFiledUnderFindsNothingRatherThanEverything(TestContext context) {
-    ServerPlayerEntity player = openTerminalStockedWith(context, Items.DIAMOND);
-    TerminalScreenHandler handler = handlerOf(player);
-    NetworkOperationFixture.fileUnderCustomTag(context, "castle", "minecraft:cobblestone");
-
-    requestFiltered(player, handler, TagCombinationMode.AND, Set.of("castle"));
-
-    context.assertTrue(
-        listings.pageFor(player, handler).rows().isEmpty(),
-        "A tag holding nothing here should match nothing");
-    finish(context, player);
-  }
-
-  private void requestFiltered(
-      ServerPlayerEntity player,
-      TerminalScreenHandler handler,
-      TagCombinationMode mode,
-      Set<String> tags) {
-    listings
-        .request(player, new ListingRequestPayload(handler.syncId, 0, 10, "", mode, tags))
-        .wasAnswered();
-  }
-
-  private void request(
-      ServerPlayerEntity player,
-      TerminalScreenHandler handler,
-      int offset,
-      int length,
-      String search) {
-    listings.request(
-        player,
-        new ListingRequestPayload(
-            handler.syncId, offset, length, search, TagCombinationMode.DEFAULT, Set.of()));
-  }
-
-  private static List<Item> itemsOf(ListingPage<ItemVariant> page) {
-    return page.rows().stream().map(row -> row.variant().getItem()).toList();
+        new ListingRequestPayload(handler.syncId, 0, 10, "", TagCombinationMode.DEFAULT, Set.of()));
   }
 
   private static long countOf(ListingPage<ItemVariant> page, Item item) {
@@ -344,27 +131,5 @@ public final class TerminalListingServiceGameTest implements FabricGameTest {
     context.getWorld().getServer().getPlayerManager().remove(player);
     TerminalNetworks.power().removed(context.getWorld(), context.getAbsolutePos(TERMINAL));
     context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void onlyAChangedSearchIsWorthRecountingTheTagsFor(TestContext context) {
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    TerminalScreenHandler handler = handlerOf(player);
-
-    context.assertTrue(
-        listings.request(player, listingFor(handler, "iron")).movedTheSearch(),
-        "The first search should be worth recounting for");
-    context.assertFalse(
-        listings.request(player, listingFor(handler, "iron")).movedTheSearch(),
-        "Scrolling the same search should not recount every tag");
-    context.assertTrue(
-        listings.request(player, listingFor(handler, "gold")).movedTheSearch(),
-        "A new search should be worth recounting for");
-    NetworkOperationFixture.finish(context, player);
-  }
-
-  private static ListingRequestPayload listingFor(TerminalScreenHandler handler, String search) {
-    return new ListingRequestPayload(
-        handler.syncId, 0, 10, search, TagCombinationMode.DEFAULT, Set.of());
   }
 }

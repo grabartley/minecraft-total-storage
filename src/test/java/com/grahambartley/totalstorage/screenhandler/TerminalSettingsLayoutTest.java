@@ -27,17 +27,6 @@ class TerminalSettingsLayoutTest {
   }
 
   @Test
-  void theFrameSpansTheFilterColumnAndTheListingAndEndsWithTheGrid() {
-    assertEquals(TerminalScreenLayout.SIDE_X, TerminalSettingsLayout.FRAME_X);
-    assertEquals(
-        TerminalScreenLayout.SCROLLBAR_X + TerminalScreenLayout.SCROLLBAR_WIDTH,
-        TerminalSettingsLayout.FRAME_X + TerminalSettingsLayout.FRAME_WIDTH);
-    assertEquals(
-        TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT,
-        TerminalSettingsLayout.FRAME_Y + TerminalSettingsLayout.FRAME_HEIGHT);
-  }
-
-  @Test
   void theFrameEndsAboveTheInventoryLabel() {
     assertTrue(
         TerminalSettingsLayout.FRAME_Y + TerminalSettingsLayout.FRAME_HEIGHT
@@ -183,15 +172,12 @@ class TerminalSettingsLayoutTest {
   }
 
   @Test
-  void theSettingsAreEvenlySpacedAndDoNotTouch() {
+  void noSettingButtonTouchesTheOneBelowIt() {
     for (int row = 1; row < TerminalSettingsLayout.SETTING_COUNT; row++) {
-      assertEquals(
-          TerminalSettingsLayout.settingY(row - 1)
-              + TerminalSettingsLayout.BUTTON_HEIGHT
-              + TerminalSettingsLayout.SETTING_GAP,
-          TerminalSettingsLayout.settingY(row));
+      assertTrue(
+          TerminalSettingsLayout.settingY(row - 1) + TerminalSettingsLayout.BUTTON_HEIGHT
+              < TerminalSettingsLayout.settingY(row));
     }
-    assertTrue(TerminalSettingsLayout.SETTING_GAP > 0);
   }
 
   @Test

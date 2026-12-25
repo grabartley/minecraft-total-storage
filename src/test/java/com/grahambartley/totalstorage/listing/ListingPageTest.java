@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,20 @@ class ListingPageTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> new ListingPage<>(-1L, ListingStatus.LIVE, 0, 0, ROWS));
+  }
+
+  @Test
+  void aPageRefusesMoreRowsThanItMayCarry() {
+    List<ListingRow<String>> full =
+        Collections.nCopies(ListingWindow.MAX_LENGTH, new ListingRow<>("a", 1L, 1));
+    List<ListingRow<String>> tooMany =
+        Collections.nCopies(ListingWindow.MAX_LENGTH + 1, new ListingRow<>("a", 1L, 1));
+
+    assertEquals(
+        ListingWindow.MAX_LENGTH, new ListingPage<>(1L, ListingStatus.LIVE, 0, 0, full).size());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new ListingPage<>(1L, ListingStatus.LIVE, 0, 0, tooMany));
   }
 
   @Test

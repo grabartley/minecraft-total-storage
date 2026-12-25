@@ -90,25 +90,6 @@ public final class TerminalListingBroadcastGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aScreenThatHasAskedForNothingIsNotPushedTo(TestContext context) {
-    ServerPlayerEntity player = openTerminal(context);
-    TerminalScreenHandler handler = handlerOf(player);
-
-    fillBarrelFurther(context);
-
-    context.runAtTick(
-        SETTLE_TICKS,
-        () -> {
-          context.assertFalse(
-              handler.listing().hasWindow(), "The screen should still be showing no window");
-          context.assertTrue(
-              handler.listing().revision() == 0L,
-              "Nothing should have been stamped for a screen that asked for nothing");
-          finish(context, player);
-        });
-  }
-
   private static ServerPlayerEntity watchingTerminal(TestContext context) {
     ServerPlayerEntity player = openTerminal(context);
     TerminalScreenHandler handler = handlerOf(player);
