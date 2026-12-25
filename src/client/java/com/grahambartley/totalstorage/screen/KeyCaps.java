@@ -1,6 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
-import com.grahambartley.totalstorage.lock.LockedSlotBadge;
+import com.grahambartley.totalstorage.lock.LockedSlotOverlay;
 import java.util.List;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -28,7 +28,7 @@ public final class KeyCaps {
     return switch (part) {
       case HintLine.Key key -> keyWidth(textRenderer.getWidth(key.label()));
       case HintLine.Words words -> textRenderer.getWidth(words.text());
-      case HintLine.LockBadge badge -> LockedSlotBadge.WIDTH;
+      case HintLine.LockBadge badge -> LockedSlotOverlay.BADGE_WIDTH;
     };
   }
 
@@ -85,7 +85,8 @@ public final class KeyCaps {
                 VanillaPalette.opaque(wordsColour),
                 shadowedWords);
         case HintLine.LockBadge badge ->
-            LockedSlotBadge.drawFlat(context, left, y + (HEIGHT - LockedSlotBadge.HEIGHT) / 2);
+            LockedSlotOverlay.drawFlatBadge(
+                context, left, y + (HEIGHT - LockedSlotOverlay.BADGE_HEIGHT) / 2);
       }
       left += partWidth(textRenderer, part);
     }

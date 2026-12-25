@@ -10,7 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.grahambartley.totalstorage.lock.LockedSlotBadge;
+import com.grahambartley.totalstorage.lock.LockedSlotOverlay;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.font.TextRenderer;
@@ -74,7 +74,7 @@ class KeyCapsTest {
     return Stream.of(
         Arguments.of("a key", SHIFT, keyWidthOf("Shift")),
         Arguments.of("words", DROP, "drop".length() * GLYPH_WIDTH),
-        Arguments.of("a lock badge", BADGE, LockedSlotBadge.WIDTH));
+        Arguments.of("a lock badge", BADGE, LockedSlotOverlay.BADGE_WIDTH));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -177,9 +177,9 @@ class KeyCapsTest {
         .drawGuiTexture(
             TerminalSprite.LOCKED_SLOT.id(),
             LEFT,
-            TOP + (KeyCaps.HEIGHT - LockedSlotBadge.HEIGHT) / 2,
-            LockedSlotBadge.WIDTH,
-            LockedSlotBadge.HEIGHT);
+            TOP + (KeyCaps.HEIGHT - LockedSlotOverlay.BADGE_HEIGHT) / 2,
+            LockedSlotOverlay.BADGE_WIDTH,
+            LockedSlotOverlay.BADGE_HEIGHT);
     verify(context, never())
         .drawText(any(), any(Text.class), anyInt(), anyInt(), anyInt(), anyBoolean());
   }
