@@ -36,16 +36,6 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
 
   private final WithdrawService withdrawals = new WithdrawService();
 
-  @BeforeBatch(batchId = BATCH)
-  public void keepQuickStackInsideTheStage(ServerWorld world) {
-    ServerSettings.change(world, TotalStorageConfig.QUICK_STACK_RADIUS, WITHIN_THE_STAGE);
-  }
-
-  @AfterBatch(batchId = BATCH)
-  public void restoreQuickStackRadius(ServerWorld world) {
-    ServerSettings.restore(world, TotalStorageConfig.QUICK_STACK_RADIUS);
-  }
-
   private final QuickStackService quickStacks = new QuickStackService();
 
   @GameTest(
@@ -254,6 +244,33 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
     NetworkOperationFixture.finish(context, first, second);
   }
 
+  @GameTest(
+      templateName = NetworkOperationFixture.CONTAINER_PAD,
+      batchId = BATCH,
+      tickLimit = TICK_LIMIT)
+  public void aForgedRequestForMoreThanTheNetworkHoldsGrantsOnlyWhatExists(TestContext context) {
+    NetworkOperationFixture.stockedBarrel(context, NetworkOperationFixture.EAST_BARREL, TRACKED, 9);
+    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
+    long before = NetworkOperationFixture.countInWorld(context, TRACKED, player);
+
+    WithdrawOutcome outcome = take(player, STACK, WithdrawDestination.CURSOR);
+
+    context.assertTrue(
+        outcome.moved() == 9L, "Nine existed and the request moved " + outcome.moved());
+    NetworkOperationFixture.assertConserved(context, before, TRACKED, player);
+    NetworkOperationFixture.finish(context, player);
+  }
+
+  @BeforeBatch(batchId = BATCH)
+  public void keepQuickStackInsideTheStage(ServerWorld world) {
+    ServerSettings.change(world, TotalStorageConfig.QUICK_STACK_RADIUS, WITHIN_THE_STAGE);
+  }
+
+  @AfterBatch(batchId = BATCH)
+  public void restoreQuickStackRadius(ServerWorld world) {
+    ServerSettings.restore(world, TotalStorageConfig.QUICK_STACK_RADIUS);
+  }
+
   private WithdrawOutcome take(
       ServerPlayerEntity player, int amount, WithdrawDestination destination) {
     return withdrawals.withdraw(
@@ -273,22 +290,5 @@ public final class DuplicationSafetyGameTest implements FabricGameTest {
         .entry(ItemVariant.of(TRACKED))
         .map(NetworkIndexEntry::totalCount)
         .orElse(0L);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aForgedRequestForMoreThanTheNetworkHoldsGrantsOnlyWhatExists(TestContext context) {
-    NetworkOperationFixture.stockedBarrel(context, NetworkOperationFixture.EAST_BARREL, TRACKED, 9);
-    ServerPlayerEntity player = NetworkOperationFixture.openTerminal(context);
-    long before = NetworkOperationFixture.countInWorld(context, TRACKED, player);
-
-    WithdrawOutcome outcome = take(player, STACK, WithdrawDestination.CURSOR);
-
-    context.assertTrue(
-        outcome.moved() == 9L, "Nine existed and the request moved " + outcome.moved());
-    NetworkOperationFixture.assertConserved(context, before, TRACKED, player);
-    NetworkOperationFixture.finish(context, player);
   }
 }

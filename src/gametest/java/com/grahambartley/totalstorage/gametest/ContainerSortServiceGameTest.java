@@ -129,55 +129,6 @@ public final class ContainerSortServiceGameTest implements FabricGameTest {
     finish(context, player);
   }
 
-  private static ServerPlayerEntity openContainer(TestContext context, Block block) {
-    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    context.setBlockState(CONTAINER, block.getDefaultState());
-    BlockPos absolute = context.getAbsolutePos(CONTAINER);
-    NamedScreenHandlerFactory factory =
-        context.getBlockState(CONTAINER).createScreenHandlerFactory(context.getWorld(), absolute);
-    if (factory == null) {
-      throw new IllegalStateException("no screen for " + block.getName().getString());
-    }
-    player.openHandledScreen(factory);
-    return player;
-  }
-
-  private static int totalIn(Inventory inventory) {
-    int total = 0;
-    for (int slot = 0; slot < inventory.size(); slot++) {
-      total += inventory.getStack(slot).getCount();
-    }
-    return total;
-  }
-
-  private static List<ItemStack> snapshotOf(Inventory inventory) {
-    List<ItemStack> stacks = new ArrayList<>(inventory.size());
-    for (int slot = 0; slot < inventory.size(); slot++) {
-      stacks.add(inventory.getStack(slot).copy());
-    }
-    return stacks;
-  }
-
-  private static boolean matches(List<ItemStack> before, List<ItemStack> after) {
-    if (before.size() != after.size()) {
-      return false;
-    }
-    for (int slot = 0; slot < before.size(); slot++) {
-      if (!ItemStack.areEqual(before.get(slot), after.get(slot))) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  private static void finish(TestContext context, ServerPlayerEntity... players) {
-    for (final ServerPlayerEntity player : players) {
-      player.closeHandledScreen();
-      context.getWorld().getServer().getPlayerManager().remove(player);
-    }
-    context.complete();
-  }
-
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void sortingABarrelWorksTheSameAsAChest(TestContext context) {
     assertGathersCobblestone(context, Blocks.BARREL);
@@ -243,6 +194,55 @@ public final class ContainerSortServiceGameTest implements FabricGameTest {
     context.assertEquals(chest.getStack(1).getCount(), 4, "The remainder goes in the next slot");
     context.assertEquals(totalIn(chest), 20, "Nothing should be lost or invented");
     finish(context, player);
+  }
+
+  private static ServerPlayerEntity openContainer(TestContext context, Block block) {
+    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    context.setBlockState(CONTAINER, block.getDefaultState());
+    BlockPos absolute = context.getAbsolutePos(CONTAINER);
+    NamedScreenHandlerFactory factory =
+        context.getBlockState(CONTAINER).createScreenHandlerFactory(context.getWorld(), absolute);
+    if (factory == null) {
+      throw new IllegalStateException("no screen for " + block.getName().getString());
+    }
+    player.openHandledScreen(factory);
+    return player;
+  }
+
+  private static int totalIn(Inventory inventory) {
+    int total = 0;
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      total += inventory.getStack(slot).getCount();
+    }
+    return total;
+  }
+
+  private static List<ItemStack> snapshotOf(Inventory inventory) {
+    List<ItemStack> stacks = new ArrayList<>(inventory.size());
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      stacks.add(inventory.getStack(slot).copy());
+    }
+    return stacks;
+  }
+
+  private static boolean matches(List<ItemStack> before, List<ItemStack> after) {
+    if (before.size() != after.size()) {
+      return false;
+    }
+    for (int slot = 0; slot < before.size(); slot++) {
+      if (!ItemStack.areEqual(before.get(slot), after.get(slot))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static void finish(TestContext context, ServerPlayerEntity... players) {
+    for (final ServerPlayerEntity player : players) {
+      player.closeHandledScreen();
+      context.getWorld().getServer().getPlayerManager().remove(player);
+    }
+    context.complete();
   }
 
   private void assertGathersCobblestone(TestContext context, Block block) {

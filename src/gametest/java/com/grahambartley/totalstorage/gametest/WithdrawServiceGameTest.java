@@ -155,42 +155,6 @@ public final class WithdrawServiceGameTest implements FabricGameTest {
     NetworkOperationFixture.finish(context, player);
   }
 
-  private WithdrawOutcome take(
-      ServerPlayerEntity player, int amount, WithdrawDestination destination) {
-    final TerminalScreenHandler handler = NetworkOperationFixture.handlerOf(player);
-    return withdrawals.withdraw(
-        player,
-        new WithdrawRequestPayload(
-            handler.syncId, ItemVariant.of(Items.DIAMOND), amount, destination));
-  }
-
-  private static BarrelBlockEntity stocked(TestContext context, int diamonds) {
-    return NetworkOperationFixture.stockedBarrel(
-        context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, diamonds);
-  }
-
-  private static long cursorCount(ServerPlayerEntity player) {
-    final ItemStack cursor = player.currentScreenHandler.getCursorStack();
-    return cursor.isOf(Items.DIAMOND) ? cursor.getCount() : 0L;
-  }
-
-  private static void fillEverySlotExcept(ServerPlayerEntity player, int spare) {
-    for (int slot = LockedSlots.FIRST_SLOT; slot <= LockedSlots.LAST_SLOT; slot++) {
-      player
-          .getInventory()
-          .setStack(slot, slot == spare ? ItemStack.EMPTY : new ItemStack(Items.STONE, 64));
-    }
-  }
-
-  private static void assertConserved(
-      TestContext context, BarrelBlockEntity barrel, ServerPlayerEntity player, long started) {
-    final long now =
-        NetworkOperationFixture.countIn(barrel, Items.DIAMOND)
-            + NetworkOperationFixture.countCarried(player, Items.DIAMOND);
-    context.assertTrue(
-        now == started, "The world started with " + started + " diamonds and now holds " + now);
-  }
-
   @GameTest(
       templateName = NetworkOperationFixture.CONTAINER_PAD,
       batchId = BATCH,
@@ -284,5 +248,41 @@ public final class WithdrawServiceGameTest implements FabricGameTest {
     context.assertTrue(cursorCount(player) == 30L, "The pointer holds " + cursorCount(player));
     assertConserved(context, barrel, player, 30);
     NetworkOperationFixture.finish(context, player);
+  }
+
+  private WithdrawOutcome take(
+      ServerPlayerEntity player, int amount, WithdrawDestination destination) {
+    final TerminalScreenHandler handler = NetworkOperationFixture.handlerOf(player);
+    return withdrawals.withdraw(
+        player,
+        new WithdrawRequestPayload(
+            handler.syncId, ItemVariant.of(Items.DIAMOND), amount, destination));
+  }
+
+  private static BarrelBlockEntity stocked(TestContext context, int diamonds) {
+    return NetworkOperationFixture.stockedBarrel(
+        context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, diamonds);
+  }
+
+  private static long cursorCount(ServerPlayerEntity player) {
+    final ItemStack cursor = player.currentScreenHandler.getCursorStack();
+    return cursor.isOf(Items.DIAMOND) ? cursor.getCount() : 0L;
+  }
+
+  private static void fillEverySlotExcept(ServerPlayerEntity player, int spare) {
+    for (int slot = LockedSlots.FIRST_SLOT; slot <= LockedSlots.LAST_SLOT; slot++) {
+      player
+          .getInventory()
+          .setStack(slot, slot == spare ? ItemStack.EMPTY : new ItemStack(Items.STONE, 64));
+    }
+  }
+
+  private static void assertConserved(
+      TestContext context, BarrelBlockEntity barrel, ServerPlayerEntity player, long started) {
+    final long now =
+        NetworkOperationFixture.countIn(barrel, Items.DIAMOND)
+            + NetworkOperationFixture.countCarried(player, Items.DIAMOND);
+    context.assertTrue(
+        now == started, "The world started with " + started + " diamonds and now holds " + now);
   }
 }
