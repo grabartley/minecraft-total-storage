@@ -546,8 +546,7 @@ public class TerminalScreen extends HandledScreen<TerminalScreenHandler> {
     if (tab.isSettings()) {
       return super.keyPressed(keyCode, scanCode, modifiers);
     }
-    return switch (SearchKeyOutcome.of(
-        keyCode == GLFW.GLFW_KEY_ESCAPE, search.isFocused(), search.isSearching())) {
+    return switch (search.outcomeOf(keyCode)) {
       case CLEAR_SEARCH -> {
         search.clear();
         yield true;

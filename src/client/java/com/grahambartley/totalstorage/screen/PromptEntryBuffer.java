@@ -10,6 +10,10 @@ public final class PromptEntryBuffer {
     typed = initial == null ? "" : initial;
   }
 
+  public static boolean isSelectAllHeld(int modifiers) {
+    return (modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0;
+  }
+
   public String text() {
     return typed;
   }

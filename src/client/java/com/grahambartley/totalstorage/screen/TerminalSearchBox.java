@@ -7,8 +7,16 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.lwjgl.glfw.GLFW;
 
 public final class TerminalSearchBox {
+  public enum KeyOutcome {
+    CLEAR_SEARCH,
+    CLOSE_SCREEN,
+    TYPE,
+    PASS_THROUGH
+  }
+
   private static final Text HINT =
       TerminalScreenText.of("search.hint").formatted(Formatting.ITALIC);
 
@@ -57,6 +65,13 @@ public final class TerminalSearchBox {
 
   public void clear() {
     field.setText("");
+  }
+
+  public KeyOutcome outcomeOf(int keyCode) {
+    if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+      return isSearching() ? KeyOutcome.CLEAR_SEARCH : KeyOutcome.CLOSE_SCREEN;
+    }
+    return isFocused() ? KeyOutcome.TYPE : KeyOutcome.PASS_THROUGH;
   }
 
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {

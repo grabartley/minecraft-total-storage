@@ -272,7 +272,7 @@ public final class TerminalPrompts {
   }
 
   public boolean keyPressed(int keyCode, int modifiers, NetworkTagView tags) {
-    final boolean selectAllHeld = PromptModifiers.isSelectAllHeld(modifiers);
+    final boolean selectAllHeld = PromptEntryBuffer.isSelectAllHeld(modifiers);
     if (amount.isOpen()) {
       return handleAmountKey(amount.keyPressed(keyCode, selectAllHeld));
     }

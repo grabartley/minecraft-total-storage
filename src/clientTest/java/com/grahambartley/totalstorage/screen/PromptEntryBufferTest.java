@@ -101,6 +101,12 @@ class PromptEntryBufferTest {
   }
 
   @ParameterizedTest
+  @CsvSource({"2, true", "8, true", "3, true", "0, false", "1, false", "4, false"})
+  void selectAllIsHeldWithControlOrCommand(int modifiers, boolean held) {
+    assertEquals(held, PromptEntryBuffer.isSelectAllHeld(modifiers));
+  }
+
+  @ParameterizedTest
   @CsvSource({"12, HANDLED, true", "'', REFUSED, false"})
   void selectAllNeedsSomethingToSelect(String text, PromptKey outcome, boolean replacing) {
     final PromptEntryBuffer buffer = new PromptEntryBuffer(text);

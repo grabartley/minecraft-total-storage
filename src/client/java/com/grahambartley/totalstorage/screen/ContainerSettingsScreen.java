@@ -87,7 +87,7 @@ public class ContainerSettingsScreen extends HandledScreen<ContainerSettingsScre
 
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    return card.keyPressed(keyCode, PromptModifiers.isSelectAllHeld(modifiers));
+    return card.keyPressed(keyCode, PromptEntryBuffer.isSelectAllHeld(modifiers));
   }
 
   @Override
