@@ -33,11 +33,11 @@ The window is narrower and shorter, because a 162 pixel grid needs less room tha
 
 The sprite set shrank from thirty-two files to twenty-three. Naming a sprite for the chrome it draws rather than the widget that draws it collapsed a recessed row, a recessed scrollbar channel and a slot into one sprite, and deleted the bespoke hover and selection cells entirely in favour of vanilla's own highlight.
 
-"Looks vanilla" stopped being a matter of opinion. `VanillaPaletteTest` reads `generic_54.png` off the test classpath and fails if a palette constant drifts from the pixel vanilla paints there. `TerminalSpriteTest` nine-slices the shipped sprites using the border their own `.mcmeta` declares and compares the result to Minecraft's texture pixel for pixel, and fails if any sprite paints a colour outside the palette. A future change that quietly reintroduces a bespoke grey fails the build rather than a code review.
+"Looks vanilla" stopped being a matter of opinion. Every chrome colour has a named place in `generic_54.png` it was sampled from, listed in [`../terminal-gui-sprites.md`](../terminal-gui-sprites.md), so a reviewer can hold a sprite against Minecraft's own texture. The build does not make that comparison, so a bespoke grey has to be caught in review.
 
 One distinction is lost. A `Filtered` container's role chip was green where a `General` one was pale; both are now the label grey, because the palette holds no green that reads on a light panel and inventing one is the thing this decision forbids. The role is still written out in the chip, and the in-world outline still separates the two, so nothing becomes unreachable. The chip's colour now says only "the network may not write here".
 
-`VanillaPalette` carries two kinds of constant: the colours drawing code passes to `drawText`, and the chrome colours a sprite is allowed to contain. They are the same list because that is the point, and the conformance test binds to it.
+`VanillaPalette` carries two kinds of constant: the colours drawing code passes to `drawText`, and the chrome colours a sprite is allowed to contain. They are the same list because that is the point.
 
 The cost is that the terminal no longer announces itself as a machine. That was a real idea, and this trades it for the screen reading as part of the game. The accent is what is left of it, and it now marks state instead of identity.
 

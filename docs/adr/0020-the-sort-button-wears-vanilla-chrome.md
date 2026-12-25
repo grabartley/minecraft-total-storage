@@ -27,7 +27,7 @@ The button reads as part of whatever screen it lands in, including modded screen
 
 An implementation names a state and a rectangle and gets a finished button. There is no icon offset to keep in step with the state, so the held state's one pixel shift cannot drift out of alignment with the bevel that motivates it.
 
-This drawback is gone. It read: the mod maintains two palettes, nothing enforces the split, and nothing catches someone reaching for the wrong one. [ADR 0035](0035-the-terminal-wears-vanillas-chrome.md) put the terminal on this same vanilla chrome, so there is one palette rather than two, every sprite source declares it, and `TerminalSpriteTest` walks the whole shipped sprite tree and fails the build on any colour outside it. The sort button is held to the same rule as everything else, which is what this decision wanted in the first place.
+This drawback is gone. It read: the mod maintains two palettes, and someone can reach for the wrong one. [ADR 0035](0035-the-terminal-wears-vanillas-chrome.md) put the terminal on this same vanilla chrome, so there is one palette rather than two, and [`../terminal-gui-sprites.md`](../terminal-gui-sprites.md) lists it. The sort button is held to the same rule as everything else, which is what this decision wanted in the first place.
 
 Accepted drawback: the glyph exists twice, as `icon/sort` and again inside the four sort button sprites. If the sorting metaphor changes, both have to change. Keeping them in step is a review concern, not something the build checks.
 

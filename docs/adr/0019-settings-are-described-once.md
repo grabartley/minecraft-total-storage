@@ -25,7 +25,7 @@ Values typed at a command are refused, naming the range, rather than clamped. Va
 
 ## Consequences
 
-A setting added to the record and left out of `ConfigSettings` is absent from `list`, from `get`, from `set`, from tab completion, and from any future screen, all at once. That is a loud failure rather than a quiet one, and `ConfigSettingsTest` catches it by resetting every described setting on a fixture with every field moved and asserting the result is the defaults.
+A setting added to the record and left out of `ConfigSettings` is absent from `list`, from `get`, from `set`, from tab completion, and from any future screen, all at once. That is a loud failure rather than a quiet one.
 
 Accepted drawback: values arrive as strings and each setting parses its own. A per-setting Brigadier node would let `IntegerArgumentType.integer(min, max)` reject an out-of-range number during parsing, with the range shown in the client's red preview as it is typed. Here the number parses and the handler refuses it, so the operator finds out on submit rather than while typing. The trade is worth it: the error names the range either way, and the alternative is the six-edit problem above.
 

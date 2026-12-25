@@ -90,7 +90,7 @@ Every state differs from its neighbour by shape, not only by colour, so the scre
 
 ## Palette
 
-Every chrome colour is sampled from a Minecraft texture, and `VanillaPaletteTest` reads that texture off the test classpath and fails if a constant drifts from it.
+Every chrome colour is sampled from a Minecraft texture. The last column says where to sample it again.
 
 | Key | Hex | Role | Where vanilla paints it |
 |---|---|---|---|
@@ -137,4 +137,9 @@ python3 tools/gui_sprite.py scales <scratch>/sort.sprite.txt <scratch>/sort.png
 
 Use `slice` on anything nine-sliced before committing. A detail that sits in a stretched band smears, and this is where that shows up rather than in a screenshot.
 
-A sprite's `.png.mcmeta` declares its scaling. It is written by hand alongside the PNG and must agree with the table above. `TerminalSpriteTest` walks the whole shipped sprite tree, not just the catalogue, and fails the build if a sprite's metadata disagrees with its texture, if a sprite that is stretched to fit declares no scaling, if a marking sits in a band that tiles, or if any pixel anywhere is a colour that is not in the palette above.
+A sprite's `.png.mcmeta` declares its scaling. It is written by hand alongside the PNG and must agree with the table above. The build does not check a sprite, so check these by eye before committing one:
+
+- The size in its metadata is the size of its texture.
+- A sprite that is stretched to fit declares its scaling.
+- No marking sits in a band that tiles.
+- Every pixel is a colour from the palette above.

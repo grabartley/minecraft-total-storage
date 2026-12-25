@@ -68,10 +68,6 @@ public final class DepositPlanGameTest implements FabricGameTest {
     return DepositPlan.of(context.getWorld(), terminal(context), network(context));
   }
 
-  private static StorageOrigin originOf(TestContext context, BlockPos pos) {
-    return StorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
-  }
-
   private List<StorageOrigin> routeFor(TestContext context, net.minecraft.item.Item item) {
     return plan(context).destinationsFor(ItemVariant.of(item));
   }
