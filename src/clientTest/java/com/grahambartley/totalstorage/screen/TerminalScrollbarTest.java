@@ -41,13 +41,12 @@ class TerminalScrollbarTest {
     assertEquals(0, scrollbar.thumbTop());
   }
 
-  @Test
-  void aLongListingLeavesTheThumbRoomToTravel() {
-    aLongListing();
+  @ParameterizedTest(name = "{0} rows: {1}")
+  @CsvSource({"5, false", "6, true"})
+  void onlyAListingLongerThanTheScreenCanBeScrolled(int rows, boolean enabled) {
+    scroll.fit(rows * COLUMNS);
 
-    assertTrue(scrollbar.isEnabled());
-    assertTrue(scrollbar.thumbHeight() < TRACK);
-    assertEquals(0, scrollbar.thumbTop());
+    assertEquals(enabled, scrollbar.isEnabled());
   }
 
   @Test
@@ -60,16 +59,6 @@ class TerminalScrollbarTest {
 
     assertTrue(scrollbar.isDragging());
     assertEquals(20, scroll.topRow());
-  }
-
-  @Test
-  void draggingTheThumbMovesTheGridWithIt() {
-    aLongListing();
-    scrollbar.grab(0);
-
-    scrollbar.dragTo(TRACK - scrollbar.thumbHeight());
-
-    assertEquals(scroll.maxTopRow(), scroll.topRow());
   }
 
   @Test

@@ -2,13 +2,16 @@ package com.grahambartley.totalstorage.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.terminal.OwnedTerminal;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class TagSourcePromptTest {
   private static final OwnedTerminal FIRST = new OwnedTerminal(new BlockPos(1, 1, 1), 2);
@@ -76,34 +79,23 @@ class TagSourcePromptTest {
     assertFalse(prompt.isArmed(null));
   }
 
-  @Test
-  void aPointOutsideTheRowsNamesNoSource() {
-    final TagSourcePrompt prompt = new TagSourcePrompt();
-    prompt.open();
-    prompt.fit(BOTH);
-
-    assertNull(prompt.sourceAt(BOTH, TagPromptLayout.LIST.left() - 5, TagPromptLayout.LIST.top()));
+  static Stream<Arguments> points() {
+    final int inside = TagPromptLayout.LIST.left() + 1;
+    return Stream.of(
+        Arguments.of("the first row", BOTH, inside, 0, FIRST),
+        Arguments.of("the second row", BOTH, inside, 1, SECOND),
+        Arguments.of("beside the rows", BOTH, TagPromptLayout.LIST.left() - 5, 0, null),
+        Arguments.of("a row past the end of the list", List.of(FIRST), inside, 1, null));
   }
 
-  @Test
-  void theFirstRowNamesTheFirstSourceTheServerSent() {
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("points")
+  void aPointNamesTheSourceOnTheRowUnderItAndNothingElsewhere(
+      String what, List<OwnedTerminal> sources, int x, int row, OwnedTerminal expected) {
     final TagSourcePrompt prompt = new TagSourcePrompt();
     prompt.open();
-    prompt.fit(BOTH);
+    prompt.fit(sources);
 
-    assertEquals(
-        FIRST,
-        prompt.sourceAt(BOTH, TagPromptLayout.LIST.left() + 1, TagPromptLayout.LIST.rowY(0) + 1));
-  }
-
-  @Test
-  void aRowPastTheEndOfTheListNamesNoSource() {
-    final TagSourcePrompt prompt = new TagSourcePrompt();
-    prompt.open();
-    prompt.fit(List.of(FIRST));
-
-    assertNull(
-        prompt.sourceAt(
-            List.of(FIRST), TagPromptLayout.LIST.left() + 1, TagPromptLayout.LIST.rowY(1) + 1));
+    assertEquals(expected, prompt.sourceAt(sources, x, TagPromptLayout.LIST.rowY(row) + 1));
   }
 }

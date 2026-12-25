@@ -21,10 +21,22 @@ class TagNamePromptTest {
   }
 
   @Test
-  void aFreshPromptHasRefusedNothing() {
+  void aNewTagStartsWithNoNameAndNoRefusal() {
     prompt.openForNewTag();
 
+    assertFalse(prompt.isRenaming());
+    assertEquals("", prompt.renaming());
+    assertEquals("", prompt.name());
     assertEquals(TagNameOutcome.OK, prompt.refusal());
+  }
+
+  @Test
+  void renamingStartsFromTheNameTheTagAlreadyHas() {
+    prompt.openForRename("castle", "Castle");
+
+    assertTrue(prompt.isRenaming());
+    assertEquals("castle", prompt.renaming());
+    assertEquals("Castle", prompt.name());
   }
 
   @Test

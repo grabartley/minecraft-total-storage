@@ -2,7 +2,6 @@ package com.grahambartley.totalstorage.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -30,42 +29,37 @@ class LockedSlotStateTest {
   private static final int RIGHT_BUTTON = 1;
   private static final int MIDDLE_BUTTON = 2;
 
-  @Test
-  void altWithTheLeftButtonTogglesALock() {
-    assertTrue(LockedSlotState.isLockToggle(LEFT_BUTTON, true));
+  @ParameterizedTest(name = "button {0}, alt={1}: {2}")
+  @CsvSource({
+    LEFT_BUTTON + ", true, true",
+    LEFT_BUTTON + ", false, false",
+    RIGHT_BUTTON + ", true, false",
+    RIGHT_BUTTON + ", false, false",
+    MIDDLE_BUTTON + ", true, false",
+    MIDDLE_BUTTON + ", false, false",
+    "3, true, false",
+    "3, false, false",
+    "4, true, false",
+    "4, false, false"
+  })
+  void onlyAltWithTheLeftButtonTogglesALock(int button, boolean altDown, boolean toggles) {
+    assertEquals(toggles, LockedSlotState.isLockToggle(button, altDown));
   }
 
-  @Test
-  void aPlainLeftClickStillMovesItems() {
-    assertFalse(LockedSlotState.isLockToggle(LEFT_BUTTON, false));
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {RIGHT_BUTTON, MIDDLE_BUTTON, 3, 4})
-  void noOtherButtonTogglesALockEvenWithAltHeld(int button) {
-    assertFalse(LockedSlotState.isLockToggle(button, true));
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {RIGHT_BUTTON, MIDDLE_BUTTON, 3, 4})
-  void everyOtherButtonKeepsItsVanillaMeaning(int button) {
-    assertFalse(LockedSlotState.isLockToggle(button, false));
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {0, 8, 9, 35})
-  void aMainInventorySlotIsLockable(int index) {
-    Slot slot = new Slot(PLAYER_INVENTORY, index, 0, 0);
-
-    assertTrue(LockedSlotState.isLockable(slot));
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {36, 37, 38, 39, 40})
-  void armourAndOffhandSlotsAreNotLockable(int index) {
-    Slot slot = new Slot(PLAYER_INVENTORY, index, 0, 0);
-
-    assertFalse(LockedSlotState.isLockable(slot));
+  @ParameterizedTest(name = "slot {0}: {1}")
+  @CsvSource({
+    "0, true",
+    "8, true",
+    "9, true",
+    "35, true",
+    "36, false",
+    "37, false",
+    "38, false",
+    "39, false",
+    "40, false"
+  })
+  void onlyTheMainInventoryIsLockableAndNotArmourOrTheOffhand(int index, boolean lockable) {
+    assertEquals(lockable, LockedSlotState.isLockable(new Slot(PLAYER_INVENTORY, index, 0, 0)));
   }
 
   @ParameterizedTest

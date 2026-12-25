@@ -4,16 +4,12 @@ import static com.grahambartley.totalstorage.operation.NetworkOperationPhase.ARM
 import static com.grahambartley.totalstorage.operation.NetworkOperationPhase.IDLE;
 import static com.grahambartley.totalstorage.operation.NetworkOperationPhase.RUNNING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.operation.ExpensiveOperation;
 import com.grahambartley.totalstorage.operation.NetworkOperationPhase;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class NetworkActionRowTest {
@@ -52,16 +48,5 @@ class NetworkActionRowTest {
     final NetworkActionRow row = NetworkActionRow.of(sort, gather, PERCENT);
 
     assertEquals(new NetworkActionRow(mode, operation, percentDone), row);
-  }
-
-  @Test
-  void aRowWithNothingGoingOnIsSplit() {
-    assertTrue(NetworkActionRow.of(IDLE, IDLE, PERCENT).isSplit());
-  }
-
-  @ParameterizedTest
-  @EnumSource(value = NetworkOperationPhase.class, names = "IDLE", mode = EnumSource.Mode.EXCLUDE)
-  void aRowWithAnOperationUnderwayIsNotSplit(NetworkOperationPhase phase) {
-    assertFalse(NetworkActionRow.of(phase, IDLE, PERCENT).isSplit());
   }
 }

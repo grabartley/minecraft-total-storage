@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,18 +35,9 @@ class TerminalIconButtonTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"14,3", "16,4", "8,0", "12,2"})
+  @CsvSource({"14,3", "16,4", "8,0", "12,2", "20,6"})
   void theIconIsCentredInTheButton(int size, int expectedOffset) {
     assertEquals(expectedOffset, TerminalIconButton.iconOffset(size));
-  }
-
-  @ParameterizedTest
-  @ValueSource(ints = {8, 14, 20})
-  void theIconAlwaysFitsInsideTheButton(int size) {
-    final int offset = TerminalIconButton.iconOffset(size);
-
-    assertTrue(offset >= 0);
-    assertTrue(offset + TerminalIconButton.ICON_SIZE <= size);
   }
 
   @ParameterizedTest

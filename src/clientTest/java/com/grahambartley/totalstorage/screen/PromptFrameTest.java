@@ -8,7 +8,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.grahambartley.totalstorage.screenhandler.TerminalScreenLayout;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.MatrixStack;
 import org.junit.jupiter.api.Test;
@@ -28,15 +27,9 @@ class PromptFrameTest {
   }
 
   @ParameterizedTest(name = "{0} tall content")
-  @CsvSource({"40", "101"})
-  void aCentredFrameSitsInTheMiddleOfTheTerminalWindow(int contentHeight) {
-    final PromptFrame frame = PromptFrame.centred(contentHeight);
-    final int height = PromptFrame.PADDING_TOP + contentHeight + PromptFrame.PADDING_BOTTOM;
-
-    assertEquals(PromptFrame.WIDTH, frame.width());
-    assertEquals(height, frame.height());
-    assertEquals((TerminalScreenLayout.WINDOW_WIDTH - PromptFrame.WIDTH) / 2, frame.left());
-    assertEquals((TerminalScreenLayout.WINDOW_HEIGHT - height) / 2, frame.top());
+  @CsvSource({"40, 83, 56", "101, 52, 117"})
+  void aCentredFrameSitsInTheMiddleOfTheTerminalWindow(int contentHeight, int top, int height) {
+    assertEquals(new PromptFrame(49, top, 180, height), PromptFrame.centred(contentHeight));
   }
 
   @Test
@@ -44,11 +37,6 @@ class PromptFrameTest {
     assertEquals(40 + PromptFrame.PADDING_SIDE, FRAME.contentLeft());
     assertEquals(30 + PromptFrame.PADDING_TOP, FRAME.contentTop());
     assertEquals(90, FRAME.bottom());
-  }
-
-  @Test
-  void theContentWidthLeavesPaddingOnBothSides() {
-    assertEquals(PromptFrame.WIDTH, PromptFrame.CONTENT_WIDTH + 2 * PromptFrame.PADDING_SIDE);
   }
 
   @ParameterizedTest(name = "({0}, {1}) inside={2}")

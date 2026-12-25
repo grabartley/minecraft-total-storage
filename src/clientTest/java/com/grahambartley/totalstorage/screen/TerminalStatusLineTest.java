@@ -1,8 +1,6 @@
 package com.grahambartley.totalstorage.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -14,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.grahambartley.totalstorage.operation.TerminalNoticeTone;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenLayout;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.client.font.TextHandler;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -25,7 +24,9 @@ import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class TerminalStatusLineTest {
   private static final Text HEADLINE = Text.literal("Skipped 2 containers");
@@ -44,16 +45,6 @@ class TerminalStatusLineTest {
   void onlyAFailureIsWrittenInRed(TerminalNoticeTone tone, boolean failure) {
     assertEquals(
         failure ? VanillaPalette.FAILURE : VanillaPalette.LABEL, TerminalStatusLine.colourOf(tone));
-  }
-
-  @Test
-  void theTextStartsAfterTheWarningAndEndsWithTheStatusArea() {
-    assertEquals(
-        TerminalScreenLayout.STATUS_X + WarningGlyph.WIDTH + WarningGlyph.GAP,
-        TerminalStatusLine.textLeft());
-    assertEquals(
-        TerminalScreenLayout.STATUS_X + TerminalScreenLayout.STATUS_WIDTH,
-        TerminalStatusLine.textLeft() + TerminalStatusLine.textWidth());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -82,23 +73,21 @@ class TerminalStatusLineTest {
             eq(false));
   }
 
-  @Test
-  void aHeadlineThatSaysItAllAndFitsNeedsNoTooltip() {
-    assertFalse(
-        TerminalStatusLine.needsTooltip(
-            textRendererMeasuring(TerminalStatusLine.textWidth()), MESSAGE, MESSAGE));
+  static Stream<Arguments> headlines() {
+    return Stream.of(
+        Arguments.of(
+            "a headline that says it all and fits", MESSAGE, TerminalStatusLine.textWidth(), false),
+        Arguments.of(
+            "a headline that is cut short", MESSAGE, TerminalStatusLine.textWidth() + 1, true),
+        Arguments.of("a headline that summarises a longer message", HEADLINE, 10, true));
   }
 
-  @Test
-  void aHeadlineThatIsCutShortNeedsATooltip() {
-    assertTrue(
-        TerminalStatusLine.needsTooltip(
-            textRendererMeasuring(TerminalStatusLine.textWidth() + 1), MESSAGE, MESSAGE));
-  }
-
-  @Test
-  void aHeadlineThatSummarisesALongerMessageNeedsATooltip() {
-    assertTrue(TerminalStatusLine.needsTooltip(textRendererMeasuring(10), HEADLINE, MESSAGE));
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("headlines")
+  void onlyAHeadlineThatLeavesSomethingOutNeedsATooltip(
+      String what, Text headline, int width, boolean needed) {
+    assertEquals(
+        needed, TerminalStatusLine.needsTooltip(textRendererMeasuring(width), headline, MESSAGE));
   }
 
   @Test

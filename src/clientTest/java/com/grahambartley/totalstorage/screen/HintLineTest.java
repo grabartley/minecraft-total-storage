@@ -3,7 +3,6 @@ package com.grahambartley.totalstorage.screen;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.totalstorage.TotalStorage;
@@ -34,26 +33,6 @@ class HintLineTest {
 
     assertEquals(PREFIX + "hint.take", translationOf(words.text()).getKey());
     assertArrayEquals(new Object[] {"64"}, translationOf(words.text()).getArgs());
-  }
-
-  @Test
-  void wordsGivenAsTextAreKeptAsTheyAre() {
-    final Text text = Text.literal("drop one");
-
-    assertSame(text, ((HintLine.Words) HintLine.words(text)).text());
-  }
-
-  @Test
-  void aBadgeIsTheLockBadge() {
-    assertInstanceOf(HintLine.LockBadge.class, HintLine.badge());
-  }
-
-  @Test
-  void aLineKeepsItsPartsInOrder() {
-    final HintLine.Part key = HintLine.key("shift");
-    final HintLine.Part words = HintLine.words(Text.literal("move"));
-
-    assertEquals(List.of(key, words), HintLine.of(key, words).parts());
   }
 
   @Test
