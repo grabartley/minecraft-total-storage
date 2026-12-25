@@ -1,7 +1,12 @@
 package com.grahambartley.totalstorage.screen;
 
+import com.grahambartley.shared.controls.Condition;
+import com.grahambartley.shared.controls.client.Conditions;
+import com.grahambartley.shared.controls.client.Controls;
 import com.grahambartley.totalstorage.TotalStorage;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
@@ -16,9 +21,9 @@ public final class ModKeyBindings {
   private ModKeyBindings() {}
 
   public static void register() {
-    depositAll = bind("deposit_all", GLFW.GLFW_KEY_R);
-    quickStack = bind("quick_stack", GLFW.GLFW_KEY_V);
-    sort = bind("sort", GLFW.GLFW_KEY_B);
+    depositAll = bind("deposit_all", GLFW.GLFW_KEY_R, Conditions.screen(TerminalScreen.class));
+    quickStack = bind("quick_stack", GLFW.GLFW_KEY_V, inWorldOr(InventoryScreen.class));
+    sort = bind("sort", GLFW.GLFW_KEY_B, inWorldOr(HandledScreen.class));
   }
 
   public static KeyBinding quickStack() {
@@ -41,9 +46,14 @@ public final class ModKeyBindings {
     return sort != null && sort.matchesKey(keyCode, scanCode);
   }
 
-  private static KeyBinding bind(String name, int key) {
-    return KeyBindingHelper.registerKeyBinding(
+  private static Condition inWorldOr(Class<? extends Screen> screen) {
+    return Conditions.anyOf(Conditions.inWorld(), Conditions.screen(screen));
+  }
+
+  private static KeyBinding bind(String name, int key, Condition condition) {
+    return Controls.register(
         new KeyBinding(
-            "key." + TotalStorage.MOD_ID + "." + name, InputUtil.Type.KEYSYM, key, CATEGORY));
+            "key." + TotalStorage.MOD_ID + "." + name, InputUtil.Type.KEYSYM, key, CATEGORY),
+        condition);
   }
 }
