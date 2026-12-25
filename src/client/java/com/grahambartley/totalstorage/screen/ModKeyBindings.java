@@ -22,8 +22,8 @@ public final class ModKeyBindings {
 
   public static void register() {
     depositAll = bind("deposit_all", GLFW.GLFW_KEY_R, Conditions.screen(TerminalScreen.class));
-    quickStack = bind("quick_stack", GLFW.GLFW_KEY_V, inWorldOr(InventoryScreen.class));
-    sort = bind("sort", GLFW.GLFW_KEY_B, inWorldOr(HandledScreen.class));
+    quickStack = bindInWorldAnd("quick_stack", GLFW.GLFW_KEY_V, InventoryScreen.class);
+    sort = bindInWorldAnd("sort", GLFW.GLFW_KEY_B, HandledScreen.class);
   }
 
   public static KeyBinding quickStack() {
@@ -46,8 +46,11 @@ public final class ModKeyBindings {
     return sort != null && sort.matchesKey(keyCode, scanCode);
   }
 
-  private static Condition inWorldOr(Class<? extends Screen> screen) {
-    return Conditions.anyOf(Conditions.inWorld(), Conditions.screen(screen));
+  private static KeyBinding bindInWorldAnd(String name, int key, Class<? extends Screen> screen) {
+    final Condition inScreen = Conditions.screen(screen);
+    final KeyBinding binding = bind(name, key, Conditions.anyOf(Conditions.inWorld(), inScreen));
+    Controls.alsoWhen(binding, inScreen);
+    return binding;
   }
 
   private static KeyBinding bind(String name, int key, Condition condition) {

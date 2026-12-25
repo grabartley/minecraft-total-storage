@@ -649,7 +649,7 @@ Every screen the mod draws is a Minecraft screen. A player opens the terminal fr
 | COMPAT-4 | Recipe viewer integration covers every craftable the mod registers, in both viewers |
 | COMPAT-5 | Running both recipe viewers at once causes no conflict |
 | COMPAT-6 | Every declared dependency is genuinely used, correctly classified as required or optional, and documented for players |
-| COMPAT-7 | Deposit all, quick stack and sort each work in their own screens when another mod uses the same key in the world. In the world, the other mod's key gets the press (ADR 0052) |
+| COMPAT-7 | Deposit all, quick stack and sort each work in their own screens when another mod uses the same key in the world or in every screen. In the world, a key that another mod registers through the shared `controls` module for the world gets the press before quick stack or sort (ADR 0052) |
 
 ---
 

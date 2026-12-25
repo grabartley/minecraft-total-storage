@@ -7,9 +7,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import com.grahambartley.shared.controls.Condition;
 import com.grahambartley.shared.controls.client.Conditions;
 import com.grahambartley.shared.controls.client.Controls;
 import com.grahambartley.totalstorage.MinecraftBootstrap;
+import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ChatScreen;
@@ -23,6 +25,7 @@ import net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -38,6 +41,7 @@ class ModKeyBindingsTest {
 
   private static MockedStatic<MinecraftClient> running;
   private static KeyBinding worldPower;
+  private static KeyBinding anyScreenTalk;
 
   private enum Place {
     WORLD(null),
@@ -57,29 +61,44 @@ class ModKeyBindingsTest {
     }
   }
 
-  private enum WorldKey {
-    QUICK_STACK(GLFW.GLFW_KEY_V, ModKeyBindings::quickStack),
-    SORT(GLFW.GLFW_KEY_B, ModKeyBindings::sort);
+  private enum Action {
+    DEPOSIT_ALL(GLFW.GLFW_KEY_R, ModKeyBindings::isDepositAll),
+    QUICK_STACK(GLFW.GLFW_KEY_V, ModKeyBindings::isQuickStack),
+    SORT(GLFW.GLFW_KEY_B, ModKeyBindings::isSort);
 
     private final InputUtil.Key key;
+    private final BiPredicate<Integer, Integer> matches;
+
+    Action(int code, BiPredicate<Integer, Integer> matches) {
+      this.key = InputUtil.Type.KEYSYM.createFromCode(code);
+      this.matches = matches;
+    }
+
+    private boolean applies() {
+      return matches.test(key.getCode(), SCAN_CODE);
+    }
+  }
+
+  private enum WorldKey {
+    QUICK_STACK(Action.QUICK_STACK, ModKeyBindings::quickStack),
+    SORT(Action.SORT, ModKeyBindings::sort);
+
+    private final Action action;
     private final Supplier<KeyBinding> binding;
 
-    WorldKey(int code, Supplier<KeyBinding> binding) {
-      this.key = InputUtil.Type.KEYSYM.createFromCode(code);
+    WorldKey(Action action, Supplier<KeyBinding> binding) {
+      this.action = action;
       this.binding = binding;
     }
   }
 
   @BeforeAll
-  static void startTheClientWithAnotherModsWorldKey() {
+  static void startTheClientWithAnotherModsKeys() {
     running = mockStatic(MinecraftClient.class);
     running.when(MinecraftClient::getInstance).thenReturn(CLIENT);
     ModKeyBindings.register();
-    worldPower =
-        Controls.register(
-            new KeyBinding(
-                "key.another-mod.power", GLFW.GLFW_KEY_UNKNOWN, "key.categories.another-mod"),
-            Conditions.inWorld());
+    worldPower = anotherModsKey("power", Conditions.inWorld());
+    anyScreenTalk = anotherModsKey("talk", Conditions.screen(Screen.class));
   }
 
   @AfterAll
@@ -93,7 +112,9 @@ class ModKeyBindingsTest {
     CLIENT.player = mock(ClientPlayerEntity.class);
     when(CLIENT.player.getMainHandStack()).thenReturn(ItemStack.EMPTY);
     when(CLIENT.player.getOffHandStack()).thenReturn(ItemStack.EMPTY);
-    bindWorldPowerTo(InputUtil.UNKNOWN_KEY);
+    worldPower.setBoundKey(InputUtil.UNKNOWN_KEY);
+    anyScreenTalk.setBoundKey(InputUtil.UNKNOWN_KEY);
+    KeyBinding.updateKeysByCode();
     KeyBinding.unpressAll();
   }
 
@@ -109,34 +130,57 @@ class ModKeyBindingsTest {
       Place place, boolean depositAll, boolean quickStack, boolean sort) {
     CLIENT.currentScreen = place.open();
 
-    assertEquals(depositAll, ModKeyBindings.isDepositAll(GLFW.GLFW_KEY_R, SCAN_CODE));
-    assertEquals(quickStack, ModKeyBindings.isQuickStack(GLFW.GLFW_KEY_V, SCAN_CODE));
-    assertEquals(sort, ModKeyBindings.isSort(GLFW.GLFW_KEY_B, SCAN_CODE));
+    assertEquals(depositAll, Action.DEPOSIT_ALL.applies());
+    assertEquals(quickStack, Action.QUICK_STACK.applies());
+    assertEquals(sort, Action.SORT.applies());
   }
 
-  @ParameterizedTest(name = "{0}: deposit all {1}, quick stack {2}, sort {3}")
+  @ParameterizedTest(name = "{0} in {1}: {2}")
   @CsvSource({
-    "WORLD, false, false, false",
-    "TERMINAL, true, false, true",
-    "INVENTORY, false, true, true",
-    "CHEST, false, false, true"
+    "DEPOSIT_ALL, WORLD, false",
+    "DEPOSIT_ALL, TERMINAL, true",
+    "DEPOSIT_ALL, INVENTORY, false",
+    "DEPOSIT_ALL, CHEST, false",
+    "QUICK_STACK, WORLD, false",
+    "QUICK_STACK, TERMINAL, false",
+    "QUICK_STACK, INVENTORY, true",
+    "QUICK_STACK, CHEST, false",
+    "SORT, WORLD, false",
+    "SORT, TERMINAL, true",
+    "SORT, INVENTORY, true",
+    "SORT, CHEST, true"
   })
-  void anotherModsWorldKeyTakesOnlyTheWorld(
-      Place place, boolean depositAll, boolean quickStack, boolean sort) {
+  void anotherModsWorldKeyTakesOnlyTheWorld(Action action, Place place, boolean applies) {
+    share(worldPower, action);
     CLIENT.currentScreen = place.open();
 
-    bindWorldPowerTo(GLFW.GLFW_KEY_R);
-    assertEquals(depositAll, ModKeyBindings.isDepositAll(GLFW.GLFW_KEY_R, SCAN_CODE));
-    bindWorldPowerTo(GLFW.GLFW_KEY_V);
-    assertEquals(quickStack, ModKeyBindings.isQuickStack(GLFW.GLFW_KEY_V, SCAN_CODE));
-    bindWorldPowerTo(GLFW.GLFW_KEY_B);
-    assertEquals(sort, ModKeyBindings.isSort(GLFW.GLFW_KEY_B, SCAN_CODE));
+    assertEquals(applies, action.applies());
+  }
+
+  @ParameterizedTest(name = "{0} in {1}: {2}")
+  @CsvSource({
+    "DEPOSIT_ALL, TERMINAL, true",
+    "DEPOSIT_ALL, INVENTORY, false",
+    "QUICK_STACK, INVENTORY, true",
+    "QUICK_STACK, CHEST, false",
+    "SORT, TERMINAL, true",
+    "SORT, INVENTORY, true",
+    "SORT, CHEST, true",
+    "SORT, CHAT, false"
+  })
+  void anotherModsKeyForEveryScreenLeavesOurScreensAlone(
+      Action action, Place place, boolean applies) {
+    share(anyScreenTalk, action);
+    CLIENT.currentScreen = place.open();
+
+    assertEquals(applies, action.applies());
+    assertEquals(!applies, anyScreenTalk.matchesKey(action.key.getCode(), SCAN_CODE));
   }
 
   @ParameterizedTest
   @EnumSource(WorldKey.class)
   void aPressInTheWorldReachesTheBindingWhenNoOtherModWantsIt(WorldKey pressed) {
-    KeyBinding.onKeyPressed(pressed.key);
+    KeyBinding.onKeyPressed(pressed.action.key);
 
     assertTrue(pressed.binding.get().wasPressed());
     assertFalse(worldPower.wasPressed());
@@ -145,20 +189,32 @@ class ModKeyBindingsTest {
   @ParameterizedTest
   @EnumSource(WorldKey.class)
   void aPressInTheWorldGoesToTheOtherModsWorldKey(WorldKey pressed) {
-    bindWorldPowerTo(pressed.key);
+    share(worldPower, pressed.action);
 
-    KeyBinding.onKeyPressed(pressed.key);
+    KeyBinding.onKeyPressed(pressed.action.key);
 
     assertTrue(worldPower.wasPressed());
     assertFalse(pressed.binding.get().wasPressed());
   }
 
-  private static void bindWorldPowerTo(int code) {
-    bindWorldPowerTo(InputUtil.Type.KEYSYM.createFromCode(code));
+  @Test
+  void aDepositPressInTheWorldGoesToTheOtherModsWorldKey() {
+    share(worldPower, Action.DEPOSIT_ALL);
+
+    KeyBinding.onKeyPressed(Action.DEPOSIT_ALL.key);
+
+    assertTrue(worldPower.wasPressed());
   }
 
-  private static void bindWorldPowerTo(InputUtil.Key key) {
-    worldPower.setBoundKey(key);
+  private static KeyBinding anotherModsKey(String name, Condition condition) {
+    return Controls.register(
+        new KeyBinding(
+            "key.another-mod." + name, GLFW.GLFW_KEY_UNKNOWN, "key.categories.another-mod"),
+        condition);
+  }
+
+  private static void share(KeyBinding theirs, Action action) {
+    theirs.setBoundKey(action.key);
     KeyBinding.updateKeysByCode();
   }
 }
