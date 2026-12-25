@@ -19,15 +19,25 @@ public final class CommandMessages {
   }
 
   public static Text helpConfig() {
+    return line("help.config", "/ts config list | get <setting> shows the settings");
+  }
+
+  public static Text helpConfigEdit() {
     return line(
-        "help.config",
-        "/ts config list | get <setting> | set <setting> <value> | reset <setting> | reset all");
+        "help.config.edit",
+        "/ts config set <setting> <value> | reset <setting> | reset all changes them");
   }
 
   public static Text helpEligibility() {
     return line(
         "help.eligibility",
-        "/ts config eligibility list | set <block> <true|false> | clear <block> | clear all");
+        "/ts config eligibility list shows the blocks a network always or never uses");
+  }
+
+  public static Text helpEligibilityEdit() {
+    return line(
+        "help.eligibility.edit",
+        "/ts config eligibility set <block> <true|false> | clear <block> | clear all changes them");
   }
 
   public static Text helpTerminal() {

@@ -15,7 +15,7 @@ The shared `config` module provides all of them from one `ConfigSpec`. Worlds an
 
 The spec keeps the file paths and the flat JSON keys, and asks for the `list`, `get`, `set` and `reset` commands under `/totalstorage config` and `/ts config`.
 
-`HandTypedValues` reads files that carry no schema version. Those files were read loosely: `"24"`, `"True"` and `"Owner"` all counted. The module accepts only the exact JSON type and lower-case names, so the reader tidies such values before the module checks them. Loosening the module for every mod was rejected, because its files are written by the module and are always exact.
+`HandTypedValues` reads files that carry no schema version. Those files were read loosely: `"24"` and `"Owner"` counted, and a true or false setting was on for `true` in any case and off for anything else, such as `0` or `"off"`. The module accepts only the exact JSON type and lower-case names, so the reader turns each value into the one it stood for before the module checks it. Loosening the module for every mod was rejected, because its files are written by the module and are always exact.
 
 Container eligibility overrides are a setting like the rest: a map of block ids to true or false. `config eligibility` stays as a short way to change one block at a time, and edits the same setting.
 
@@ -27,6 +27,6 @@ A setting added to the spec appears in the file, the commands, tab completion, t
 
 Accepted drawback: commands need permission level 2 in singleplayer too, so the owner of a world with cheats off changes settings on the screen.
 
-Accepted drawback: a setting's name is part of the command, so it has to be typed in its exact case. Tab completion offers it.
+Accepted drawback: a setting's name is part of the command, so it has to be typed in its exact case. A true or false value has to be typed in lower case for the same reason. Tab completion offers both.
 
 Accepted drawback: a change to the module reaches this mod only when it takes a newer release of it.

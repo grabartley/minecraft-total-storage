@@ -147,7 +147,7 @@ server.
 | `nearCapacityWarningPercent` | How full a network gets before its terminal warns | 90% | 0 to 100, 0 for never |
 | `containerEligibilityOverrides` | Blocks that are always or never part of a network | none | a block and `true` or `false` |
 | `expensiveOperationCooldownTicks` | How long a player waits between big jobs | 10 ticks | 0 to 200 |
-| `movesPerTickBudget` | How much work a sort does each tick | 64 | 1 to 1024 |
+| `movesPerTickBudget` | How many containers and slots a sort or gathering reads each tick | 64 | 1 to 1024 |
 | `largeOperationContainers` | How many containers a job reaches before it asks first | 8 | 0 to 1024, 0 for never |
 | `sortButtonVisible` | Shows the sort button on your container screens | `true` | `true`, `false` |
 | `screenButtonAnchor` | Where the sort and stack buttons sit | `inside_top_right` | `inside_top_right`, `outside_top_right`, `outside_bottom_right` |
@@ -158,8 +158,8 @@ server.
 <details>
 <summary><b>Commands</b></summary>
 
-`/totalstorage` and `/ts` are the same. `/ts` on its own lists them. Terminal commands take the terminal's block
-position, and container commands take the container's.
+`/totalstorage` and `/ts` are the same. `/ts` on its own lists the ones you can use. Terminal commands take the
+terminal's block position, and container commands take the container's.
 
 ```
 /ts config list

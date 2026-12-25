@@ -3,14 +3,18 @@ package com.grahambartley.totalstorage.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.shared.config.api.ConfigFiles;
+import com.grahambartley.shared.config.api.ConfigValues;
 import com.grahambartley.shared.config.api.Setting;
 import com.grahambartley.totalstorage.MinecraftBootstrap;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -81,6 +85,57 @@ class TotalStorageConfigTest {
     assertEquals(expected, ConfigFiles.loadWorld(TotalStorageConfig.SPEC, folder).get(setting));
   }
 
+  @Test
+  void aWholeWorldFileKeepsAllOfItsValuesTogether() throws IOException {
+    write(
+        "server-config.json",
+        """
+        {
+          "maxTerminalRadius": 40,
+          "defaultTerminalAccessMode": "open",
+          "sortOrdering": "display_name",
+          "sortButtonEnabled": false,
+          "quickStackRadius": 12,
+          "quickStackEnabled": false,
+          "depositAllSkipsHotbar": true,
+          "nearCapacityWarningPercent": 75,
+          "expensiveOperationCooldownTicks": 33,
+          "movesPerTickBudget": 128,
+          "largeOperationContainers": 5,
+          "containerEligibilityOverrides": {
+            "minecraft:barrel": false,
+            "othermod:crate": true
+          }
+        }
+        """);
+    final Map<Setting<?>, Object> expected =
+        Map.ofEntries(
+            Map.entry(TotalStorageConfig.MAX_TERMINAL_RADIUS, 40),
+            Map.entry(TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE, TerminalAccessMode.OPEN),
+            Map.entry(TotalStorageConfig.SORT_ORDERING, SortOrdering.DISPLAY_NAME),
+            Map.entry(TotalStorageConfig.SORT_BUTTON_ENABLED, false),
+            Map.entry(TotalStorageConfig.QUICK_STACK_RADIUS, 12),
+            Map.entry(TotalStorageConfig.QUICK_STACK_ENABLED, false),
+            Map.entry(TotalStorageConfig.DEPOSIT_ALL_SKIPS_HOTBAR, true),
+            Map.entry(TotalStorageConfig.NEAR_CAPACITY_WARNING_PERCENT, 75),
+            Map.entry(TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS, 33),
+            Map.entry(TotalStorageConfig.MOVES_PER_TICK_BUDGET, 128),
+            Map.entry(TotalStorageConfig.LARGE_OPERATION_CONTAINERS, 5),
+            Map.entry(
+                TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES,
+                Map.of(
+                    Identifier.ofVanilla("barrel"),
+                    false,
+                    Identifier.of("othermod", "crate"),
+                    true)));
+
+    final ConfigValues loaded = ConfigFiles.loadWorld(TotalStorageConfig.SPEC, folder);
+
+    assertEquals(
+        expected,
+        expected.keySet().stream().collect(Collectors.toMap(Function.identity(), loaded::get)));
+  }
+
   static Stream<Arguments> clientValues() {
     return Stream.of(
         Arguments.of("sortButtonVisible", "false", TotalStorageConfig.SORT_BUTTON_VISIBLE, false),
@@ -103,8 +158,12 @@ class TotalStorageConfigTest {
   }
 
   private void save(String name, String key, String value) throws IOException {
+    write(name, "{\"" + key + "\": " + value + "}");
+  }
+
+  private void write(String name, String json) throws IOException {
     final Path file = folder.resolve("total-storage").resolve(name);
     Files.createDirectories(file.getParent());
-    Files.writeString(file, "{\"" + key + "\": " + value + "}");
+    Files.writeString(file, json);
   }
 }

@@ -21,9 +21,6 @@ class HandTypedValuesTest {
         "-1e999999999, -2147483648",
         "\"24\", 24",
         "\" 24 \", 24",
-        "true, true",
-        "\"TRUE\", true",
-        "\" False \", false",
         "\"Display_Name\", \"display_name\"",
         "\" OWNER \", \"owner\"",
         "null, null",
@@ -36,11 +33,35 @@ class HandTypedValuesTest {
   @ParameterizedTest(name = "{0} reads as {1}")
   @CsvSource(
       quoteCharacter = '`',
-      value = {"\"False\", false", "true, true", "\"maybe\", \"maybe\""})
-  void aValueInsideAnObjectIsReadTheSameWayUnderItsOwnKey(String typed, String meant) {
-    assertEquals(
-        object("{\"blocks\": {\"minecraft:barrel\": " + meant + "}}"),
-        read("{\"blocks\": {\"minecraft:barrel\": " + typed + "}}"));
+      value = {
+        "true, true",
+        "false, false",
+        "\"TRUE\", true",
+        "\"False\", false",
+        "0, false",
+        "1, false",
+        "\"off\", false",
+        "\"yes\", false",
+        "\"\", false",
+        "null, null",
+        "[true], [true]"
+      })
+  void onlyTheWordTrueTurnsAFlagOn(String typed, String meant) {
+    assertEquals(object(flags(meant)), read(flags(typed)));
+  }
+
+  private static String flags(String value) {
+    return """
+    {
+      "sortButtonEnabled": %1$s,
+      "quickStackEnabled": %1$s,
+      "depositAllSkipsHotbar": %1$s,
+      "sortButtonVisible": %1$s,
+      "lockedSlotTintVisible": %1$s,
+      "containerEligibilityOverrides": {"minecraft:barrel": %1$s, "Mod:Crate": %1$s}
+    }
+    """
+        .formatted(value);
   }
 
   private JsonObject read(String json) {
