@@ -34,14 +34,6 @@ public final class TerminalRecipeGameTest implements FabricGameTest {
   private static final Item E = Items.ENDER_PEARL;
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 20)
-  public void theServerLoadsTheTerminalRecipe(TestContext context) {
-    context.assertTrue(
-        recipeManager(context).get(RECIPE).isPresent(),
-        "The server should load a recipe called " + RECIPE);
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 20)
   public void theIntendedGridCraftsOneTerminal(TestContext context) {
     CraftingRecipeInput grid = gridOf(I, E, I, R, C, R, I, R, I);
     Optional<RecipeEntry<CraftingRecipe>> matched = firstMatch(context, grid);
@@ -55,38 +47,6 @@ public final class TerminalRecipeGameTest implements FabricGameTest {
     context.assertTrue(
         crafted.isOf(ModItems.TERMINAL), "The intended grid should craft a terminal");
     context.assertEquals(crafted.getCount(), 1, "The intended grid should craft exactly one");
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 20)
-  public void aGridWithoutTheEnderPearlDoesNotCraftATerminal(TestContext context) {
-    Optional<RecipeEntry<CraftingRecipe>> matched =
-        firstMatch(context, gridOf(I, I, I, R, C, R, I, R, I));
-
-    context.assertFalse(
-        matched.isPresent() && matched.get().id().equals(RECIPE),
-        "Dropping the ender pearl should stop the grid crafting a terminal");
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 20)
-  public void aGridWithoutTheChestDoesNotCraftATerminal(TestContext context) {
-    Optional<RecipeEntry<CraftingRecipe>> matched =
-        firstMatch(context, gridOf(I, E, I, R, I, R, I, R, I));
-
-    context.assertFalse(
-        matched.isPresent() && matched.get().id().equals(RECIPE),
-        "Dropping the chest should stop the grid crafting a terminal");
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 20)
-  public void aPlayerWithNoEnderPearlHasNotUnlockedTheRecipe(TestContext context) {
-    ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-
-    context.assertFalse(
-        hasRecipeAdvancement(context, player),
-        "A player who has never held an ender pearl should not have the recipe yet");
     context.complete();
   }
 

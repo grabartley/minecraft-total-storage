@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.OptionalInt;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedSlottedStorage;
@@ -17,8 +18,11 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class StorageProviderTest {
@@ -106,25 +110,22 @@ class StorageProviderTest {
     assertSame(provider, provider.withRole(ContainerRole.DEFAULT));
   }
 
-  @Test
-  void nullOriginIsRejected() {
-    FakeSlottedStorage storage = new FakeSlottedStorage(1);
-
-    assertThrows(
-        NullPointerException.class,
-        () -> new StorageProvider(null, storage, ContainerRole.GENERAL));
+  static Stream<Arguments> missingArguments() {
+    return Stream.of(
+        missing(
+            "origin",
+            () -> new StorageProvider(null, new FakeSlottedStorage(1), ContainerRole.GENERAL)),
+        missing("storage", () -> new StorageProvider(ORIGIN, null, ContainerRole.GENERAL)),
+        missing("role", () -> new StorageProvider(ORIGIN, new FakeSlottedStorage(1), null)));
   }
 
-  @Test
-  void nullStorageIsRejected() {
-    assertThrows(
-        NullPointerException.class, () -> new StorageProvider(ORIGIN, null, ContainerRole.GENERAL));
+  private static Arguments missing(String argument, Executable call) {
+    return Arguments.of(argument, call);
   }
 
-  @Test
-  void nullRoleIsRejected() {
-    FakeSlottedStorage storage = new FakeSlottedStorage(1);
-
-    assertThrows(NullPointerException.class, () -> new StorageProvider(ORIGIN, storage, null));
+  @ParameterizedTest(name = "no {0}")
+  @MethodSource("missingArguments")
+  void aMissingArgumentIsRefused(String argument, Executable call) {
+    assertThrows(NullPointerException.class, call);
   }
 }

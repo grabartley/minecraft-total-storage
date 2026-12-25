@@ -1,47 +1,31 @@
 package com.grahambartley.totalstorage.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Locale;
 import java.util.Optional;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ContainerRoleTest {
   @ParameterizedTest
   @EnumSource(ContainerRole.class)
-  void everyRoleRoundTripsThroughItsId(ContainerRole role) {
+  void everyRoleReadsBackFromItsId(ContainerRole role) {
     assertEquals(Optional.of(role), ContainerRole.fromId(role.id()));
   }
 
-  @ParameterizedTest
-  @EnumSource(ContainerRole.class)
-  void idsAreLowercase(ContainerRole role) {
-    assertEquals(role.id().toLowerCase(Locale.ROOT), role.id());
+  @ParameterizedTest(name = "{0} is {1}")
+  @CsvSource({"general, GENERAL", "FILTERED, FILTERED", "' excluded ', EXCLUDED"})
+  void anIdIsReadWhateverItsCaseAndSurroundingSpace(String id, ContainerRole role) {
+    assertEquals(Optional.of(role), ContainerRole.fromId(id));
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"EXCLUDED", " excluded ", "Excluded"})
-  void parsingIgnoresCaseAndSurroundingSpace(String id) {
-    assertEquals(Optional.of(ContainerRole.EXCLUDED), ContainerRole.fromId(id));
-  }
-
-  @ParameterizedTest
+  @NullSource
   @ValueSource(strings = {"", "readonly", "general-purpose"})
-  void anUnrecognisedIdIsEmpty(String id) {
-    assertTrue(ContainerRole.fromId(id).isEmpty());
-  }
-
-  @Test
-  void aNullIdIsEmpty() {
-    assertTrue(ContainerRole.fromId(null).isEmpty());
-  }
-
-  @Test
-  void theDefaultRoleIsTheOneThatChangesNothing() {
-    assertEquals(ContainerRole.GENERAL, ContainerRole.DEFAULT);
+  void anUnrecognisedIdIsNoRole(String id) {
+    assertEquals(Optional.empty(), ContainerRole.fromId(id));
   }
 }

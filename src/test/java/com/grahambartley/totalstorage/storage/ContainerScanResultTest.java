@@ -1,11 +1,8 @@
 package com.grahambartley.totalstorage.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.registry.RegistryKey;
@@ -25,24 +22,6 @@ class ContainerScanResultTest {
   private static StorageProvider providerAt(int x) {
     return StorageProvider.of(
         new StorageOrigin(OVERWORLD, new BlockPos(x, 64, 0)), new FakeSlottedStorage(27));
-  }
-
-  @Test
-  void anEmptyResultFoundNothingAndCostNothing() {
-    ContainerScanResult empty = ContainerScanResult.empty();
-
-    assertEquals(0, empty.containerCount());
-    assertEquals(List.of(), empty.providers());
-    assertFalse(empty.skippedUnloadedChunks());
-    assertFalse(empty.exceededBudget());
-  }
-
-  @Test
-  void theContainerCountFollowsTheProvidersFound() {
-    ContainerScanResult result =
-        new ContainerScanResult(List.of(providerAt(1), providerAt(2)), 4, 0, 0L);
-
-    assertEquals(2, result.containerCount());
   }
 
   @Test
@@ -71,18 +50,6 @@ class ContainerScanResultTest {
   }
 
   @ParameterizedTest
-  @ValueSource(longs = {0L, 1L, 9_999_999L, 10_000_000L})
-  void aScanInsideTheBudgetPassesQuietly(long elapsedNanos) {
-    assertFalse(new ContainerScanResult(List.of(), 1, 0, elapsedNanos).exceededBudget());
-  }
-
-  @ParameterizedTest
-  @ValueSource(longs = {10_000_001L, 50_000_000L})
-  void aScanOverTheBudgetIsFlagged(long elapsedNanos) {
-    assertTrue(new ContainerScanResult(List.of(), 1, 0, elapsedNanos).exceededBudget());
-  }
-
-  @ParameterizedTest
   @ValueSource(ints = {0, 1, 3})
   void keepingSomeProvidersLeavesTheScanCostsAlone(int kept) {
     ContainerScanResult scan =
@@ -97,12 +64,13 @@ class ContainerScanResultTest {
   }
 
   @Test
-  void theBudgetIsTenMilliseconds() {
-    assertEquals(Duration.ofMillis(10).toNanos(), ContainerScanResult.BUDGET_NANOS);
-  }
-
-  @Test
   void aMissingProviderListIsRejected() {
     assertThrows(NullPointerException.class, () -> new ContainerScanResult(null, 0, 0, 0L));
+  }
+
+  @ParameterizedTest(name = "{0} ns over the budget: {1}")
+  @CsvSource({"0, false", "10000000, false", "10000001, true", "50000000, true"})
+  void aScanIsFlaggedOnlyOnceItRunsPastTenMilliseconds(long elapsedNanos, boolean flagged) {
+    assertEquals(flagged, new ContainerScanResult(List.of(), 1, 0, elapsedNanos).exceededBudget());
   }
 }

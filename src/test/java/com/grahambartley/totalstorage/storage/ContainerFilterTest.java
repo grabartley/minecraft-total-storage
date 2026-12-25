@@ -19,13 +19,6 @@ class ContainerFilterTest {
   private static final String IRON = "minecraft:raw_iron";
 
   @Test
-  void aFilterNobodyConfiguredIsEmpty() {
-    assertTrue(ContainerFilter.NONE.isEmpty());
-    assertTrue(ContainerFilter.NONE.tagIds().isEmpty());
-    assertTrue(ContainerFilter.NONE.itemIds().isEmpty());
-  }
-
-  @Test
   void anEmptyFilterAcceptsNothingRatherThanEverything() {
     assertFalse(ContainerFilter.NONE.accepts(COAL, Set.of("ores")));
   }

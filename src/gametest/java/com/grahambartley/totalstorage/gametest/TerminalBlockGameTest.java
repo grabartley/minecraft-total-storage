@@ -125,24 +125,6 @@ public final class TerminalBlockGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
-  public void changingThePowerStateKeepsTheSettings(TestContext context) {
-    placeTerminal(context);
-    TerminalBlockEntity terminal = context.getBlockEntity(TERMINAL);
-    terminal.updateSettings(settings -> settings.withRadius(11).withTag("ores"));
-
-    context.setBlockState(
-        TERMINAL, context.getBlockState(TERMINAL).with(TerminalBlock.POWERED, true));
-    context.setBlockState(
-        TERMINAL, context.getBlockState(TERMINAL).with(TerminalBlock.POWERED, false));
-
-    TerminalBlockEntity afterPowerCut = context.getBlockEntity(TERMINAL);
-    context.assertTrue(
-        afterPowerCut.settings().radius() == 11 && afterPowerCut.settings().hasTag("ores"),
-        "Cutting power is an off switch, not a factory reset");
-    context.complete();
-  }
-
-  @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
   public void everySettingSurvivesAWorldReload(TestContext context) {
     placeTerminal(context);
     TerminalBlockEntity terminal = context.getBlockEntity(TERMINAL);

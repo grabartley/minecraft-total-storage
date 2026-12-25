@@ -121,13 +121,19 @@ class NetworkMembershipTest {
 
     network.chunkLoaded(OVERWORLD, OUT_OF_REACH);
     network.chunkLoaded(NETHER, REACHED);
+    network.containerPlaced(OVERWORLD, OUT_OF_REACH);
+    network.containerPlaced(NETHER, REACHED);
 
     assertScans(0);
   }
 
   @Test
   void aNetworkThatIsOffIsNotScanned() {
+    powerOn();
+    network.powerOff();
+
     network.chunkLoaded(OVERWORLD, REACHED);
+    network.containerPlaced(OVERWORLD, REACHED);
 
     assertScans(0);
   }

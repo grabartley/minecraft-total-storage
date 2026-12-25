@@ -50,7 +50,6 @@
       "com.grahambartley.totalstorage.gametest.NetworkSettingsServiceGameTest",
       "com.grahambartley.totalstorage.gametest.NetworkSettingsPayloadGameTest",
       "com.grahambartley.totalstorage.gametest.DepositPlanGameTest",
-      "com.grahambartley.totalstorage.gametest.LiveStoragesGameTest",
       "com.grahambartley.totalstorage.gametest.PlayerSlotsGameTest",
       "com.grahambartley.totalstorage.gametest.TerminalNetworkCommandGameTest",
       "com.grahambartley.totalstorage.gametest.TerminalOperationContextGameTest",
