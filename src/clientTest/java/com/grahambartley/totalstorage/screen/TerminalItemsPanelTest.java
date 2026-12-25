@@ -17,6 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TerminalItemsPanelTest {
 
@@ -116,5 +117,11 @@ class TerminalItemsPanelTest {
     TerminalItemsPanel panel = showing(live(TerminalScreenLayout.LISTING_PAGE_SIZE));
 
     assertFalse(panel.grabScrollbar(TerminalScreenLayout.SCROLLBAR_Y + 10));
+  }
+
+  @ParameterizedTest(name = "{0} kinds of item")
+  @ValueSource(ints = {100, 500, 5000})
+  void theScrollerStaysTheSizeOfVanillasHoweverLongTheListingIs(int totalMatching) {
+    assertEquals(15, showing(live(totalMatching)).scrollbar().thumbHeight());
   }
 }

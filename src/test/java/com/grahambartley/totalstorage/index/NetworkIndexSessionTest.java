@@ -193,6 +193,19 @@ class NetworkIndexSessionTest {
   }
 
   @Test
+  void rescanningAndFindingTheSameContainersLeavesTheNetworkAsItWas() {
+    containers.put(FIRST, "cobblestone", 64L);
+    session.begin(List.of(FIRST));
+    session.index();
+
+    session.begin(List.of(FIRST));
+
+    assertEquals(List.of(FIRST), session.watchedContainers());
+    assertEquals(1, registry.watchedContainerCount());
+    assertEquals(64L, session.index().countOf("cobblestone"));
+  }
+
+  @Test
   void aPoweredSessionWithNothingInRangeIsStillPowered() {
     session.begin(List.of());
 
