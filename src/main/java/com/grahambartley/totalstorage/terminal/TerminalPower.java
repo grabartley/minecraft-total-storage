@@ -1,10 +1,11 @@
 package com.grahambartley.totalstorage.terminal;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.ModSounds;
 import com.grahambartley.totalstorage.block.TerminalBlock;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
 import com.grahambartley.totalstorage.claim.ContainerOwnership;
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.storage.ScanRegion;
 import java.util.Objects;
@@ -160,6 +161,7 @@ public final class TerminalPower {
             : TerminalSettings.DEFAULT_RADIUS;
     return new ScanRegion(
         pos,
-        TerminalRadius.effective(configured, ServerConfigService.current().maxTerminalRadius()));
+        TerminalRadius.effective(
+            configured, WorldSettings.value(TotalStorageConfig.MAX_TERMINAL_RADIUS)));
   }
 }

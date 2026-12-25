@@ -44,9 +44,9 @@ class TerminalAccessModeTest {
 
   @ParameterizedTest
   @EnumSource(TerminalAccessMode.class)
-  void everyModeIsShownWithTheTerminalsOwnWordsForIt(TerminalAccessMode mode) {
+  void everyModeIsShownInTheWordsItsSettingUses(TerminalAccessMode mode) {
     assertEquals(
-        "screen.total-storage.terminal.access." + mode.id(),
+        "config.total-storage.defaults.defaultTerminalAccessMode." + mode.id(),
         ((TranslatableTextContent) mode.displayName().getContent()).getKey());
   }
 

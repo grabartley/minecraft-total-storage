@@ -1,9 +1,9 @@
 package com.grahambartley.totalstorage;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
 import com.grahambartley.totalstorage.command.TotalStorageCommand;
-import com.grahambartley.totalstorage.config.ServerConfigChanges;
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.filter.FuzzySearchAttachment;
 import com.grahambartley.totalstorage.lifecycle.ContainerLifecycle;
 import com.grahambartley.totalstorage.lifecycle.NextTick;
@@ -18,7 +18,6 @@ import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.screenhandler.TerminalListingBroadcast;
 import com.grahambartley.totalstorage.screenhandler.TerminalOpener;
 import com.grahambartley.totalstorage.screenhandler.TerminalPanelRefresh;
-import com.grahambartley.totalstorage.terminal.ContainerEligibilityRefresh;
 import com.grahambartley.totalstorage.terminal.TerminalCapacityBroadcast;
 import com.grahambartley.totalstorage.terminal.TerminalLifecycle;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
@@ -33,6 +32,7 @@ public class TotalStorage implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    TotalStorageConfig.SPEC.register();
     ModSounds.initialize();
     ModBlocks.initialize();
     ModItems.initialize();
@@ -53,15 +53,13 @@ public class TotalStorage implements ModInitializer {
     TerminalOpener.register();
     TerminalListingBroadcast.register();
     new TerminalCapacityBroadcast().register();
-    ServerConfigChanges.subscribe(
-        (server, config) -> TerminalNetworks.power().rescanAllIfRegionChanged(server));
-    ContainerEligibilityRefresh.register();
+    WorldSettings.onChange(
+        TotalStorageConfig.MAX_TERMINAL_RADIUS,
+        (server, radius) -> TerminalNetworks.power().rescanAllIfRegionChanged(server));
+    WorldSettings.onChange(
+        TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES,
+        (server, overrides) -> TerminalNetworks.power().rescanAll(server));
     TerminalPanelRefresh.register();
-    ServerLifecycleEvents.SERVER_STARTING.register(
-        server -> {
-          ServerConfigService.loadFromWorld(server);
-          ContainerEligibilityRefresh.shared().seed(ServerConfigService.current());
-        });
     ServerLifecycleEvents.SERVER_STOPPED.register(
         server -> {
           NextTick.queue().clear();

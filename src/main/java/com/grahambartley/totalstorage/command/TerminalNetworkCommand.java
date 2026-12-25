@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.command;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.shared.config.api.WorldSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.operation.ExpensiveOperation;
 import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.screenhandler.TerminalViewerSync;
@@ -79,7 +80,7 @@ public final class TerminalNetworkCommand {
     }
     final TerminalRadius radius =
         TerminalRadius.of(
-            settings.get().radius(), ServerConfigService.current().maxTerminalRadius());
+            settings.get().radius(), WorldSettings.value(TotalStorageConfig.MAX_TERMINAL_RADIUS));
     source.sendFeedback(() -> CommandMessages.terminalInfoHeader(pos), false);
     source.sendFeedback(() -> CommandMessages.terminalInfoRadius(radius), false);
     source.sendFeedback(

@@ -2,8 +2,6 @@ package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.ModBlocks;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
-import com.grahambartley.totalstorage.config.ConfigBuilder;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
@@ -114,7 +112,6 @@ public final class TerminalRadiusGameTest implements FabricGameTest {
     stock(context, FAR_BARREL, new ItemStack(Items.EMERALD, 5));
     placeTerminal(context, 1);
     switchOn(context);
-    TotalStorageConfig original = ServerConfigService.current();
     setServerMaximum(context, 1);
 
     Optional<TerminalRadius> applied = RADIUS.apply(context.getWorld(), absolute(context), 5);
@@ -122,7 +119,7 @@ public final class TerminalRadiusGameTest implements FabricGameTest {
     boolean clamped = applied.isPresent() && applied.get().clamped();
     int stored = terminal(context).settings().radius();
     long stillOutOfReach = emeralds(context);
-    restore(context, original);
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.MAX_TERMINAL_RADIUS);
 
     context.assertTrue(clamped, "A radius above the server maximum should report that it clamped");
     context.assertTrue(
@@ -142,13 +139,12 @@ public final class TerminalRadiusGameTest implements FabricGameTest {
     placeTerminal(context, 2);
     switchOn(context);
     context.assertTrue(emeralds(context) == 5L, "The terminal should have reached the far barrel");
-    TotalStorageConfig original = ServerConfigService.current();
 
     setServerMaximum(context, 1);
 
     long reachAfterClamp = emeralds(context);
     int runningRadius = network(context).region().radius();
-    restore(context, original);
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.MAX_TERMINAL_RADIUS);
 
     context.assertTrue(
         reachAfterClamp == 0L,
@@ -164,11 +160,10 @@ public final class TerminalRadiusGameTest implements FabricGameTest {
     stock(context, FAR_BARREL, new ItemStack(Items.EMERALD, 5));
     placeTerminal(context, 2);
     switchOn(context);
-    TotalStorageConfig original = ServerConfigService.current();
 
     setServerMaximum(context, 1);
     int askedForWhileClamped = terminal(context).settings().radius();
-    restore(context, original);
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.MAX_TERMINAL_RADIUS);
 
     context.assertTrue(
         askedForWhileClamped == 2,
@@ -248,13 +243,7 @@ public final class TerminalRadiusGameTest implements FabricGameTest {
   }
 
   private static void setServerMaximum(TestContext context, int maximum) {
-    ServerConfigService.update(
-        server(context),
-        ConfigBuilder.from(ServerConfigService.current()).maxTerminalRadius(maximum).build());
-  }
-
-  private static void restore(TestContext context, TotalStorageConfig original) {
-    ServerConfigService.update(server(context), original);
+    ServerSettings.change(context.getWorld(), TotalStorageConfig.MAX_TERMINAL_RADIUS, maximum);
   }
 
   private static void switchOn(TestContext context) {

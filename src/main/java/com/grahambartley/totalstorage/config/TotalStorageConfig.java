@@ -1,138 +1,101 @@
 package com.grahambartley.totalstorage.config;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
+import com.grahambartley.shared.config.api.CommandLayout;
+import com.grahambartley.shared.config.api.ConfigSection;
+import com.grahambartley.shared.config.api.ConfigSpec;
+import com.grahambartley.shared.config.api.Setting;
+import com.grahambartley.shared.config.api.SettingUnit;
+import com.grahambartley.totalstorage.TotalStorage;
+import com.grahambartley.totalstorage.terminal.TerminalSettings;
 import java.util.Map;
-import java.util.Optional;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
-import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-public record TotalStorageConfig(
-    int maxTerminalRadius,
-    TerminalAccessMode defaultTerminalAccessMode,
-    SortOrdering sortOrdering,
-    boolean sortButtonEnabled,
-    int quickStackRadius,
-    boolean quickStackEnabled,
-    boolean depositAllSkipsHotbar,
-    int nearCapacityWarningPercent,
-    int expensiveOperationCooldownTicks,
-    int movesPerTickBudget,
-    int largeOperationContainers,
-    Map<String, Boolean> containerEligibilityOverrides) {
-  private static final Logger LOGGER = LoggerFactory.getLogger(TotalStorageConfig.class);
+public final class TotalStorageConfig {
+  public static final String COMMAND_ROOT = "totalstorage";
+  public static final String COMMAND_GROUP = "config";
 
-  public static final int MAX_TERMINAL_RADIUS_MIN = 1;
-  public static final int MAX_TERMINAL_RADIUS_MAX = 64;
-  public static final int QUICK_STACK_RADIUS_MIN = 1;
-  public static final int QUICK_STACK_RADIUS_MAX = 64;
-  public static final int NEAR_CAPACITY_WARNING_PERCENT_MIN = 0;
-  public static final int NEAR_CAPACITY_WARNING_PERCENT_MAX = 100;
-  public static final int EXPENSIVE_OPERATION_COOLDOWN_TICKS_MIN = 0;
-  public static final int EXPENSIVE_OPERATION_COOLDOWN_TICKS_MAX = 200;
-  public static final int MOVES_PER_TICK_BUDGET_MIN = 1;
-  public static final int MOVES_PER_TICK_BUDGET_MAX = 1024;
-  public static final int LARGE_OPERATION_CONTAINERS_MIN = 0;
-  public static final int LARGE_OPERATION_CONTAINERS_MAX = 1024;
+  public static final Setting<Integer> MAX_TERMINAL_RADIUS =
+      Setting.integer(
+              "maxTerminalRadius",
+              TerminalSettings.DEFAULT_RADIUS,
+              TerminalSettings.MIN_RADIUS,
+              TerminalSettings.MAX_RADIUS)
+          .unit(SettingUnit.BLOCKS);
+  public static final Setting<TerminalAccessMode> DEFAULT_TERMINAL_ACCESS_MODE =
+      Setting.choice("defaultTerminalAccessMode", TerminalSettings.DEFAULT_ACCESS_MODE);
+  public static final Setting<Integer> QUICK_STACK_RADIUS =
+      Setting.integer("quickStackRadius", 8, 1, 64).unit(SettingUnit.BLOCKS);
 
-  public static final int DEFAULT_MAX_TERMINAL_RADIUS = 16;
-  public static final TerminalAccessMode DEFAULT_TERMINAL_ACCESS_MODE = TerminalAccessMode.OWNER;
-  public static final SortOrdering DEFAULT_SORT_ORDERING = SortOrdering.REGISTRY_ID;
-  public static final boolean DEFAULT_SORT_BUTTON_ENABLED = true;
-  public static final int DEFAULT_QUICK_STACK_RADIUS = 8;
-  public static final boolean DEFAULT_QUICK_STACK_ENABLED = true;
-  public static final boolean DEFAULT_DEPOSIT_ALL_SKIPS_HOTBAR = false;
-  public static final int DEFAULT_NEAR_CAPACITY_WARNING_PERCENT = 90;
-  public static final int DEFAULT_EXPENSIVE_OPERATION_COOLDOWN_TICKS = 10;
-  public static final int DEFAULT_MOVES_PER_TICK_BUDGET = 64;
-  public static final int DEFAULT_LARGE_OPERATION_CONTAINERS = 8;
+  public static final Setting<SortOrdering> SORT_ORDERING =
+      Setting.choice("sortOrdering", SortOrdering.REGISTRY_ID);
+  public static final Setting<Boolean> SORT_BUTTON_ENABLED =
+      Setting.bool("sortButtonEnabled", true);
 
-  public TotalStorageConfig {
-    maxTerminalRadius = clamp(maxTerminalRadius, MAX_TERMINAL_RADIUS_MIN, MAX_TERMINAL_RADIUS_MAX);
-    quickStackRadius = clamp(quickStackRadius, QUICK_STACK_RADIUS_MIN, QUICK_STACK_RADIUS_MAX);
-    nearCapacityWarningPercent =
-        clamp(
-            nearCapacityWarningPercent,
-            NEAR_CAPACITY_WARNING_PERCENT_MIN,
-            NEAR_CAPACITY_WARNING_PERCENT_MAX);
-    expensiveOperationCooldownTicks =
-        clamp(
-            expensiveOperationCooldownTicks,
-            EXPENSIVE_OPERATION_COOLDOWN_TICKS_MIN,
-            EXPENSIVE_OPERATION_COOLDOWN_TICKS_MAX);
-    movesPerTickBudget =
-        clamp(movesPerTickBudget, MOVES_PER_TICK_BUDGET_MIN, MOVES_PER_TICK_BUDGET_MAX);
-    largeOperationContainers =
-        clamp(
-            largeOperationContainers,
-            LARGE_OPERATION_CONTAINERS_MIN,
-            LARGE_OPERATION_CONTAINERS_MAX);
-    defaultTerminalAccessMode =
-        defaultTerminalAccessMode == null
-            ? DEFAULT_TERMINAL_ACCESS_MODE
-            : defaultTerminalAccessMode;
-    sortOrdering = sortOrdering == null ? DEFAULT_SORT_ORDERING : sortOrdering;
-    containerEligibilityOverrides = normalizedOverrides(containerEligibilityOverrides);
-  }
+  public static final Setting<Boolean> QUICK_STACK_ENABLED =
+      Setting.bool("quickStackEnabled", true);
+  public static final Setting<Boolean> DEPOSIT_ALL_SKIPS_HOTBAR =
+      Setting.bool("depositAllSkipsHotbar", false);
+  public static final Setting<Integer> NEAR_CAPACITY_WARNING_PERCENT =
+      Setting.integer("nearCapacityWarningPercent", 90, 0, 100).unit(SettingUnit.PERCENT);
 
-  public static TotalStorageConfig defaults() {
-    return new TotalStorageConfig(
-        DEFAULT_MAX_TERMINAL_RADIUS,
-        DEFAULT_TERMINAL_ACCESS_MODE,
-        DEFAULT_SORT_ORDERING,
-        DEFAULT_SORT_BUTTON_ENABLED,
-        DEFAULT_QUICK_STACK_RADIUS,
-        DEFAULT_QUICK_STACK_ENABLED,
-        DEFAULT_DEPOSIT_ALL_SKIPS_HOTBAR,
-        DEFAULT_NEAR_CAPACITY_WARNING_PERCENT,
-        DEFAULT_EXPENSIVE_OPERATION_COOLDOWN_TICKS,
-        DEFAULT_MOVES_PER_TICK_BUDGET,
-        DEFAULT_LARGE_OPERATION_CONTAINERS,
-        Map.of());
-  }
+  public static final Setting<Map<Identifier, Boolean>> CONTAINER_ELIGIBILITY_OVERRIDES =
+      Setting.identifierFlags("containerEligibilityOverrides", RegistryKeys.BLOCK, Map.of());
 
-  public TotalStorageConfig withContainerEligibilityOverrides(Map<String, Boolean> overrides) {
-    return new TotalStorageConfig(
-        maxTerminalRadius,
-        defaultTerminalAccessMode,
-        sortOrdering,
-        sortButtonEnabled,
-        quickStackRadius,
-        quickStackEnabled,
-        depositAllSkipsHotbar,
-        nearCapacityWarningPercent,
-        expensiveOperationCooldownTicks,
-        movesPerTickBudget,
-        largeOperationContainers,
-        overrides);
-  }
+  public static final Setting<Integer> EXPENSIVE_OPERATION_COOLDOWN_TICKS =
+      Setting.integer("expensiveOperationCooldownTicks", 10, 0, 200).unit(SettingUnit.TICKS);
+  public static final Setting<Integer> MOVES_PER_TICK_BUDGET =
+      Setting.integer("movesPerTickBudget", 64, 1, 1024);
+  public static final Setting<Integer> LARGE_OPERATION_CONTAINERS =
+      Setting.integer("largeOperationContainers", 8, 0, 1024);
 
-  public Optional<Boolean> containerEligibilityOverrideFor(Identifier blockId) {
-    return blockId == null
-        ? Optional.empty()
-        : Optional.ofNullable(containerEligibilityOverrides.get(blockId.toString()));
-  }
+  public static final Setting<Boolean> SORT_BUTTON_VISIBLE =
+      Setting.bool("sortButtonVisible", true);
+  public static final Setting<ScreenButtonAnchor> SCREEN_BUTTON_ANCHOR =
+      Setting.choice("screenButtonAnchor", ScreenButtonAnchor.INSIDE_TOP_RIGHT);
+  public static final Setting<Boolean> LOCKED_SLOT_TINT_VISIBLE =
+      Setting.bool("lockedSlotTintVisible", false);
 
-  private static Map<String, Boolean> normalizedOverrides(@Nullable Map<String, Boolean> raw) {
-    if (raw == null || raw.isEmpty()) {
-      return Map.of();
-    }
-    final Map<String, Boolean> normalized = new LinkedHashMap<>();
-    for (final Map.Entry<String, Boolean> entry : raw.entrySet()) {
-      final Identifier blockId =
-          entry.getKey() == null ? null : Identifier.tryParse(entry.getKey());
-      if (blockId == null || entry.getValue() == null) {
-        LOGGER.warn("Dropping unusable container eligibility override for {}", entry.getKey());
-        continue;
-      }
-      normalized.put(blockId.toString(), entry.getValue());
-    }
-    return Collections.unmodifiableMap(normalized);
-  }
+  public static final ConfigSpec SPEC =
+      ConfigSpec.builder(TotalStorage.MOD_ID)
+          .worldFile("total-storage/server-config.json")
+          .clientFile("total-storage/client.json")
+          .legacyReader(new HandTypedValues())
+          .commandRoot(COMMAND_ROOT, "ts")
+          .commandGroup(COMMAND_GROUP)
+          .commandLayout(CommandLayout.VERBS)
+          .add(
+              world(
+                  "defaults",
+                  MAX_TERMINAL_RADIUS,
+                  DEFAULT_TERMINAL_ACCESS_MODE,
+                  QUICK_STACK_RADIUS))
+          .add(world("sorting", SORT_ORDERING, SORT_BUTTON_ENABLED))
+          .add(
+              world(
+                  "features",
+                  QUICK_STACK_ENABLED,
+                  DEPOSIT_ALL_SKIPS_HOTBAR,
+                  NEAR_CAPACITY_WARNING_PERCENT))
+          .add(world("containers", CONTAINER_ELIGIBILITY_OVERRIDES))
+          .add(
+              world(
+                  "performance",
+                  EXPENSIVE_OPERATION_COOLDOWN_TICKS,
+                  MOVES_PER_TICK_BUDGET,
+                  LARGE_OPERATION_CONTAINERS))
+          .add(
+              ConfigSection.client(
+                      "display",
+                      SORT_BUTTON_VISIBLE,
+                      SCREEN_BUTTON_ANCHOR,
+                      LOCKED_SLOT_TINT_VISIBLE)
+                  .jsonKey(""))
+          .build();
 
-  private static int clamp(int value, int min, int max) {
-    return Math.max(min, Math.min(max, value));
+  private TotalStorageConfig() {}
+
+  private static ConfigSection world(String id, Setting<?>... settings) {
+    return ConfigSection.world(id, settings).jsonKey("");
   }
 }

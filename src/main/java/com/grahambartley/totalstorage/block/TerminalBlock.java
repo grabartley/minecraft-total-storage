@@ -1,7 +1,8 @@
 package com.grahambartley.totalstorage.block;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.screenhandler.TerminalOpener;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
 import com.mojang.serialization.MapCodec;
@@ -75,7 +76,8 @@ public class TerminalBlock extends HorizontalFacingBlock implements BlockEntityP
         settings ->
             settings
                 .withOwner(player.getUuid())
-                .withAccessMode(ServerConfigService.current().defaultTerminalAccessMode()));
+                .withAccessMode(
+                    WorldSettings.value(TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE)));
   }
 
   @Override

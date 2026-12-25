@@ -1,13 +1,12 @@
 package com.grahambartley.totalstorage.command;
 
-import com.grahambartley.totalstorage.config.ConfigSetting;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
-import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.terminal.RoleTally;
 import com.grahambartley.totalstorage.terminal.TerminalRadius;
 import com.grahambartley.totalstorage.text.CountedNoun;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public final class CommandMessages {
@@ -20,15 +19,25 @@ public final class CommandMessages {
   }
 
   public static Text helpConfig() {
+    return line("help.config", "/ts config list | get <setting> shows the settings");
+  }
+
+  public static Text helpConfigEdit() {
     return line(
-        "help.config",
-        "/ts config list | get <setting> | set <setting> <value> | reset <setting> | reset all");
+        "help.config.edit",
+        "/ts config set <setting> <value> | reset <setting> | reset all changes them");
   }
 
   public static Text helpEligibility() {
     return line(
         "help.eligibility",
-        "/ts config eligibility list | set <block> <true|false> | clear <block> | clear all");
+        "/ts config eligibility list shows the blocks a network always or never uses");
+  }
+
+  public static Text helpEligibilityEdit() {
+    return line(
+        "help.eligibility.edit",
+        "/ts config eligibility set <block> <true|false> | clear <block> | clear all changes them");
   }
 
   public static Text helpTerminal() {
@@ -67,58 +76,6 @@ public final class CommandMessages {
     return line("sort.unchanged", "That was already sorted");
   }
 
-  public static Text configHeader() {
-    return line("config.header", "Total Storage settings:");
-  }
-
-  public static Text settingLine(ConfigSetting setting, TotalStorageConfig config) {
-    return line(
-        "config.entry",
-        "%s = %s (default %s)",
-        setting.name(),
-        setting.valueIn(config),
-        setting.defaultValue());
-  }
-
-  public static Text settingValue(ConfigSetting setting, TotalStorageConfig config) {
-    return line("config.value", "%s = %s", setting.name(), setting.valueIn(config));
-  }
-
-  public static Text settingSet(ConfigSetting setting, String value) {
-    return line("config.set", "Set %s to %s", setting.name(), value);
-  }
-
-  public static Text settingReset(ConfigSetting setting, String value) {
-    return line("config.reset", "Reset %s to its default of %s", setting.name(), value);
-  }
-
-  public static Text everySettingReset() {
-    return line("config.reset.all", "Reset every Total Storage setting to its default");
-  }
-
-  public static Text unknownSetting(String name, String known) {
-    return line("config.unknown", "Unknown setting '%s'. Settings are: %s", name, known);
-  }
-
-  public static Text invalidValue(ConfigSetting setting, String value) {
-    return line(
-        "config.invalid",
-        "'%s' is not a value %s takes. Expected %s",
-        value,
-        setting.name(),
-        setting.allowedValues());
-  }
-
-  public static Text settingsRefused() {
-    return line(
-        "config.refused", "These are this server's settings, and only an operator can change them");
-  }
-
-  public static Text updateFailed() {
-    return line(
-        "config.failed", "Could not save the Total Storage config, see the server log for why");
-  }
-
   public static Text eligibilityHeader() {
     return line("eligibility.header", "Container eligibility overrides:");
   }
@@ -128,25 +85,29 @@ public final class CommandMessages {
         "eligibility.empty", "No container eligibility overrides are set, so the rules decide");
   }
 
-  public static Text eligibilityLine(String blockId, boolean eligible) {
+  public static Text eligibilityLine(Identifier blockId, boolean eligible) {
     return line(
-        "eligibility.entry", "%s is forced %s", blockId, eligible ? "eligible" : "ineligible");
+        "eligibility.entry",
+        "%s is forced %s",
+        blockId.toString(),
+        eligible ? "eligible" : "ineligible");
   }
 
-  public static Text eligibilitySet(String blockId, boolean eligible) {
-    return line("eligibility.set", "Forced %s %s", blockId, eligible ? "eligible" : "ineligible");
+  public static Text eligibilitySet(Identifier blockId, boolean eligible) {
+    return line(
+        "eligibility.set",
+        "Forced %s %s",
+        blockId.toString(),
+        eligible ? "eligible" : "ineligible");
   }
 
-  public static Text eligibilityCleared(String blockId) {
-    return line("eligibility.cleared", "Stopped forcing eligibility for %s", blockId);
+  public static Text eligibilityCleared(Identifier blockId) {
+    return line("eligibility.cleared", "Stopped forcing eligibility for %s", blockId.toString());
   }
 
-  public static Text eligibilityUnusableBlock(String blockId) {
-    return line("eligibility.unusable", "'%s' does not name a block", blockId);
-  }
-
-  public static Text eligibilityNotOverridden(String blockId) {
-    return line("eligibility.missing", "Nothing was forcing eligibility for %s", blockId);
+  public static Text eligibilityNotOverridden(Identifier blockId) {
+    return line(
+        "eligibility.missing", "Nothing was forcing eligibility for %s", blockId.toString());
   }
 
   public static Text everyEligibilityCleared() {

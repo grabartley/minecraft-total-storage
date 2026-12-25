@@ -7,12 +7,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.grahambartley.shared.config.client.api.SyncedSettings;
 import com.grahambartley.totalstorage.TotalStorage;
-import com.grahambartley.totalstorage.config.ClientConfigMirror;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.terminal.NetworkCapacity;
@@ -32,6 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.MockedStatic;
 
 class CapacityGaugeTest {
   private static final String PREFIX = "screen." + TotalStorage.MOD_ID + ".terminal.";
@@ -41,13 +43,21 @@ class CapacityGaugeTest {
   private static final int WIDTH = 84;
   private static final int INNER_WIDTH = 80;
 
-  private static final int WARNING_PERCENT =
-      TotalStorageConfig.DEFAULT_NEAR_CAPACITY_WARNING_PERCENT;
+  private static final int WARNING_PERCENT = 90;
+
+  private MockedStatic<SyncedSettings> settings;
 
   @BeforeEach
+  void setTheWarning() {
+    settings = mockStatic(SyncedSettings.class);
+    settings
+        .when(() -> SyncedSettings.value(TotalStorageConfig.NEAR_CAPACITY_WARNING_PERCENT))
+        .thenReturn(WARNING_PERCENT);
+  }
+
   @AfterEach
-  void useTheDefaultConfig() {
-    ClientConfigMirror.clear();
+  void releaseTheSettings() {
+    settings.close();
   }
 
   private static NetworkSettingsView answered(int used, int total) {

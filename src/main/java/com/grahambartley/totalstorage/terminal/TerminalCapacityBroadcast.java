@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.terminal;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.shared.config.api.WorldSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.index.NetworkIndexSession;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.lifecycle.TickInterval;
@@ -36,7 +37,8 @@ public final class TerminalCapacityBroadcast {
   public void sweep(MinecraftServer server) {
     final List<TerminalAddress> running = TerminalNetworks.registry().addresses();
     measuredAt.keySet().retainAll(running);
-    final int warningPercent = ServerConfigService.current().nearCapacityWarningPercent();
+    final int warningPercent =
+        WorldSettings.value(TotalStorageConfig.NEAR_CAPACITY_WARNING_PERCENT);
     final boolean thresholdMoved = warningPercent != lastWarningPercent;
     lastWarningPercent = warningPercent;
     for (final TerminalAddress terminal : running) {

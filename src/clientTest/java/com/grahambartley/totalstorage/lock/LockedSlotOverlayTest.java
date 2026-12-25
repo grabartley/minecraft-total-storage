@@ -9,18 +9,18 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.grahambartley.totalstorage.config.ClientPreferences;
-import com.grahambartley.totalstorage.config.ClientPreferencesStore;
+import com.grahambartley.shared.config.client.api.ClientSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.screen.HintLine;
 import com.grahambartley.totalstorage.screen.HintTooltipData;
 import com.grahambartley.totalstorage.screen.TerminalScreen;
 import com.grahambartley.totalstorage.screen.TerminalSprite;
-import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -43,12 +43,12 @@ import net.minecraft.util.Formatting;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InOrder;
+import org.mockito.MockedStatic;
 
 class LockedSlotOverlayTest {
   private static final int LEFT = 44;
@@ -58,18 +58,19 @@ class LockedSlotOverlayTest {
 
   private static final Text NAME = Text.literal("Diamond Sword");
 
-  @TempDir Path folder;
+  private MockedStatic<ClientSettings> settings;
 
   @BeforeEach
   void turnTheTintOn() {
-    ClientPreferencesStore.save(
-        folder.resolve("client.json"),
-        ClientPreferences.defaults().withLockedSlotTintVisible(true));
+    settings = mockStatic(ClientSettings.class);
+    settings
+        .when(() -> ClientSettings.value(TotalStorageConfig.LOCKED_SLOT_TINT_VISIBLE))
+        .thenReturn(true);
   }
 
   @AfterEach
-  void putTheDefaultsBack() {
-    ClientPreferencesStore.save(folder.resolve("client.json"), ClientPreferences.defaults());
+  void releaseTheSettings() {
+    settings.close();
   }
 
   static Stream<Arguments> screens() {

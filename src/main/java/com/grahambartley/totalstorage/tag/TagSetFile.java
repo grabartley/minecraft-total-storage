@@ -22,7 +22,13 @@ public final class TagSetFile {
   private static final Logger LOGGER = LoggerFactory.getLogger(TagSetFile.class);
   private static final String TAGS = "tags";
 
+  private static final String FOLDER = "total-storage/tag-sets";
+
   private TagSetFile() {}
+
+  public static Path pathIn(Path worldRoot, String name) {
+    return worldRoot.normalize().resolve(FOLDER).resolve(name + ".json");
+  }
 
   public static boolean save(Path path, NetworkTagSet tags) {
     if (path == null || tags == null) {

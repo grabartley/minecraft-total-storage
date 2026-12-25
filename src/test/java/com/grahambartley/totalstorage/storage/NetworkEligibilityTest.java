@@ -6,11 +6,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.totalstorage.MinecraftBootstrap;
-import com.grahambartley.totalstorage.config.TestConfigs;
 import java.util.Map;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.TagKey;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,8 +32,8 @@ class NetworkEligibilityTest {
   })
   void aBlockIsAllowedByItsOverrideOrElseByTheTag(
       boolean deniedByTag, Boolean override, boolean allowed) {
-    final Map<String, Boolean> overrides =
-        override == null ? Map.of() : Map.of("minecraft:furnace", override);
+    final Map<Identifier, Boolean> overrides =
+        override == null ? Map.of() : Map.of(Identifier.ofVanilla("furnace"), override);
 
     assertEquals(allowed, allowsAFurnace(deniedByTag, overrides));
   }
@@ -41,10 +41,11 @@ class NetworkEligibilityTest {
   @ParameterizedTest(name = "denied by the tag={0}")
   @CsvSource({"false, true", "true, false"})
   void anOverrideForAnotherBlockChangesNothing(boolean deniedByTag, boolean allowed) {
-    assertEquals(allowed, allowsAFurnace(deniedByTag, Map.of("minecraft:barrel", deniedByTag)));
+    assertEquals(
+        allowed, allowsAFurnace(deniedByTag, Map.of(Identifier.ofVanilla("barrel"), deniedByTag)));
   }
 
-  private static boolean allowsAFurnace(boolean deniedByTag, Map<String, Boolean> overrides) {
+  private static boolean allowsAFurnace(boolean deniedByTag, Map<Identifier, Boolean> overrides) {
     final BlockState furnace = mock(BlockState.class);
     when(furnace.getBlock()).thenReturn(Blocks.FURNACE);
     when(furnace.isIn(any(TagKey.class)))
@@ -58,7 +59,6 @@ class NetworkEligibilityTest {
     final World world = mock(World.class);
     when(world.getBlockState(POSITION)).thenReturn(furnace);
 
-    return new NetworkEligibility(() -> TestConfigs.withOverrides(overrides))
-        .allowsBlockAt(world, POSITION);
+    return new NetworkEligibility(() -> overrides).allowsBlockAt(world, POSITION);
   }
 }

@@ -1,7 +1,5 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.config.ConfigBuilder;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.lock.LockedSlots;
 import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
@@ -347,14 +345,12 @@ public final class ContainerSortServiceGameTest implements FabricGameTest {
     Inventory chest = context.getBlockEntity(CONTAINER);
     chest.setStack(0, new ItemStack(Items.COBBLESTONE, 20));
     chest.setStack(5, new ItemStack(Items.COBBLESTONE, 30));
-    TotalStorageConfig original = ServerConfigService.current();
-    ServerConfigService.update(context.getWorld().getServer(), withSortButton(original, false));
+    ServerSettings.change(context.getWorld(), TotalStorageConfig.SORT_BUTTON_ENABLED, false);
 
     SortOutcome refused = sorting.sortFromButton(player, player.currentScreenHandler.syncId);
     int leftAlone = chest.getStack(5).getCount();
-    ServerConfigService.update(context.getWorld().getServer(), withSortButton(original, true));
+    ServerSettings.restore(context.getWorld(), TotalStorageConfig.SORT_BUTTON_ENABLED);
     SortOutcome offered = sorting.sortFromButton(player, player.currentScreenHandler.syncId);
-    ServerConfigService.update(context.getWorld().getServer(), original);
 
     context.assertTrue(
         refused == SortOutcome.NOT_OFFERED,
@@ -363,10 +359,6 @@ public final class ContainerSortServiceGameTest implements FabricGameTest {
     context.assertTrue(
         offered.wasSorted(), "Switching the button back on should sort but reported " + offered);
     finish(context, player);
-  }
-
-  private static TotalStorageConfig withSortButton(TotalStorageConfig config, boolean enabled) {
-    return ConfigBuilder.from(config).sortButtonEnabled(enabled).build();
   }
 
   private static ServerPlayerEntity openContainer(TestContext context, Block block) {

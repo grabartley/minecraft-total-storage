@@ -1,10 +1,11 @@
 package com.grahambartley.totalstorage.terminal;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.access.TerminalAccessRules;
 import com.grahambartley.totalstorage.access.TerminalAccessService;
 import com.grahambartley.totalstorage.access.TrustedPlayerNames;
 import com.grahambartley.totalstorage.block.TerminalBlock;
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.listing.ListingWindow;
 import com.grahambartley.totalstorage.network.PayloadCapLog;
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ public final class NetworkSettingsService {
             settings, player.getUuid(), TerminalAccessService.isOperator(player));
     final List<ContainerRoleEntry> all = roles.containers(world, terminal);
     final ListingWindow window = page == null ? ListingWindow.EMPTY : page;
-    final int maximum = ServerConfigService.current().maxTerminalRadius();
+    final int maximum = WorldSettings.value(TotalStorageConfig.MAX_TERMINAL_RADIUS);
     return NetworkSettingsView.answered(
         settings.radius(),
         TerminalRadius.effective(settings.radius(), maximum),

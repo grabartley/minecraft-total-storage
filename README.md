@@ -123,17 +123,43 @@ on every player's game, and a player without it is told to install it. Its keys 
 ## Settings
 
 Server settings cover everything from how far a terminal may reach to how big a job has to be before it asks first.
-Change them on the settings screen in Mod Menu, or with `/ts config`. In singleplayer you can change them. On a server,
-only operators can. Each terminal keeps its own reach, access, container roles and tags on the sliders tab of its
-screen. If the mod does not recognise a modded container, you, or an operator on a server, can add it with
-`/ts config eligibility`. Your own display options, such as hiding the sort button or tinting locked slots, are on
-the same settings screen, and you can change them anywhere, even from the title screen.
+Change them on the settings screen in Mod Menu, or with `/ts config`. In singleplayer you can always change them on
+the screen. On a server, only operators can. Each terminal keeps its own reach, access, container roles and tags on
+the sliders tab of its screen. If the mod does not recognise a modded container, add it to the container overrides on
+the settings screen, or with `/ts config eligibility`. Your own display options, such as hiding the sort button or
+tinting locked slots, are on the same settings screen, and you can change them anywhere, even from the title screen.
+
+<details>
+<summary><b>All settings</b></summary>
+
+These are the names the commands use. The last three are your own display options, and the rest belong to the world or
+server.
+
+| Setting | What it does | Default | Values |
+|---|---|---|---|
+| `maxTerminalRadius` | The furthest any terminal can reach | 16 blocks | 1 to 64 |
+| `defaultTerminalAccessMode` | Who may open a terminal when it is first placed | `owner` | `owner`, `trusted`, `open` |
+| `quickStackRadius` | How far quick stack looks for containers | 8 blocks | 1 to 64 |
+| `sortOrdering` | The order sorted items go in | `registry_id` | `registry_id`, `display_name` |
+| `sortButtonEnabled` | Lets players sort from a container screen | `true` | `true`, `false` |
+| `quickStackEnabled` | Lets players quick stack | `true` | `true`, `false` |
+| `depositAllSkipsHotbar` | Deposit all leaves the hotbar alone | `false` | `true`, `false` |
+| `nearCapacityWarningPercent` | How full a network gets before its terminal warns | 90% | 0 to 100, 0 for never |
+| `containerEligibilityOverrides` | Blocks that are always or never part of a network | `none` | `none`, or blocks such as `minecraft:chest=true,minecraft:barrel=false` |
+| `expensiveOperationCooldownTicks` | How long a player waits between big jobs | 10 ticks | 0 to 200 |
+| `movesPerTickBudget` | How many containers and slots a sort or gathering reads each tick | 64 | 1 to 1024 |
+| `largeOperationContainers` | How many containers a job reaches before it asks first | 8 | 0 to 1024, 0 for never |
+| `sortButtonVisible` | Shows the sort button on your container screens | `true` | `true`, `false` |
+| `screenButtonAnchor` | Where the sort and stack buttons sit | `inside_top_right` | `inside_top_right`, `outside_top_right`, `outside_bottom_right` |
+| `lockedSlotTintVisible` | Shades your locked slots in the terminal | `false` | `true`, `false` |
+
+</details>
 
 <details>
 <summary><b>Commands</b></summary>
 
-`/totalstorage` and `/ts` are the same. `/ts` on its own lists them. Terminal commands take the terminal's block
-position, and container commands take the container's.
+`/totalstorage` and `/ts` are the same. `/ts` on its own lists the ones you can use. Terminal commands take the
+terminal's block position, and container commands take the container's.
 
 ```
 /ts config list
@@ -160,11 +186,16 @@ position, and container commands take the container's.
 /ts terminal <pos> tags copy <from> <merge|replace>
 /ts sort
 /ts quickstack
+/totalstorageclient status
+/totalstorageclient display <setting> [value]
+/totalstorageclient reset display [setting]
 ```
 
 Anyone can read a setting, sort what they have open or are looking at, and quick stack. Changing a server setting
-needs operator permission on a server. Changing a terminal needs its owner or an operator. Settings and values tab-complete, and
-changes apply at once. Tag exports and imports use `total-storage/tag-sets/<file>.json` inside the world folder.
+with a command needs operator permission, in singleplayer too, and players without it are not offered those commands.
+Changing a terminal needs its owner or an operator. `/totalstorageclient` changes your own display options. Settings
+and values tab-complete, and changes apply at once. Tag exports and imports use
+`total-storage/tag-sets/<file>.json` inside the world folder.
 
 </details>
 

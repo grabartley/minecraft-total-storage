@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.lock;
 
-import com.grahambartley.totalstorage.config.ClientPreferencesStore;
+import com.grahambartley.shared.config.client.api.ClientSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.screen.HintLine;
 import com.grahambartley.totalstorage.screen.HintTooltipData;
 import com.grahambartley.totalstorage.screen.TerminalScreen;
@@ -32,7 +33,8 @@ public final class LockedSlotOverlay {
 
   public static void drawTint(
       DrawContext context, Screen screen, boolean locked, int left, int top) {
-    if (showsLocks(screen, locked) && ClientPreferencesStore.current().lockedSlotTintVisible()) {
+    if (showsLocks(screen, locked)
+        && ClientSettings.value(TotalStorageConfig.LOCKED_SLOT_TINT_VISIBLE)) {
       context.fill(left, top, left + SLOT_SIZE, top + SLOT_SIZE, TINT);
     }
   }

@@ -1,7 +1,8 @@
 package com.grahambartley.totalstorage.operation;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.ModSounds;
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.lock.LockedSlots;
 import com.grahambartley.totalstorage.network.DepositRequestPayload;
 import com.grahambartley.totalstorage.storage.ContainerRole;
@@ -60,7 +61,8 @@ public final class DepositService {
         player,
         give(
             context,
-            PlayerSlots.depositable(player, ServerConfigService.current().depositAllSkipsHotbar()),
+            PlayerSlots.depositable(
+                player, WorldSettings.value(TotalStorageConfig.DEPOSIT_ALL_SKIPS_HOTBAR)),
             Item.MAX_MAX_COUNT));
   }
 

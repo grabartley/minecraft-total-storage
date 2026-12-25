@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.sort;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
+import com.grahambartley.shared.config.api.WorldSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
 import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
 import com.grahambartley.totalstorage.mutation.ContainerMutationWitness;
@@ -45,7 +46,7 @@ public final class ContainerSortService {
   }
 
   public SortOutcome sortFromButton(ServerPlayerEntity player, int syncId) {
-    return ServerConfigService.current().sortButtonEnabled()
+    return WorldSettings.value(TotalStorageConfig.SORT_BUTTON_ENABLED)
         ? sort(player, syncId)
         : SortOutcome.NOT_OFFERED;
   }

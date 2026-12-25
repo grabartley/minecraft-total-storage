@@ -1,28 +1,33 @@
 package com.grahambartley.totalstorage.compat;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 
-import com.grahambartley.totalstorage.screen.ConfigScreen;
-import com.grahambartley.totalstorage.screen.ConfigScreenText;
+import com.grahambartley.shared.config.client.api.ConfigScreens;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import java.util.stream.Stream;
 import net.minecraft.client.gui.screen.Screen;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.MockedStatic;
 
 class TotalStorageModMenuTest {
   static Stream<Arguments> openers() {
-    return Stream.of(Arguments.of((Screen) null), Arguments.of(new ConfigScreen(null)));
+    return Stream.of(Arguments.of((Screen) null), Arguments.of(mock(Screen.class)));
   }
 
   @ParameterizedTest
   @MethodSource("openers")
-  void modMenuIsHandedTheSettingsScreenWithItsTitleAndOpener(Screen opener) {
-    final Screen built = new TotalStorageModMenu().getModConfigScreenFactory().create(opener);
+  void modMenuIsHandedThisModsSettingsScreenForItsOpener(Screen opener) {
+    final Screen settings = mock(Screen.class);
+    try (MockedStatic<ConfigScreens> screens = mockStatic(ConfigScreens.class)) {
+      screens
+          .when(() -> ConfigScreens.create(TotalStorageConfig.SPEC, opener))
+          .thenReturn(settings);
 
-    assertEquals(ConfigScreen.class, built.getClass());
-    assertEquals(ConfigScreenText.title().getString(), built.getTitle().getString());
-    assertSame(opener, ((ConfigScreen) built).parent());
+      assertSame(settings, new TotalStorageModMenu().getModConfigScreenFactory().create(opener));
+    }
   }
 }

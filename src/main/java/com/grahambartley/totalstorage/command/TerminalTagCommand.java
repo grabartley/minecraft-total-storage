@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.command;
 
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.tag.NetworkTagSet;
 import com.grahambartley.totalstorage.tag.TagEditOutcome;
 import com.grahambartley.totalstorage.tag.TagSetContents;
@@ -20,6 +19,7 @@ import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
+import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 
 public final class TerminalTagCommand {
@@ -170,7 +170,8 @@ public final class TerminalTagCommand {
       source.sendError(TagSetMessages.fileNameRejected(raw));
       return Optional.empty();
     }
-    return Optional.of(ServerConfigService.pathsFor(source.getServer()).getTagSetPath(name.get()));
+    return Optional.of(
+        TagSetFile.pathIn(source.getServer().getSavePath(WorldSavePath.ROOT), name.get()));
   }
 
   private static Optional<TagSetImportMode> modeFor(CommandContext<ServerCommandSource> context) {

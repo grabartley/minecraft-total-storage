@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.screen;
 
-import com.grahambartley.totalstorage.config.ClientConfigMirror;
+import com.grahambartley.shared.config.client.api.SyncedSettings;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.terminal.NetworkCapacity;
 import com.grahambartley.totalstorage.terminal.NetworkSettingsView;
 import net.minecraft.client.font.TextRenderer;
@@ -20,7 +21,7 @@ public final class CapacityGauge {
     return view.answered()
         && !view.capacity().isUnknown()
         && view.capacity()
-            .isNearCapacity(ClientConfigMirror.current().nearCapacityWarningPercent());
+            .isNearCapacity(SyncedSettings.value(TotalStorageConfig.NEAR_CAPACITY_WARNING_PERCENT));
   }
 
   public static int filledWidth(NetworkCapacity room, int innerWidth) {

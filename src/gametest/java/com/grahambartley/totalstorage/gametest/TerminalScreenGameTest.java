@@ -1,11 +1,12 @@
 package com.grahambartley.totalstorage.gametest;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.ModBlocks;
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
 import com.grahambartley.totalstorage.access.TerminalViewers;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
-import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.screenhandler.TerminalOpenData;
 import com.grahambartley.totalstorage.screenhandler.TerminalPermission;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenFactory;
@@ -260,7 +261,7 @@ public final class TerminalScreenGameTest implements FabricGameTest {
     int reported = openDataFor(context, owner).radius();
 
     context.assertEquals(
-        ServerConfigService.current().maxTerminalRadius(),
+        WorldSettings.value(TotalStorageConfig.MAX_TERMINAL_RADIUS),
         reported,
         "The screen should be told the clamped reach rather than the configured one");
     context.assertEquals(

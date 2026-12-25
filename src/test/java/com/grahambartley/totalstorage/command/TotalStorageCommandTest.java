@@ -1,6 +1,9 @@
 package com.grahambartley.totalstorage.command;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
@@ -15,6 +18,7 @@ import java.util.stream.Stream;
 import net.minecraft.server.command.ServerCommandSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TotalStorageCommandTest {
   private static final CommandNode<ServerCommandSource> ROOT = registeredRoot();
@@ -32,6 +36,37 @@ class TotalStorageCommandTest {
   @MethodSource("documentedCommands")
   void everyHelpLineNamesACommandThatIsRegistered(String command) {
     assertTrue(resolve(command).isPresent(), "The help names /ts " + command + ", which is gone");
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void onlyAnOperatorIsShownHowToChangeSettings(boolean operator) {
+    final ServerCommandSource source = mock(ServerCommandSource.class);
+    when(source.hasPermissionLevel(2)).thenReturn(operator);
+
+    final Set<String> hidden =
+        TotalStorageCommand.helpLines().stream()
+            .filter(line -> !line.shownTo().test(source))
+            .map(line -> line.text().getString())
+            .collect(Collectors.toSet());
+
+    final Set<String> edits =
+        Set.of(
+            CommandMessages.helpConfigEdit().getString(),
+            CommandMessages.helpEligibilityEdit().getString());
+    assertEquals(operator ? Set.of() : edits, hidden);
+  }
+
+  @ParameterizedTest
+  @MethodSource("documentedCommands")
+  void aPlayerIsOnlyShownCommandsTheyCanRun(String command) {
+    final ServerCommandSource player = mock(ServerCommandSource.class);
+    final boolean shown =
+        TotalStorageCommand.helpLines().stream()
+            .filter(line -> line.shownTo().test(player))
+            .anyMatch(line -> line.commands().contains(command));
+
+    assertEquals(resolve(command).orElseThrow().canUse(player), shown);
   }
 
   private static Stream<String> registeredCommands() {
