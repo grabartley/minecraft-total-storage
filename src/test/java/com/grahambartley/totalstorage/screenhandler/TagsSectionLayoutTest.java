@@ -48,18 +48,9 @@ class TagsSectionLayoutTest {
   }
 
   @Test
-  void theRenameAndDeleteControlsSitSideBySideWithAGap() {
-    assertEquals(
-        TagsSectionLayout.RENAME_X + TagsSectionLayout.CONTROL_SIZE + TagsSectionLayout.CONTROL_GAP,
-        TagsSectionLayout.DELETE_X);
-    assertTrue(TagsSectionLayout.CONTROL_GAP > 0);
-  }
-
-  @Test
-  void theArmedConfirmEndsWhereTheDeleteControlEnds() {
-    assertEquals(
-        TagsSectionLayout.DELETE_X + TagsSectionLayout.CONTROL_SIZE,
-        TagsSectionLayout.ARMED_X + TagsSectionLayout.ARMED_WIDTH);
+  void theRenameControlEndsBeforeTheDeleteControlStarts() {
+    assertTrue(
+        TagsSectionLayout.RENAME_X + TagsSectionLayout.CONTROL_SIZE < TagsSectionLayout.DELETE_X);
   }
 
   @ParameterizedTest

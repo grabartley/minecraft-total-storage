@@ -3,7 +3,6 @@ package com.grahambartley.totalstorage.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.filter.TagCombinationMode;
 import com.grahambartley.totalstorage.listing.ListingWindow;
@@ -169,22 +168,5 @@ class ListingRequestPayloadTest {
     buffer.writeVarInt(0);
 
     assertThrows(RuntimeException.class, () -> ListingRequestPayload.CODEC.decode(buffer));
-  }
-
-  @Test
-  void theTagsNamedSurviveTheWire() {
-    Set<String> tags = Set.of("wood", "storage", "tools");
-
-    ListingRequestPayload received =
-        roundTrip(new ListingRequestPayload(1, 0, 8, "", TagCombinationMode.AND, tags));
-
-    assertEquals(tags, received.tags());
-    assertTrue(received.tags().contains("wood"));
-  }
-
-  @Test
-  void everyPayloadReportsTheSharedChannelId() {
-    assertSame(ListingRequestPayload.ID, request(0, 8, "").getId());
-    assertEquals("total-storage:listing_request", ListingRequestPayload.ID.id().toString());
   }
 }

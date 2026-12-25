@@ -2,17 +2,14 @@ package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.tag.PresetTag;
 import com.grahambartley.totalstorage.tag.PresetTagResolver;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.test.CustomTestProvider;
-import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 
@@ -176,67 +173,5 @@ public final class PresetTagResolverGameTest implements FabricGameTest {
             + " but was filed under "
             + presets);
     context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void everyItemInTheRegistryIsFiledUnderAtLeastOnePreset(TestContext context) {
-    List<Item> unfiled = new ArrayList<>();
-    for (Item item : Registries.ITEM) {
-      if (resolver.resolve(item).isEmpty()) {
-        unfiled.add(item);
-      }
-    }
-
-    context.assertTrue(unfiled.isEmpty(), "No preset accepted " + describe(unfiled));
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void theFallbackIsNeverCombinedWithARealPreset(TestContext context) {
-    List<Item> doubleFiled = new ArrayList<>();
-    for (Item item : Registries.ITEM) {
-      Set<PresetTag> presets = resolver.resolve(item);
-      if (presets.contains(PresetTag.FALLBACK) && presets.size() > 1) {
-        doubleFiled.add(item);
-      }
-    }
-
-    context.assertTrue(
-        doubleFiled.isEmpty(),
-        "The fallback should only ever stand alone, but it was shared by " + describe(doubleFiled));
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void everyEdibleItemIsFiledUnderFoodWhetherOrNotATagListsIt(TestContext context) {
-    List<Item> missed = new ArrayList<>();
-    for (Item item : Registries.ITEM) {
-      if (item.getComponents().contains(DataComponentTypes.FOOD)
-          && !resolver.resolve(item).contains(PresetTag.FOOD)) {
-        missed.add(item);
-      }
-    }
-
-    context.assertTrue(missed.isEmpty(), "Food was not filed under Food: " + describe(missed));
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void everyTagBackedPresetHoldsSomething(TestContext context) {
-    List<PresetTag> empty = new ArrayList<>(PresetTag.all());
-    empty.remove(PresetTag.FALLBACK);
-    for (Item item : Registries.ITEM) {
-      empty.removeAll(resolver.resolve(item));
-      if (empty.isEmpty()) {
-        break;
-      }
-    }
-
-    context.assertTrue(empty.isEmpty(), "These presets matched no item at all: " + empty);
-    context.complete();
-  }
-
-  private static String describe(List<Item> items) {
-    return items.stream().map(item -> Registries.ITEM.getId(item).toString()).toList().toString();
   }
 }

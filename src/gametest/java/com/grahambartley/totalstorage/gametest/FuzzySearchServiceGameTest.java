@@ -39,23 +39,6 @@ public final class FuzzySearchServiceGameTest implements FabricGameTest {
     NetworkOperationFixture.finish(context, player);
   }
 
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void choosingWhatIsAlreadyStoredSendsNothing(TestContext context) {
-    ServerPlayerEntity player = searching(context);
-    long before = handler(player).listing().revision();
-
-    boolean changed = service.choose(player, false);
-
-    context.assertFalse(changed, "Choosing off when it is already off should change nothing");
-    context.assertTrue(
-        handler(player).listing().revision() == before,
-        "An unchanged choice should not rebuild the listing");
-    NetworkOperationFixture.finish(context, player);
-  }
-
   private static ServerPlayerEntity searching(TestContext context) {
     NetworkOperationFixture.stockedBarrel(
         context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND, 8);

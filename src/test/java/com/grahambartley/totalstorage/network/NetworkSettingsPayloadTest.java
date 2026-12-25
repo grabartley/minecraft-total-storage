@@ -3,6 +3,7 @@ package com.grahambartley.totalstorage.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.grahambartley.totalstorage.MinecraftBootstrap;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.terminal.ContainerRoleEntry;
@@ -11,15 +12,22 @@ import com.grahambartley.totalstorage.terminal.NetworkSettingsView;
 import io.netty.buffer.Unpooled;
 import java.util.List;
 import java.util.Optional;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.minecraft.item.Items;
 import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
+@ExtendWith(MinecraftBootstrap.class)
 class NetworkSettingsPayloadTest {
   private static RegistryByteBuf buffer() {
-    return new RegistryByteBuf(Unpooled.buffer(), null);
+    return new RegistryByteBuf(Unpooled.buffer(), DynamicRegistryManager.of(Registries.REGISTRIES));
   }
 
   private static NetworkSettingsView view(TerminalAccessMode mode, List<ContainerRoleEntry> rows) {
@@ -82,6 +90,45 @@ class NetworkSettingsPayloadTest {
     assertEquals(new BlockPos(4, 64, -4), received.container());
     assertEquals(3, received.variantCount());
     assertEquals(168L, received.itemCount());
+  }
+
+  static List<ContainerRoleEntry> rowsWithSomethingExtraToSay() {
+    BlockPos container = new BlockPos(31, 70, -4);
+    return List.of(
+        new ContainerRoleEntry(
+            container,
+            "",
+            ContainerRole.EXCLUDED,
+            List.of(),
+            Optional.of(ItemVariant.of(Items.COBBLESTONE)),
+            4,
+            900L,
+            6,
+            27,
+            0.0),
+        new ContainerRoleEntry(
+            container,
+            "Potions",
+            ContainerRole.FILTERED,
+            List.of("brewing", "my-stuff"),
+            Optional.empty(),
+            4,
+            900L,
+            6,
+            27,
+            0.0));
+  }
+
+  @ParameterizedTest
+  @MethodSource("rowsWithSomethingExtraToSay")
+  void aRowsIconNameAndFilterArriveBesideEverythingElseItSays(ContainerRoleEntry row) {
+    RegistryByteBuf buffer = buffer();
+
+    NetworkSettingsPayload.CODEC.encode(
+        buffer, new NetworkSettingsPayload(6, view(TerminalAccessMode.TRUSTED, List.of(row))));
+
+    assertEquals(List.of(row), NetworkSettingsPayload.CODEC.decode(buffer).view().containers());
+    assertEquals(0, buffer.readableBytes());
   }
 
   @Test

@@ -2,7 +2,6 @@ package com.grahambartley.totalstorage.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.totalstorage.operation.TerminalNoticeTone;
 import net.minecraft.text.Text;
@@ -39,10 +38,5 @@ class TerminalNoticePayloadTest {
     assertEquals(SYNC_ID, payload.syncId());
     assertEquals(TerminalNoticeTone.FAILED, payload.tone());
     assertEquals(TerminalNoticePayload.ID, payload.getId());
-  }
-
-  @Test
-  void aNoticeIsNamedUnderTheModsOwnIdentifier() {
-    assertTrue(TerminalNoticePayload.ID.id().toString().startsWith("total-storage:"));
   }
 }

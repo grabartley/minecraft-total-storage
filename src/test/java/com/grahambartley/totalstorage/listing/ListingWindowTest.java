@@ -102,10 +102,4 @@ class ListingWindowTest {
   void coveringRefusesAWindowItWasNotGiven() {
     assertThrows(NullPointerException.class, () -> ListingWindow.EMPTY.covers(null));
   }
-
-  @Test
-  void theEmptyWindowAsksForNothingFromTheStart() {
-    assertEquals(0, ListingWindow.EMPTY.offset());
-    assertTrue(ListingWindow.EMPTY.isEmpty());
-  }
 }

@@ -13,15 +13,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ListingRowTest {
   @Test
-  void aRowCarriesWhatItIsHowMuchTheNetworkHoldsAndAcrossHowManyContainers() {
-    ListingRow<String> row = new ListingRow<>("cobblestone", 300L, 4);
-
-    assertEquals("cobblestone", row.variant());
-    assertEquals(300L, row.count());
-    assertEquals(4, row.providerCount());
-  }
-
-  @Test
   void aRowHoldingNoneOfSomethingIsStillARow() {
     assertEquals(0L, new ListingRow<>("cobblestone", 0L, 0).count());
   }

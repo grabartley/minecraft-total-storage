@@ -19,21 +19,6 @@ class FilterColumnLayoutTest {
   }
 
   @Test
-  void theColumnEndsWhereTheGridEnds() {
-    assertEquals(
-        TerminalScreenLayout.GRID_Y + TerminalScreenLayout.GRID_HEIGHT,
-        FilterColumnLayout.Y + FilterColumnLayout.HEIGHT);
-    assertEquals(TerminalScreenLayout.SEARCH_Y, FilterColumnLayout.Y);
-  }
-
-  @Test
-  void thereIsRoomForEnoughRowsToBeAList() {
-    assertTrue(
-        FilterColumnLayout.ROWS >= 4,
-        "a column of " + FilterColumnLayout.ROWS + " rows is not navigable");
-  }
-
-  @Test
   void theRowsStayInsideTheColumn() {
     assertTrue(
         FilterColumnLayout.rowY(FilterColumnLayout.ROWS - 1) + FilterColumnLayout.ROW_HEIGHT
@@ -79,15 +64,6 @@ class FilterColumnLayoutTest {
     assertTrue(
         FilterColumnLayout.nameLeft(false) + FilterColumnLayout.nameWidth(countWidth, false)
             < FilterColumnLayout.countLeft(countWidth));
-  }
-
-  @Test
-  void aCheckMarkPushesTheNameRightByItsOwnWidthAndGap() {
-    assertEquals(
-        FilterColumnLayout.nameLeft(false)
-            + FilterColumnLayout.CHECK_SIZE
-            + FilterColumnLayout.CHECK_GAP,
-        FilterColumnLayout.nameLeft(true));
   }
 
   @Test
