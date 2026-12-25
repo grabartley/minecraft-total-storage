@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class QuickStackClaimTest {
-  private static QuickStackClaim claimOf(ContainerRole role) {
-    return new QuickStackClaim(ContainerAssignment.of(role), NetworkTagSet.defaults());
+class QuickStackTargetsTest {
+  private static QuickStackTargets.Claim claimOf(ContainerRole role) {
+    return new QuickStackTargets.Claim(ContainerAssignment.of(role), NetworkTagSet.defaults());
   }
 
   @ParameterizedTest
@@ -28,7 +28,7 @@ class QuickStackClaimTest {
   })
   void theStrictestOfTwoTerminalsDecidesWhatMayBeStacked(
       String mine, String theirs, String expected) {
-    QuickStackClaim strictest =
+    QuickStackTargets.Claim strictest =
         claimOf(ContainerRole.valueOf(mine)).strictest(claimOf(ContainerRole.valueOf(theirs)));
 
     assertEquals(ContainerRole.valueOf(expected), strictest.assignment().role());
@@ -36,14 +36,14 @@ class QuickStackClaimTest {
 
   @Test
   void aClaimWithNothingToCompareAgainstStandsAsItIs() {
-    QuickStackClaim claim = claimOf(ContainerRole.GENERAL);
+    QuickStackTargets.Claim claim = claimOf(ContainerRole.GENERAL);
 
     assertSame(claim, claim.strictest(null));
   }
 
   @Test
   void aClaimFallsBackToTheNetworksDefaultTagsWhenGivenNone() {
-    QuickStackClaim claim = new QuickStackClaim(ContainerAssignment.DEFAULT, null);
+    QuickStackTargets.Claim claim = new QuickStackTargets.Claim(ContainerAssignment.DEFAULT, null);
 
     assertEquals(NetworkTagSet.defaults(), claim.tags());
   }
@@ -51,13 +51,14 @@ class QuickStackClaimTest {
   @Test
   void aClaimNeedsAnAssignment() {
     assertThrows(
-        NullPointerException.class, () -> new QuickStackClaim(null, NetworkTagSet.defaults()));
+        NullPointerException.class,
+        () -> new QuickStackTargets.Claim(null, NetworkTagSet.defaults()));
   }
 
   @Test
   void aFilteredClaimKeepsTheFilterItWasGiven() {
-    QuickStackClaim claim =
-        new QuickStackClaim(
+    QuickStackTargets.Claim claim =
+        new QuickStackTargets.Claim(
             ContainerAssignment.filtered(ContainerFilter.ofItems("minecraft:cobblestone")),
             NetworkTagSet.defaults());
 

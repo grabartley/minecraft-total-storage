@@ -24,7 +24,7 @@ public final class TerminalSettingsService {
       return false;
     }
     final TerminalSettingsContext context =
-        TerminalSettingsGate.open(player, payload.syncId()).orElse(null);
+        TerminalSettingsContext.open(player, payload.syncId()).orElse(null);
     if (context == null) {
       return false;
     }

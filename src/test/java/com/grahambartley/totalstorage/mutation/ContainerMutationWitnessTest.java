@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.List;
 import net.minecraft.registry.RegistryKey;
@@ -188,6 +187,6 @@ class ContainerMutationWitnessTest {
   }
 
   private static StorageOrigin originAt(int x) {
-    return new BlockStorageOrigin(OVERWORLD, new BlockPos(x, 64, 0));
+    return new StorageOrigin(OVERWORLD, new BlockPos(x, 64, 0));
   }
 }

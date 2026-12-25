@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class BlockStorageOriginTest {
+class StorageOriginTest {
   private static final RegistryKey<World> OVERWORLD =
       RegistryKey.of(RegistryKeys.WORLD, Identifier.of("minecraft", "overworld"));
   private static final RegistryKey<World> NETHER =
@@ -26,8 +26,8 @@ class BlockStorageOriginTest {
 
   @Test
   void sameWorldAndPositionAreEqualAndShareHashCode() {
-    BlockStorageOrigin first = new BlockStorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
-    BlockStorageOrigin second = new BlockStorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
+    StorageOrigin first = new StorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
+    StorageOrigin second = new StorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
 
     assertEquals(first, second);
     assertEquals(first.hashCode(), second.hashCode());
@@ -36,31 +36,31 @@ class BlockStorageOriginTest {
   @ParameterizedTest
   @CsvSource({"5, 64, -9", "4, 65, -9", "4, 64, -8"})
   void differentPositionsAreNotEqual(int x, int y, int z) {
-    BlockStorageOrigin origin = new BlockStorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
+    StorageOrigin origin = new StorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
 
-    assertNotEquals(origin, new BlockStorageOrigin(OVERWORLD, new BlockPos(x, y, z)));
+    assertNotEquals(origin, new StorageOrigin(OVERWORLD, new BlockPos(x, y, z)));
   }
 
   @Test
   void samePositionInDifferentWorldsIsNotEqual() {
     BlockPos pos = new BlockPos(4, 64, -9);
 
-    assertNotEquals(new BlockStorageOrigin(OVERWORLD, pos), new BlockStorageOrigin(NETHER, pos));
+    assertNotEquals(new StorageOrigin(OVERWORLD, pos), new StorageOrigin(NETHER, pos));
   }
 
   @Test
   void mutablePositionIsCopiedSoLaterMovementDoesNotChangeIdentity() {
     BlockPos.Mutable cursor = new BlockPos.Mutable(4, 64, -9);
-    BlockStorageOrigin origin = new BlockStorageOrigin(OVERWORLD, cursor);
+    StorageOrigin origin = new StorageOrigin(OVERWORLD, cursor);
 
     cursor.set(100, 100, 100);
 
-    assertEquals(new BlockStorageOrigin(OVERWORLD, new BlockPos(4, 64, -9)), origin);
+    assertEquals(new StorageOrigin(OVERWORLD, new BlockPos(4, 64, -9)), origin);
   }
 
   @Test
   void describeNamesTheWorldAndCoordinates() {
-    BlockStorageOrigin origin = new BlockStorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
+    StorageOrigin origin = new StorageOrigin(OVERWORLD, new BlockPos(4, 64, -9));
 
     assertEquals("minecraft:overworld [4, 64, -9]", origin.describe());
   }
@@ -71,8 +71,8 @@ class BlockStorageOriginTest {
     when(world.getRegistryKey()).thenReturn(NETHER);
 
     assertEquals(
-        new BlockStorageOrigin(NETHER, new BlockPos(1, 2, 3)),
-        BlockStorageOrigin.of(world, new BlockPos(1, 2, 3)));
+        new StorageOrigin(NETHER, new BlockPos(1, 2, 3)),
+        StorageOrigin.of(world, new BlockPos(1, 2, 3)));
   }
 
   @ParameterizedTest
@@ -85,14 +85,14 @@ class BlockStorageOriginTest {
     "-17, 0, -2, 0",
   })
   void aContainerKnowsWhichChunkColumnHoldsIt(int x, int z, int chunkX, int chunkZ) {
-    BlockStorageOrigin origin = new BlockStorageOrigin(OVERWORLD, new BlockPos(x, 64, z));
+    StorageOrigin origin = new StorageOrigin(OVERWORLD, new BlockPos(x, 64, z));
 
     assertTrue(origin.isIn(OVERWORLD, new ChunkPos(chunkX, chunkZ)));
   }
 
   @Test
   void aContainerIsNotInANeighbouringChunk() {
-    BlockStorageOrigin origin = new BlockStorageOrigin(OVERWORLD, new BlockPos(8, 64, 8));
+    StorageOrigin origin = new StorageOrigin(OVERWORLD, new BlockPos(8, 64, 8));
 
     assertFalse(origin.isIn(OVERWORLD, new ChunkPos(1, 0)));
     assertFalse(origin.isIn(OVERWORLD, new ChunkPos(0, 1)));
@@ -100,14 +100,14 @@ class BlockStorageOriginTest {
 
   @Test
   void theSameChunkColumnInAnotherWorldIsNotThisContainersChunk() {
-    BlockStorageOrigin origin = new BlockStorageOrigin(OVERWORLD, new BlockPos(8, 64, 8));
+    StorageOrigin origin = new StorageOrigin(OVERWORLD, new BlockPos(8, 64, 8));
 
     assertFalse(origin.isIn(NETHER, new ChunkPos(0, 0)));
   }
 
   @Test
   void noChunkIsNotThisContainersChunk() {
-    BlockStorageOrigin origin = new BlockStorageOrigin(OVERWORLD, new BlockPos(8, 64, 8));
+    StorageOrigin origin = new StorageOrigin(OVERWORLD, new BlockPos(8, 64, 8));
 
     assertFalse(origin.isIn(OVERWORLD, null));
   }
@@ -116,18 +116,18 @@ class BlockStorageOriginTest {
   void nullWorldKeyIsRejected() {
     BlockPos pos = new BlockPos(1, 2, 3);
 
-    assertThrows(NullPointerException.class, () -> new BlockStorageOrigin(null, pos));
+    assertThrows(NullPointerException.class, () -> new StorageOrigin(null, pos));
   }
 
   @Test
   void nullPositionIsRejected() {
-    assertThrows(NullPointerException.class, () -> new BlockStorageOrigin(OVERWORLD, null));
+    assertThrows(NullPointerException.class, () -> new StorageOrigin(OVERWORLD, null));
   }
 
   @Test
   void nullWorldIsRejectedByFactory() {
     BlockPos pos = new BlockPos(1, 2, 3);
 
-    assertThrows(NullPointerException.class, () -> BlockStorageOrigin.of(null, pos));
+    assertThrows(NullPointerException.class, () -> StorageOrigin.of(null, pos));
   }
 }

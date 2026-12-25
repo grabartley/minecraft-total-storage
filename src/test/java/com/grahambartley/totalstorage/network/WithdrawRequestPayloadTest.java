@@ -3,7 +3,7 @@ package com.grahambartley.totalstorage.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.totalstorage.lock.LockedSlots;
-import com.grahambartley.totalstorage.operation.ItemStackLimits;
+import net.minecraft.item.Item;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -29,7 +29,6 @@ class WithdrawRequestPayloadTest {
 
   @Test
   void theCeilingIsWhatThePlayersOwnSlotsCouldEverHold() {
-    assertEquals(
-        LockedSlots.SLOT_COUNT * ItemStackLimits.MAX_STACK_SIZE, WithdrawRequestPayload.MAX_AMOUNT);
+    assertEquals(LockedSlots.SLOT_COUNT * Item.MAX_MAX_COUNT, WithdrawRequestPayload.MAX_AMOUNT);
   }
 }

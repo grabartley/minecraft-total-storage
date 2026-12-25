@@ -12,8 +12,12 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TagSetFileTest {
+
   private static final NetworkTagSet CASTLE =
       new NetworkTagSet(List.of(NetworkTag.custom("castle", "Castle", Set.of("minecraft:stone"))));
 
@@ -64,5 +68,38 @@ class TagSetFileTest {
   void nothingIsWrittenWhenThereIsNowhereToWriteIt() {
     assertFalse(TagSetFile.save(null, CASTLE));
     assertFalse(TagSetFile.save(Path.of("ignored.json"), null));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"base", "second-base", "my_tags", "set2"})
+  void anOrdinaryNameIsTakenAsWritten(String name) {
+    assertEquals(name, TagSetFile.nameOf(name).orElseThrow());
+  }
+
+  @Test
+  void aNameIsFiledInLowerCaseSoTwoSpellingsAreOneFile() {
+    assertEquals("base", TagSetFile.nameOf("BASE").orElseThrow());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"../escape", "a/b", "a:b", "a.json", "with space", "nul*"})
+  void aNameThatCouldReachOutsideTheTagSetFolderIsRefused(String name) {
+    assertTrue(TagSetFile.nameOf(name).isEmpty());
+  }
+
+  @Test
+  void aNameCarryingABackslashIsRefused() {
+    assertTrue(TagSetFile.nameOf("a" + ((char) 92) + "b").isEmpty());
+  }
+
+  @ParameterizedTest
+  @NullAndEmptySource
+  void anAbsentNameIsRefused(String name) {
+    assertTrue(TagSetFile.nameOf(name).isEmpty());
+  }
+
+  @Test
+  void aNameLongerThanTheLimitIsRefused() {
+    assertTrue(TagSetFile.nameOf("a".repeat(TagSetFile.MAX_NAME_LENGTH + 1)).isEmpty());
   }
 }

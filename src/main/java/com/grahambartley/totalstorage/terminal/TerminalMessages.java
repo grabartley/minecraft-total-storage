@@ -2,7 +2,6 @@ package com.grahambartley.totalstorage.terminal;
 
 import com.grahambartley.totalstorage.tag.TagNameOutcome;
 import com.grahambartley.totalstorage.tag.TagNameRule;
-import com.grahambartley.totalstorage.tag.TagSkipSummary;
 import com.grahambartley.totalstorage.tag.TagSkips;
 import com.grahambartley.totalstorage.text.CountedNoun;
 import net.minecraft.text.Text;
@@ -107,7 +106,7 @@ public final class TerminalMessages {
             "Copied %s across and skipped %s: %s",
             CountedNoun.TAGS.of(imported),
             skips.total(),
-            TagSkipSummary.of(skips));
+            skips.describe());
   }
 
   public static Text tagsSkipped(int skipped) {

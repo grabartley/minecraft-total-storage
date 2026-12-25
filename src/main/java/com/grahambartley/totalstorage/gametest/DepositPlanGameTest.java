@@ -1,9 +1,7 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
-import com.grahambartley.totalstorage.operation.DepositDestinations;
 import com.grahambartley.totalstorage.operation.DepositPlan;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerAssignment;
 import com.grahambartley.totalstorage.storage.ContainerFilter;
 import com.grahambartley.totalstorage.storage.ContainerRole;
@@ -18,13 +16,11 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
-public final class DepositDestinationsGameTest implements FabricGameTest {
+public final class DepositPlanGameTest implements FabricGameTest {
   private static final String BATCH = "deposit-destinations";
   private static final int TICK_LIMIT = 60;
 
   private static final String CUSTOM_TAG = "shinies";
-
-  private final DepositDestinations destinations = new DepositDestinations();
 
   @GameTest(
       templateName = NetworkOperationFixture.CONTAINER_PAD,
@@ -143,11 +139,11 @@ public final class DepositDestinationsGameTest implements FabricGameTest {
   }
 
   private DepositPlan plan(TestContext context) {
-    return destinations.plan(context.getWorld(), terminal(context), network(context));
+    return DepositPlan.of(context.getWorld(), terminal(context), network(context));
   }
 
   private static StorageOrigin originOf(TestContext context, BlockPos pos) {
-    return BlockStorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
+    return StorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
   }
 
   private List<StorageOrigin> routeFor(TestContext context, net.minecraft.item.Item item) {

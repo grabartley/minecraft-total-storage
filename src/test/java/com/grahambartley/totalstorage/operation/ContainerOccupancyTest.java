@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.totalstorage.index.NetworkIndex;
 import com.grahambartley.totalstorage.index.NetworkIndexBuilder;
 import com.grahambartley.totalstorage.index.NetworkIndexOrdering;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -97,6 +96,6 @@ class ContainerOccupancyTest {
   }
 
   private static StorageOrigin at(int x) {
-    return new BlockStorageOrigin(OVERWORLD, new BlockPos(x, 64, 0));
+    return new StorageOrigin(OVERWORLD, new BlockPos(x, 64, 0));
   }
 }

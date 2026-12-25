@@ -7,7 +7,6 @@ import com.grahambartley.totalstorage.operation.ExpensiveOperation;
 import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.operation.TerminalNotice;
 import com.grahambartley.totalstorage.operation.TerminalOperationContext;
-import com.grahambartley.totalstorage.operation.TerminalOperationGate;
 import com.grahambartley.totalstorage.tag.NetworkTagSet;
 import com.grahambartley.totalstorage.tag.TagEdit;
 import com.grahambartley.totalstorage.tag.TagEditResult;
@@ -39,7 +38,7 @@ public final class TerminalTagEdits {
       return false;
     }
     final TerminalOperationContext context =
-        TerminalOperationGate.open(player, payload.syncId()).orElse(null);
+        TerminalOperationContext.open(player, payload.syncId()).orElse(null);
     if (context == null) {
       return false;
     }

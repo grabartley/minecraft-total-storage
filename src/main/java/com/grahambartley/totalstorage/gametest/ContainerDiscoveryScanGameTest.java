@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerDiscoveryScan;
 import com.grahambartley.totalstorage.storage.ContainerScanResult;
 import com.grahambartley.totalstorage.storage.ScanRegion;
@@ -163,7 +162,7 @@ public final class ContainerDiscoveryScanGameTest implements FabricGameTest {
   }
 
   private static BlockPos positionOf(StorageProvider provider) {
-    return ((BlockStorageOrigin) provider.origin()).pos();
+    return provider.origin().pos();
   }
 
   private static List<BlockPos> absolute(TestContext context, List<BlockPos> relative) {

@@ -1,6 +1,6 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
+import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
 import com.grahambartley.totalstorage.screenhandler.ContainerViewerSync;
 import com.grahambartley.totalstorage.sort.ContainerSortService;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -140,7 +140,7 @@ public final class ContainerViewerSyncGameTest implements FabricGameTest {
         revisionOf(watcher) > before,
         "The other player at the double chest was left looking at the old layout");
     context.assertTrue(
-        ContainerMutations.registry().watchedEverywhereCount() == 0,
+        ContainerMutationRegistry.shared().watchedEverywhereCount() == 0,
         "A sort left a listener hearing about every container on the server");
     finish(context, sorter, watcher);
   }

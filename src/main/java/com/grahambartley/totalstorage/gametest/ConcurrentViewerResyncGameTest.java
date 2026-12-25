@@ -2,11 +2,10 @@ package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
 import com.grahambartley.totalstorage.network.WithdrawRequestPayload;
-import com.grahambartley.totalstorage.operation.NetworkResync;
+import com.grahambartley.totalstorage.operation.NetworkStep;
 import com.grahambartley.totalstorage.operation.WithdrawDestination;
 import com.grahambartley.totalstorage.operation.WithdrawService;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenHandler;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import java.util.List;
@@ -80,7 +79,7 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
         NetworkOperationFixture.watching(NetworkOperationFixture.openTerminal(context));
 
     int reached =
-        NetworkResync.after(
+        NetworkStep.resync(
             context.getWorld().getServer(),
             List.of(originOf(context, NetworkOperationFixture.EAST_BARREL)),
             acting.getUuid());
@@ -103,7 +102,7 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
     context.useBlock(NetworkOperationFixture.EAST_BARREL, byHand);
 
     int reached =
-        NetworkResync.after(
+        NetworkStep.resync(
             context.getWorld().getServer(),
             List.of(originOf(context, NetworkOperationFixture.EAST_BARREL)),
             acting.getUuid());
@@ -128,7 +127,7 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
     context.useBlock(NetworkOperationFixture.WEST_BARREL, byHand);
 
     int reached =
-        NetworkResync.after(
+        NetworkStep.resync(
             context.getWorld().getServer(),
             List.of(originOf(context, NetworkOperationFixture.EAST_BARREL)),
             acting.getUuid());
@@ -178,7 +177,7 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
             context.getWorld(), context.getAbsolutePos(NetworkOperationFixture.TERMINAL));
     TerminalAccessControl.viewers().opened(terminal, UUID.randomUUID());
 
-    NetworkResync.after(
+    NetworkStep.resync(
         context.getWorld().getServer(),
         List.of(originOf(context, NetworkOperationFixture.EAST_BARREL)),
         player.getUuid());
@@ -205,6 +204,6 @@ public final class ConcurrentViewerResyncGameTest implements FabricGameTest {
   }
 
   private static StorageOrigin originOf(TestContext context, BlockPos where) {
-    return BlockStorageOrigin.of(context.getWorld(), context.getAbsolutePos(where));
+    return StorageOrigin.of(context.getWorld(), context.getAbsolutePos(where));
   }
 }

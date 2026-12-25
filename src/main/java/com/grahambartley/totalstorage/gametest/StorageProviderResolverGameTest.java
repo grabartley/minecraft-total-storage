@@ -1,6 +1,6 @@
 package com.grahambartley.totalstorage.gametest;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
+import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
 import com.grahambartley.totalstorage.storage.StorageProviderResolver;
 import java.util.Collection;
@@ -117,9 +117,9 @@ public final class StorageProviderResolverGameTest implements FabricGameTest {
     StorageProvider provider = resolveAt(context, CONTAINER).orElseThrow();
 
     context.assertTrue(
-        provider.origin().equals(BlockStorageOrigin.of(world, absolute)),
+        provider.origin().equals(StorageOrigin.of(world, absolute)),
         "Provider origin should be "
-            + BlockStorageOrigin.of(world, absolute).describe()
+            + StorageOrigin.of(world, absolute).describe()
             + " but was "
             + provider.origin().describe());
     context.complete();

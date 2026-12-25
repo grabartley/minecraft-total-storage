@@ -2,15 +2,10 @@ package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.access.TerminalCaller;
 import com.grahambartley.totalstorage.block.TerminalBlock;
-import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.terminal.ContainerRoleService;
 import com.grahambartley.totalstorage.terminal.NetworkCapacityService;
-import com.grahambartley.totalstorage.terminal.NetworkCapacityStamp;
-import com.grahambartley.totalstorage.terminal.NetworkCapacityWatch;
-import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import com.grahambartley.totalstorage.terminal.TerminalCapacityBroadcast;
-import com.grahambartley.totalstorage.terminal.TerminalLookup;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.entity.BarrelBlockEntity;
@@ -80,39 +75,14 @@ public final class TerminalCapacityBroadcastGameTest implements FabricGameTest {
   public void aSettledNetworkIsPassedOverOnTheNextSweep(TestContext context) {
     NetworkOperationFixture.fullBarrel(context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    NetworkCapacityWatch watch = new NetworkCapacityWatch();
-    TerminalCapacityBroadcast sweeping =
-        new TerminalCapacityBroadcast(new NetworkCapacityService(), watch);
+    TerminalCapacityBroadcast sweeping = sweeper();
 
     sweeping.sweep(server(context));
-    sweeping.sweep(server(context));
-
-    context.assertTrue(
-        watch.isWatching(address(context)), "The sweep should remember the network it measured");
-    context.assertTrue(
-        !watch.needsMeasuring(address(context), stamp(context)),
-        "A settled network should be passed over rather than measured again");
-    NetworkOperationFixture.finish(context, owner);
-  }
-
-  @GameTest(
-      templateName = NetworkOperationFixture.CONTAINER_PAD,
-      batchId = BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aTerminalThatLosesPowerIsForgottenByTheSweep(TestContext context) {
-    NetworkOperationFixture.fullBarrel(context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND);
-    ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    NetworkCapacityWatch watch = new NetworkCapacityWatch();
-    TerminalCapacityBroadcast sweeping =
-        new TerminalCapacityBroadcast(new NetworkCapacityService(), watch);
-    sweeping.sweep(server(context));
-
-    TerminalNetworks.power().removed(context.getWorld(), terminal(context));
+    switchWarningOff(context);
     sweeping.sweep(server(context));
 
     context.assertTrue(
-        !watch.isWatching(address(context)),
-        "An unpowered terminal should be forgotten by the sweep");
+        !isWarning(context), "A settled network should be passed over rather than measured again");
     NetworkOperationFixture.finish(context, owner);
   }
 
@@ -123,9 +93,7 @@ public final class TerminalCapacityBroadcastGameTest implements FabricGameTest {
   public void excludingAContainerBringsTheNetworkBackIntoTheSweep(TestContext context) {
     NetworkOperationFixture.fullBarrel(context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    NetworkCapacityWatch watch = new NetworkCapacityWatch();
-    TerminalCapacityBroadcast sweeping =
-        new TerminalCapacityBroadcast(new NetworkCapacityService(), watch);
+    TerminalCapacityBroadcast sweeping = sweeper();
     sweeping.sweep(server(context));
 
     new ContainerRoleService()
@@ -136,9 +104,6 @@ public final class TerminalCapacityBroadcastGameTest implements FabricGameTest {
             context.getAbsolutePos(NetworkOperationFixture.EAST_BARREL),
             ContainerRole.EXCLUDED);
 
-    context.assertTrue(
-        watch.needsMeasuring(address(context), stamp(context)),
-        "A role change moves the capacity, so the sweep should look again");
     sweeping.sweep(server(context));
     context.assertTrue(
         !isWarning(context), "An excluded container leaves nothing to be near capacity with");
@@ -152,31 +117,25 @@ public final class TerminalCapacityBroadcastGameTest implements FabricGameTest {
   public void aRescanBringsTheNetworkBackIntoTheSweep(TestContext context) {
     NetworkOperationFixture.fullBarrel(context, NetworkOperationFixture.EAST_BARREL, Items.DIAMOND);
     ServerPlayerEntity owner = NetworkOperationFixture.openTerminal(context);
-    NetworkCapacityWatch watch = new NetworkCapacityWatch();
-    TerminalCapacityBroadcast sweeping =
-        new TerminalCapacityBroadcast(new NetworkCapacityService(), watch);
+    TerminalCapacityBroadcast sweeping = sweeper();
     sweeping.sweep(server(context));
 
     TerminalNetworks.power().rescan(context.getWorld(), terminal(context));
 
+    switchWarningOff(context);
+    sweeping.sweep(server(context));
+
     context.assertTrue(
-        watch.needsMeasuring(address(context), stamp(context)),
-        "A rescan builds a fresh index, so the sweep should look again");
+        isWarning(context), "A rescan builds a fresh index, so the sweep should look again");
     NetworkOperationFixture.finish(context, owner);
   }
 
-  private static NetworkCapacityStamp stamp(TestContext context) {
-    return NetworkCapacityStamp.of(
-        network(context).session(),
-        TerminalLookup.settingsAt(context.getWorld(), terminal(context)).orElse(null));
-  }
-
-  private static TerminalAddress address(TestContext context) {
-    return TerminalAddress.of(context.getWorld(), terminal(context));
-  }
-
-  private static NetworkMembership network(TestContext context) {
-    return TerminalNetworks.registry().find(address(context)).orElseThrow();
+  private static void switchWarningOff(TestContext context) {
+    context.setBlockState(
+        NetworkOperationFixture.TERMINAL,
+        context
+            .getBlockState(NetworkOperationFixture.TERMINAL)
+            .with(TerminalBlock.NEAR_CAPACITY, false));
   }
 
   private static void sweep(TestContext context) {
@@ -184,7 +143,7 @@ public final class TerminalCapacityBroadcastGameTest implements FabricGameTest {
   }
 
   private static TerminalCapacityBroadcast sweeper() {
-    return new TerminalCapacityBroadcast(new NetworkCapacityService(), new NetworkCapacityWatch());
+    return new TerminalCapacityBroadcast(new NetworkCapacityService());
   }
 
   private static MinecraftServer server(TestContext context) {

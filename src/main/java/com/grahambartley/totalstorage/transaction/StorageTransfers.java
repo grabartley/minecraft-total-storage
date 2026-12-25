@@ -82,6 +82,19 @@ public final class StorageTransfers {
     }
   }
 
+  public static <V> boolean holdsAny(
+      List<? extends Storage<V>> sources, V resource, long amount, TransactionContext transaction) {
+    Objects.requireNonNull(sources, "sources");
+    Objects.requireNonNull(resource, "resource");
+    Objects.requireNonNull(transaction, "transaction");
+    for (final Storage<V> source : sources) {
+      if (StorageUtil.simulateExtract(source, resource, amount, transaction) > 0L) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static <V> long across(
       List<? extends Storage<V>> hops, long maxAmount, TransactionContext transaction, Hop<V> hop) {
     Objects.requireNonNull(transaction, "transaction");

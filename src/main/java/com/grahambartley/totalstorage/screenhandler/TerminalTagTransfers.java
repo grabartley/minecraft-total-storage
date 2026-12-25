@@ -6,7 +6,6 @@ import com.grahambartley.totalstorage.network.TagSourcesPayload;
 import com.grahambartley.totalstorage.network.TagSourcesRequestPayload;
 import com.grahambartley.totalstorage.operation.TerminalNotice;
 import com.grahambartley.totalstorage.operation.TerminalOperationContext;
-import com.grahambartley.totalstorage.operation.TerminalOperationGate;
 import com.grahambartley.totalstorage.tag.TagTransferResult;
 import com.grahambartley.totalstorage.terminal.NetworkTagTransfer;
 import com.grahambartley.totalstorage.terminal.OwnedTerminals;
@@ -40,7 +39,7 @@ public final class TerminalTagTransfers {
       return false;
     }
     final TerminalOperationContext context =
-        TerminalOperationGate.open(player, payload.syncId()).orElse(null);
+        TerminalOperationContext.open(player, payload.syncId()).orElse(null);
     if (context == null) {
       return false;
     }
@@ -58,7 +57,7 @@ public final class TerminalTagTransfers {
       return false;
     }
     final TerminalOperationContext context =
-        TerminalOperationGate.open(player, payload.syncId()).orElse(null);
+        TerminalOperationContext.open(player, payload.syncId()).orElse(null);
     if (context == null) {
       return false;
     }

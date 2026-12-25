@@ -10,7 +10,6 @@ import com.grahambartley.totalstorage.filter.TagCombinationMode;
 import com.grahambartley.totalstorage.index.NetworkIndex;
 import com.grahambartley.totalstorage.index.NetworkIndexBuilder;
 import com.grahambartley.totalstorage.index.NetworkIndexOrdering;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,13 +23,22 @@ import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 
 class NetworkListingTest {
+  private static final Map<String, FilterCandidate> CHEST_CANDIDATES =
+      Map.of(
+          "cherry_chest_boat",
+              new FilterCandidate(
+                  "minecraft:cherry_chest_boat", "Cherry Boat with Chest", Set.of("wood")),
+          "chest", new FilterCandidate("minecraft:chest", "Chest", Set.of("wood")),
+          "chest_minecart",
+              new FilterCandidate("minecraft:chest_minecart", "Minecart with Chest", Set.of()),
+          "ender_chest", new FilterCandidate("minecraft:ender_chest", "Ender Chest", Set.of()));
   private static final StorageOrigin ORIGIN =
-      new BlockStorageOrigin(
+      new StorageOrigin(
           RegistryKey.of(RegistryKeys.WORLD, Identifier.of("minecraft", "overworld")),
           new BlockPos(0, 64, 0));
 
   private static final StorageOrigin SECOND_ORIGIN =
-      new BlockStorageOrigin(
+      new StorageOrigin(
           RegistryKey.of(RegistryKeys.WORLD, Identifier.of("minecraft", "overworld")),
           new BlockPos(4, 64, 0));
 
@@ -204,5 +212,41 @@ class NetworkListingTest {
     assertThrows(
         NullPointerException.class,
         () -> NetworkListing.page(index(), TO_CANDIDATE, ItemFilter.NONE, null, 1L));
+  }
+
+  private static NetworkIndex<String> chests() {
+    return new NetworkIndexBuilder<String>()
+        .add("cherry_chest_boat", 1L, ORIGIN)
+        .add("chest", 12L, ORIGIN)
+        .add("chest_minecart", 1L, ORIGIN)
+        .add("ender_chest", 2L, ORIGIN)
+        .build(NetworkIndexOrdering.byKey(Function.identity()));
+  }
+
+  private static List<String> chestsMatching(String search) {
+    return variantsOf(
+        NetworkListing.page(
+            chests(),
+            CHEST_CANDIDATES::get,
+            ItemFilter.ofSearch(search),
+            ListingWindow.of(0, 10),
+            1L));
+  }
+
+  @Test
+  void theClosestAnswersComeFirstAndEqualOnesKeepIndexOrder() {
+    assertEquals(
+        List.of("chest", "chest_minecart", "cherry_chest_boat", "ender_chest"),
+        chestsMatching("chest"));
+  }
+
+  @Test
+  void aQueryWithNoTextToRankLeavesTheIndexOrderAlone() {
+    assertEquals(List.of("cherry_chest_boat", "chest"), chestsMatching("#wood @minecraft"));
+  }
+
+  @Test
+  void aPrefixOfTheIdentifierOutranksASubstringOfTheDisplayName() {
+    assertEquals(List.of("chest_minecart", "cherry_chest_boat"), chestsMatching("chest_"));
   }
 }

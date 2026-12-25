@@ -1,8 +1,7 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.index.NetworkIndexSession;
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
+import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
 import com.grahambartley.totalstorage.storage.ContainerDiscoveryScan;
 import com.grahambartley.totalstorage.storage.ScanRegion;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
@@ -36,7 +35,7 @@ public final class NetworkIndexInvalidationGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void dropListenersLeftBehindByEarlierBatches(ServerWorld world) {
-    ContainerMutations.registry().clear();
+    ContainerMutationRegistry.shared().clear();
   }
 
   @GameTest(templateName = CONTAINER_PAD, batchId = BATCH, tickLimit = 40)
@@ -152,14 +151,14 @@ public final class NetworkIndexInvalidationGameTest implements FabricGameTest {
     NetworkIndexSession<ItemVariant> session = poweredSession(context);
     session.index();
     context.assertTrue(
-        ContainerMutations.registry().isWatched(originOf(context, WATCHED)),
+        ContainerMutationRegistry.shared().isWatched(originOf(context, WATCHED)),
         "A powered terminal should be listening");
 
     session.end();
 
     context.assertTrue(
-        !ContainerMutations.registry().isWatched(originOf(context, WATCHED))
-            && !ContainerMutations.registry().isWatched(originOf(context, ALSO_WATCHED)),
+        !ContainerMutationRegistry.shared().isWatched(originOf(context, WATCHED))
+            && !ContainerMutationRegistry.shared().isWatched(originOf(context, ALSO_WATCHED)),
         "An unpowered terminal should be listening to nothing");
     context.assertTrue(session.index().isEmpty(), "An unpowered terminal should hold no index");
     context.complete();
@@ -192,13 +191,13 @@ public final class NetworkIndexInvalidationGameTest implements FabricGameTest {
 
   private static AtomicInteger countMutationsOf(TestContext context, BlockPos pos) {
     AtomicInteger mutations = new AtomicInteger();
-    ContainerMutations.registry()
+    ContainerMutationRegistry.shared()
         .watch(originOf(context, pos), origin -> mutations.incrementAndGet());
     return mutations;
   }
 
   private static StorageOrigin originOf(TestContext context, BlockPos pos) {
-    return BlockStorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
+    return StorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
   }
 
   private static void stockBarrel(TestContext context, BlockPos pos, ItemStack... stacks) {

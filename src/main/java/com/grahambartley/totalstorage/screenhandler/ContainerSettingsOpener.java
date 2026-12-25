@@ -1,7 +1,7 @@
 package com.grahambartley.totalstorage.screenhandler;
 
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
-import com.grahambartley.totalstorage.access.TerminalAdmin;
+import com.grahambartley.totalstorage.access.TerminalCaller;
 import com.grahambartley.totalstorage.claim.ContainerOwnership;
 import com.grahambartley.totalstorage.network.ContainerSettingsOfferPayload;
 import com.grahambartley.totalstorage.network.ContainerSettingsRequestPayload;
@@ -50,7 +50,7 @@ public final class ContainerSettingsOpener {
       ServerWorld world, BlockPos terminal, BlockPos container, PlayerEntity player) {
     return ContainerSettingsOffer.of(
         isInItsRunningNetwork(world, terminal, container),
-        TerminalAdmin.mayAdminister(world, terminal, player));
+        TerminalCaller.of(player).mayAdminister(world, terminal));
   }
 
   private static ContainerSettingsOffer offerFor(

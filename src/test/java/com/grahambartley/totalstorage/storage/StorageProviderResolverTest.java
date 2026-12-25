@@ -52,7 +52,7 @@ class StorageProviderResolverTest {
     StorageProvider provider =
         resolverFinding(new FakeSlottedStorage(27)).resolve(world, POS).orElseThrow();
 
-    assertEquals(new BlockStorageOrigin(OVERWORLD, POS), provider.origin());
+    assertEquals(new StorageOrigin(OVERWORLD, POS), provider.origin());
   }
 
   @Test
@@ -98,7 +98,7 @@ class StorageProviderResolverTest {
 
     cursor.set(0, 0, 0);
 
-    assertEquals(new BlockStorageOrigin(OVERWORLD, POS), provider.origin());
+    assertEquals(new StorageOrigin(OVERWORLD, POS), provider.origin());
   }
 
   @Test

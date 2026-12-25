@@ -1,6 +1,7 @@
 package com.grahambartley.totalstorage.lock;
 
 import com.grahambartley.totalstorage.TotalStorage;
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -13,6 +14,8 @@ import net.minecraft.util.Identifier;
 public final class LockedSlotsAttachment {
   public static final Identifier ID = Identifier.of(TotalStorage.MOD_ID, "locked_slots");
 
+  public static final Codec<LockedSlots> CODEC =
+      Codec.INT.listOf().xmap(LockedSlots::of, LockedSlots::sortedIndices);
   public static final PacketCodec<RegistryByteBuf, LockedSlots> PACKET_CODEC =
       PacketCodecs.VAR_INT
           .collect(PacketCodecs.toList())
@@ -25,10 +28,7 @@ public final class LockedSlotsAttachment {
       AttachmentRegistry.create(
           ID,
           builder ->
-              builder
-                  .persistent(LockedSlotsCodec.CODEC)
-                  .copyOnDeath()
-                  .syncWith(PACKET_CODEC, SYNC_PREDICATE));
+              builder.persistent(CODEC).copyOnDeath().syncWith(PACKET_CODEC, SYNC_PREDICATE));
 
   private LockedSlotsAttachment() {}
 

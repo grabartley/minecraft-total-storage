@@ -2,18 +2,17 @@ package com.grahambartley.totalstorage.operation;
 
 import com.grahambartley.totalstorage.lifecycle.LoadedChunks;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerAssignment;
 import com.grahambartley.totalstorage.storage.ContainerDiscoveryScan;
 import com.grahambartley.totalstorage.storage.ContainerRole;
 import com.grahambartley.totalstorage.storage.ScanRegion;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageProvider;
+import com.grahambartley.totalstorage.tag.NetworkTagSet;
 import com.grahambartley.totalstorage.terminal.TerminalAddress;
 import com.grahambartley.totalstorage.terminal.TerminalLookup;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
 import com.grahambartley.totalstorage.terminal.TerminalSettings;
-import com.grahambartley.totalstorage.terminal.TerminalsHolding;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -25,8 +24,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 public final class QuickStackTargets {
-  private static final TerminalsHolding<NetworkMembership> HOLDING =
-      new TerminalsHolding<>(TerminalNetworks.registry(), NetworkMembership::containers);
 
   private final ContainerDiscoveryScan scan;
 
@@ -46,13 +43,10 @@ public final class QuickStackTargets {
     if (found.isEmpty()) {
       return List.of();
     }
-    final Map<BlockPos, QuickStackClaim> claimed = claims(world, originsOf(found));
+    final Map<BlockPos, Claim> claimed = claims(world, originsOf(found));
     final List<QuickStackTarget> targets = new ArrayList<>(found.size());
     for (final StorageProvider provider : found) {
-      if (!(provider.origin() instanceof BlockStorageOrigin block)) {
-        continue;
-      }
-      final QuickStackClaim claim = claimed.get(block.pos());
+      final Claim claim = claimed.get(provider.origin().pos());
       if (claim == null) {
         targets.add(QuickStackTarget.unclaimed(provider));
         continue;
@@ -73,10 +67,9 @@ public final class QuickStackTargets {
     return List.copyOf(origins);
   }
 
-  private static Map<BlockPos, QuickStackClaim> claims(
-      ServerWorld world, List<StorageOrigin> nearby) {
-    final Map<BlockPos, QuickStackClaim> claims = new HashMap<>();
-    for (final TerminalAddress address : HOLDING.any(nearby)) {
+  private static Map<BlockPos, Claim> claims(ServerWorld world, List<StorageOrigin> nearby) {
+    final Map<BlockPos, Claim> claims = new HashMap<>();
+    for (final TerminalAddress address : TerminalNetworks.holdingAny(nearby)) {
       if (!address.worldKey().equals(world.getRegistryKey())
           || !LoadedChunks.holds(world, address.pos())) {
         continue;
@@ -92,7 +85,7 @@ public final class QuickStackTargets {
   }
 
   private static void recordClaims(
-      Map<BlockPos, QuickStackClaim> claims,
+      Map<BlockPos, Claim> claims,
       NetworkMembership network,
       List<StorageOrigin> nearby,
       TerminalSettings settings) {
@@ -101,17 +94,33 @@ public final class QuickStackTargets {
       if (!held.contains(origin)) {
         continue;
       }
-      if (!(origin instanceof BlockStorageOrigin block)) {
-        continue;
-      }
-      final ContainerAssignment assignment = settings.assignmentFor(block.pos());
+      final ContainerAssignment assignment = settings.assignmentFor(origin.pos());
       if (assignment.isDefault()) {
         continue;
       }
-      claims.merge(
-          block.pos(),
-          new QuickStackClaim(assignment, settings.tags()),
-          QuickStackClaim::strictest);
+      claims.merge(origin.pos(), new Claim(assignment, settings.tags()), Claim::strictest);
+    }
+  }
+
+  record Claim(ContainerAssignment assignment, NetworkTagSet tags) {
+    public Claim {
+      Objects.requireNonNull(assignment, "assignment");
+      tags = tags == null ? NetworkTagSet.defaults() : tags;
+    }
+
+    public Claim strictest(Claim other) {
+      if (other == null || rank(assignment.role()) >= rank(other.assignment().role())) {
+        return this;
+      }
+      return other;
+    }
+
+    private static int rank(ContainerRole role) {
+      return switch (role) {
+        case EXCLUDED -> 2;
+        case FILTERED -> 1;
+        case GENERAL -> 0;
+      };
     }
   }
 }

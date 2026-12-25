@@ -5,7 +5,6 @@ import com.grahambartley.totalstorage.tag.NetworkTagSet;
 import com.grahambartley.totalstorage.tag.TagEditOutcome;
 import com.grahambartley.totalstorage.tag.TagSetContents;
 import com.grahambartley.totalstorage.tag.TagSetFile;
-import com.grahambartley.totalstorage.tag.TagSetFileName;
 import com.grahambartley.totalstorage.tag.TagSetImportMode;
 import com.grahambartley.totalstorage.tag.TagTransferResult;
 import com.grahambartley.totalstorage.terminal.NetworkTagTransfer;
@@ -166,7 +165,7 @@ public final class TerminalTagCommand {
   private static Optional<Path> pathFor(CommandContext<ServerCommandSource> context) {
     final ServerCommandSource source = context.getSource();
     final String raw = fileName(context);
-    final Optional<String> name = TagSetFileName.of(raw);
+    final Optional<String> name = TagSetFile.nameOf(raw);
     if (name.isEmpty()) {
       source.sendError(TagSetMessages.fileNameRejected(raw));
       return Optional.empty();

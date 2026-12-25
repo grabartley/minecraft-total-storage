@@ -2,8 +2,8 @@ package com.grahambartley.totalstorage.sort;
 
 import com.grahambartley.totalstorage.config.ServerConfigService;
 import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
+import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
 import com.grahambartley.totalstorage.mutation.ContainerMutationWitness;
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
 import com.grahambartley.totalstorage.operation.ExpensiveOperation;
 import com.grahambartley.totalstorage.operation.OperationGuards;
 import com.grahambartley.totalstorage.screenhandler.ContainerViewerSync;
@@ -137,7 +137,8 @@ public final class ContainerSortService {
   private SortOutcome apply(ServerPlayerEntity player, SortTarget target) {
     final List<SingleSlotStorage<ItemVariant>> slots = slotsOf(target);
     final SortPlan<ItemVariant> plan =
-        SortArrangement.of(slots, target.slotCapacity(), candidates, ConfiguredSortOrder.current());
+        SortArrangement.of(
+            slots, target.slotCapacity(), candidates::of, SortComparator.configured());
     if (plan.isEmpty()) {
       return SortOutcome.NOTHING_TO_SORT;
     }
@@ -150,7 +151,7 @@ public final class ContainerSortService {
     final OperationResult<Long> result;
     final List<StorageOrigin> changed;
     try (ContainerMutationWitness witness =
-        ContainerMutationWitness.overEverything(ContainerMutations.registry())) {
+        ContainerMutationWitness.overEverything(ContainerMutationRegistry.shared())) {
       result =
           NetworkTransactions.runner()
               .run(transaction -> SortArrangement.apply(slots, plan, transaction));

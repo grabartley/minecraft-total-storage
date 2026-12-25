@@ -24,7 +24,7 @@ class ContainerScanResultTest {
 
   private static StorageProvider providerAt(int x) {
     return StorageProvider.of(
-        new BlockStorageOrigin(OVERWORLD, new BlockPos(x, 64, 0)), new FakeSlottedStorage(27));
+        new StorageOrigin(OVERWORLD, new BlockPos(x, 64, 0)), new FakeSlottedStorage(27));
   }
 
   @Test

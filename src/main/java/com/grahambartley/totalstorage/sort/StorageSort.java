@@ -38,7 +38,7 @@ public final class StorageSort {
       return StorageSortResult.of(StorageSortOutcome.NOT_SORTABLE);
     }
     final SortPlan<ItemVariant> plan =
-        SortArrangement.of(slots, SortableStorage.FULL_STACK, candidates, ordering);
+        SortArrangement.of(slots, SortableStorage.FULL_STACK, candidates::of, ordering);
     if (plan.isEmpty()) {
       return StorageSortResult.of(StorageSortOutcome.EMPTY);
     }

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-class LockedSlotsCodecTest {
+class LockedSlotsAttachmentTest {
   private static List<LockedSlots> roundTripCases() {
     return List.of(
         LockedSlots.empty(),
@@ -24,8 +24,8 @@ class LockedSlotsCodecTest {
   @MethodSource("roundTripCases")
   void aSetSurvivesEncodingAndDecoding(LockedSlots original) {
     JsonElement encoded =
-        LockedSlotsCodec.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
-    LockedSlots decoded = LockedSlotsCodec.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+        LockedSlotsAttachment.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+    LockedSlots decoded = LockedSlotsAttachment.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
 
     assertEquals(original, decoded);
   }
@@ -33,7 +33,7 @@ class LockedSlotsCodecTest {
   @Test
   void anEncodedSetIsAnAscendingListOfIndices() {
     JsonElement encoded =
-        LockedSlotsCodec.CODEC
+        LockedSlotsAttachment.CODEC
             .encodeStart(JsonOps.INSTANCE, LockedSlots.of(List.of(30, 2, 17)))
             .getOrThrow();
 
@@ -46,20 +46,27 @@ class LockedSlotsCodecTest {
     LockedSlots descending = LockedSlots.empty().with(11).with(3);
 
     assertEquals(
-        LockedSlotsCodec.CODEC.encodeStart(JsonOps.INSTANCE, ascending).getOrThrow().toString(),
-        LockedSlotsCodec.CODEC.encodeStart(JsonOps.INSTANCE, descending).getOrThrow().toString());
+        LockedSlotsAttachment.CODEC
+            .encodeStart(JsonOps.INSTANCE, ascending)
+            .getOrThrow()
+            .toString(),
+        LockedSlotsAttachment.CODEC
+            .encodeStart(JsonOps.INSTANCE, descending)
+            .getOrThrow()
+            .toString());
   }
 
   @Test
   void storedIndicesOutsideTheInventoryAreDroppedOnRead() {
     JsonElement tampered =
-        LockedSlotsCodec.CODEC
+        LockedSlotsAttachment.CODEC
             .encodeStart(JsonOps.INSTANCE, LockedSlots.of(List.of(4)))
             .getOrThrow();
     tampered.getAsJsonArray().add(9999);
     tampered.getAsJsonArray().add(-1);
 
-    LockedSlots decoded = LockedSlotsCodec.CODEC.parse(JsonOps.INSTANCE, tampered).getOrThrow();
+    LockedSlots decoded =
+        LockedSlotsAttachment.CODEC.parse(JsonOps.INSTANCE, tampered).getOrThrow();
 
     assertEquals(LockedSlots.of(List.of(4)), decoded);
   }
@@ -67,8 +74,8 @@ class LockedSlotsCodecTest {
   @Test
   void anEmptySetDecodesBackToNoLocks() {
     JsonElement encoded =
-        LockedSlotsCodec.CODEC.encodeStart(JsonOps.INSTANCE, LockedSlots.empty()).getOrThrow();
+        LockedSlotsAttachment.CODEC.encodeStart(JsonOps.INSTANCE, LockedSlots.empty()).getOrThrow();
 
-    assertTrue(LockedSlotsCodec.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow().isEmpty());
+    assertTrue(LockedSlotsAttachment.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow().isEmpty());
   }
 }

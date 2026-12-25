@@ -20,19 +20,18 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.minecraft.item.Item;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 
 public final class DepositService {
-  private final DepositDestinations destinations;
   private final NetworkCapacityService capacity;
 
   public DepositService() {
-    this(new DepositDestinations(), new NetworkCapacityService());
+    this(new NetworkCapacityService());
   }
 
-  public DepositService(DepositDestinations destinations, NetworkCapacityService capacity) {
-    this.destinations = Objects.requireNonNull(destinations, "destinations");
+  public DepositService(NetworkCapacityService capacity) {
     this.capacity = Objects.requireNonNull(capacity, "capacity");
   }
 
@@ -41,7 +40,7 @@ public final class DepositService {
       return report(player, DepositOutcome.refused());
     }
     final TerminalOperationContext context =
-        TerminalOperationGate.open(player, payload.syncId()).orElse(null);
+        TerminalOperationContext.open(player, payload.syncId()).orElse(null);
     if (context == null) {
       return report(player, DepositOutcome.refused());
     }
@@ -50,7 +49,7 @@ public final class DepositService {
 
   public DepositOutcome depositAll(ServerPlayerEntity player, int syncId) {
     final TerminalOperationContext context =
-        TerminalOperationGate.open(player, syncId).orElse(null);
+        TerminalOperationContext.open(player, syncId).orElse(null);
     if (context == null) {
       return report(player, DepositOutcome.refused());
     }
@@ -62,7 +61,7 @@ public final class DepositService {
         give(
             context,
             PlayerSlots.depositable(player, ServerConfigService.current().depositAllSkipsHotbar()),
-            ItemStackLimits.MAX_STACK_SIZE));
+            Item.MAX_MAX_COUNT));
   }
 
   private DepositOutcome give(
@@ -119,8 +118,7 @@ public final class DepositService {
 
   private OperationResult<Stored> store(
       TerminalOperationContext context, List<Offer> offers, TransactionContext transaction) {
-    final DepositPlan plan =
-        destinations.plan(context.world(), context.terminal(), context.network());
+    final DepositPlan plan = DepositPlan.of(context.world(), context.terminal(), context.network());
     long moved = 0L;
     final Map<ItemVariant, Long> behind = new LinkedHashMap<>();
     for (final Offer offer : offers) {

@@ -1,6 +1,5 @@
 package com.grahambartley.totalstorage.mutation;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,8 +11,21 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public final class ContainerMutationRegistry {
+  private static final ContainerMutationRegistry SHARED = new ContainerMutationRegistry();
+
   private final Map<StorageOrigin, List<ContainerMutationListener>> watchers = new HashMap<>();
   private List<ContainerMutationListener> everywhere = List.of();
+
+  public static ContainerMutationRegistry shared() {
+    return SHARED;
+  }
+
+  public static void containerChanged(World world, BlockPos pos) {
+    if (world == null || world.isClient()) {
+      return;
+    }
+    SHARED.publish(world.getRegistryKey(), pos);
+  }
 
   public void watch(StorageOrigin origin, ContainerMutationListener listener) {
     Objects.requireNonNull(origin, "origin");
@@ -44,7 +56,7 @@ public final class ContainerMutationRegistry {
     if (isIdle() || worldKey == null || pos == null) {
       return;
     }
-    final StorageOrigin origin = new BlockStorageOrigin(worldKey, pos);
+    final StorageOrigin origin = new StorageOrigin(worldKey, pos);
     for (final ContainerMutationListener listener : everywhere) {
       listener.containerChanged(origin);
     }

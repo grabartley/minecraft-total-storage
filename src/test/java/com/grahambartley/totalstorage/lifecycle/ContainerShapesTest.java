@@ -3,7 +3,6 @@ package com.grahambartley.totalstorage.lifecycle;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.List;
 import java.util.Map;
@@ -18,10 +17,8 @@ import org.junit.jupiter.api.Test;
 class ContainerShapesTest {
   private static final RegistryKey<World> OVERWORLD =
       RegistryKey.of(RegistryKeys.WORLD, Identifier.of("minecraft", "overworld"));
-  private static final StorageOrigin CHEST =
-      new BlockStorageOrigin(OVERWORLD, new BlockPos(0, 64, 0));
-  private static final StorageOrigin BARREL =
-      new BlockStorageOrigin(OVERWORLD, new BlockPos(4, 64, 0));
+  private static final StorageOrigin CHEST = new StorageOrigin(OVERWORLD, new BlockPos(0, 64, 0));
+  private static final StorageOrigin BARREL = new StorageOrigin(OVERWORLD, new BlockPos(4, 64, 0));
 
   private final ContainerShapes shapes = new ContainerShapes();
 

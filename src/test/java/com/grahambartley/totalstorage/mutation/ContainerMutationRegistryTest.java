@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.ArrayList;
 import java.util.List;
@@ -254,7 +253,7 @@ class ContainerMutationRegistryTest {
   }
 
   private static StorageOrigin originAt(RegistryKey<World> worldKey, BlockPos pos) {
-    return new BlockStorageOrigin(worldKey, pos);
+    return new StorageOrigin(worldKey, pos);
   }
 
   private static final class RecordingListener implements ContainerMutationListener {

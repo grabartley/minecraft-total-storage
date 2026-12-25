@@ -11,6 +11,7 @@ import com.grahambartley.totalstorage.transaction.OperationResult;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
@@ -22,7 +23,7 @@ class SortArrangementTest {
   private static final Comparator<SortCandidate> BY_REGISTRY_ID =
       SortComparator.forOrdering(SortOrdering.REGISTRY_ID);
 
-  private static final SortCandidates<String> CANDIDATES =
+  private static final BiFunction<String, Long, SortCandidate> CANDIDATES =
       (variant, count) -> TestCandidates.of(PresetTag.STONE, variant, "", variant, count, STACK);
 
   private static List<FakeSlot> container(int slots) {

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.Collection;
 import java.util.List;
@@ -115,6 +114,6 @@ class TerminalsHoldingTest {
   }
 
   private static StorageOrigin originAt(RegistryKey<World> worldKey, int x) {
-    return new BlockStorageOrigin(worldKey, new BlockPos(x, 64, 0));
+    return new StorageOrigin(worldKey, new BlockPos(x, 64, 0));
   }
 }

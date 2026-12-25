@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.screenhandler;
 
 import com.grahambartley.totalstorage.access.TerminalAccessControl;
-import com.grahambartley.totalstorage.access.TerminalAdmin;
 import com.grahambartley.totalstorage.access.TerminalCaller;
 import com.grahambartley.totalstorage.access.TerminalTrustService;
 import com.grahambartley.totalstorage.access.TrustEditOutcome;
@@ -265,7 +264,7 @@ public final class TerminalSettingsEdits {
 
   private static boolean onOpen(
       ServerPlayerEntity player, int syncId, Predicate<TerminalSettingsContext> action) {
-    return TerminalSettingsGate.open(player, syncId)
+    return TerminalSettingsContext.open(player, syncId)
         .filter(TerminalSettingsContext::coversTheWholeTerminal)
         .map(action::test)
         .orElse(false);
@@ -276,7 +275,7 @@ public final class TerminalSettingsEdits {
       int syncId,
       BlockPos container,
       Predicate<TerminalSettingsContext> action) {
-    return TerminalSettingsGate.open(player, syncId)
+    return TerminalSettingsContext.open(player, syncId)
         .filter(context -> context.covers(container))
         .map(action::test)
         .orElse(false);
@@ -291,13 +290,13 @@ public final class TerminalSettingsEdits {
 
   private TerminalSettingsContext administrable(ServerPlayerEntity player, int syncId) {
     final TerminalSettingsContext context =
-        TerminalSettingsGate.open(player, syncId)
+        TerminalSettingsContext.open(player, syncId)
             .filter(TerminalSettingsContext::coversTheWholeTerminal)
             .orElse(null);
     if (context == null) {
       return null;
     }
-    if (TerminalAdmin.mayAdminister(context.world(), context.terminal(), player)) {
+    if (TerminalCaller.of(player).mayAdminister(context.world(), context.terminal())) {
       return context;
     }
     refused(player, TerminalMessages.notYours());

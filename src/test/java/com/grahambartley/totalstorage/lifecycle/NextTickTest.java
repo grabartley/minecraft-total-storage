@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class NextTickQueueTest {
+class NextTickTest {
   private static final String KEY = "terminal";
   private static final String OTHER_KEY = "chunk";
 
-  private final NextTickQueue queue = new NextTickQueue();
+  private final NextTick queue = new NextTick();
   private final List<String> ran = new ArrayList<>();
 
   @Test

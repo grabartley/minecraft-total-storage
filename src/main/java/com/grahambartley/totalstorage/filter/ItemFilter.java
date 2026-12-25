@@ -26,7 +26,7 @@ public record ItemFilter(
   }
 
   public static ItemFilter ofSearch(String raw) {
-    return new ItemFilter(Set.of(), TagCombinationMode.DEFAULT, SearchQueryParser.parse(raw));
+    return new ItemFilter(Set.of(), TagCombinationMode.DEFAULT, SearchQuery.parse(raw));
   }
 
   public ItemFilter withFuzzy(boolean wanted) {

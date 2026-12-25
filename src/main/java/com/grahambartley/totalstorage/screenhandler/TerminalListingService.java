@@ -4,7 +4,7 @@ import com.grahambartley.totalstorage.filter.FilterCandidateFactory;
 import com.grahambartley.totalstorage.filter.FuzzySearchAttachment;
 import com.grahambartley.totalstorage.filter.ItemFilter;
 import com.grahambartley.totalstorage.filter.NetworkFilterCandidates;
-import com.grahambartley.totalstorage.filter.SearchQueryParser;
+import com.grahambartley.totalstorage.filter.SearchQuery;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.listing.ListingPage;
 import com.grahambartley.totalstorage.listing.ListingRequestOutcome;
@@ -91,8 +91,7 @@ public final class TerminalListingService {
   }
 
   private static ItemFilter filterOf(ListingRequestPayload payload) {
-    return new ItemFilter(
-        payload.tags(), payload.mode(), SearchQueryParser.parse(payload.search()));
+    return new ItemFilter(payload.tags(), payload.mode(), SearchQuery.parse(payload.search()));
   }
 
   private static TerminalScreenHandler handlerOf(ServerPlayerEntity player, int syncId) {

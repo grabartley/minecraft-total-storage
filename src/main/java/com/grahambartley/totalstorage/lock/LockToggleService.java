@@ -6,13 +6,11 @@ public final class LockToggleService {
   private LockToggleService() {}
 
   public static LockToggleOutcome toggle(PlayerEntity player, int slot) {
-    if (player == null) {
+    if (player == null || !LockedSlots.isValidSlot(slot)) {
       return LockToggleOutcome.REJECTED;
     }
-    final LockToggleResult result = LockToggle.apply(LockedSlotsAttachment.get(player), slot);
-    if (result.outcome().wasApplied()) {
-      LockedSlotsAttachment.set(player, result.locks());
-    }
-    return result.outcome();
+    return LockedSlotsAttachment.toggle(player, slot).isLocked(slot)
+        ? LockToggleOutcome.LOCKED
+        : LockToggleOutcome.UNLOCKED;
   }
 }

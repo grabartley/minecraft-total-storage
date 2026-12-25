@@ -7,11 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class StorageTransfersTest {
@@ -205,6 +208,37 @@ class StorageTransfersTest {
                 transaction ->
                     StorageTransfers.gatherExactly(
                         List.<Storage<String>>of(from), to, DIAMOND, amount, transaction)));
+  }
+
+  static Stream<Arguments> whatTheSourcesHold() {
+    return Stream.of(
+        Arguments.of("no sources", List.of(), false),
+        Arguments.of("two empty sources", List.of(0L, 0L), false),
+        Arguments.of("some in the last source", List.of(0L, 3L), true),
+        Arguments.of("more than was asked for", List.of(64L), true));
+  }
+
+  @ParameterizedTest(name = "{0}: {2}")
+  @MethodSource("whatTheSourcesHold")
+  void anySourceStillHoldingTheResourceCounts(String label, List<Long> held, boolean expected) {
+    List<FakeContainer> sources =
+        held.stream()
+            .map(amount -> FakeContainer.withSlots(1, 64).holding(DIAMOND, amount))
+            .toList();
+
+    assertEquals(
+        expected,
+        commit(transaction -> StorageTransfers.holdsAny(sources, DIAMOND, 10, transaction)));
+    assertEquals(held, sources.stream().map(source -> source.amountOf(DIAMOND)).toList());
+  }
+
+  @Test
+  void aSourceHoldingOnlySomethingElseDoesNotCount() {
+    FakeContainer coal = FakeContainer.withSlots(1, 64).holding(COAL, 64);
+
+    assertEquals(
+        false,
+        commit(transaction -> StorageTransfers.holdsAny(List.of(coal), DIAMOND, 1, transaction)));
   }
 
   private static <T> T commit(java.util.function.Function<Transaction, T> work) {

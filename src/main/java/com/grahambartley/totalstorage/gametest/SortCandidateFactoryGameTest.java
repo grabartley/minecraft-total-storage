@@ -20,6 +20,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.text.Text;
 
 public final class SortCandidateFactoryGameTest implements FabricGameTest {
+
   private static final String BATCH = "sort-candidates";
   private static final int TICK_LIMIT = 20;
 
@@ -171,5 +172,44 @@ public final class SortCandidateFactoryGameTest implements FabricGameTest {
     stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal(name));
     stack.set(DataComponentTypes.DAMAGE, damage);
     return stack;
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void stacksDifferingByAComponentValueKeyDifferently(TestContext context) {
+    String sting = factory.of(ItemVariant.of(sword("Sting", 1)), 1L).componentsKey();
+    String glamdring = factory.of(ItemVariant.of(sword("Glamdring", 1)), 1L).componentsKey();
+
+    context.assertFalse(
+        sting.equals(glamdring), "Two differently named swords should not share a key: " + sting);
+    context.complete();
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void theKeyIgnoresTheOrderTheComponentsWereSetIn(TestContext context) {
+    ItemStack nameFirst = new ItemStack(Items.DIAMOND_SWORD);
+    nameFirst.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Sting"));
+    nameFirst.set(DataComponentTypes.DAMAGE, 12);
+    ItemStack damageFirst = new ItemStack(Items.DIAMOND_SWORD);
+    damageFirst.set(DataComponentTypes.DAMAGE, 12);
+    damageFirst.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Sting"));
+
+    String first = factory.of(ItemVariant.of(nameFirst), 1L).componentsKey();
+    String second = factory.of(ItemVariant.of(damageFirst), 1L).componentsKey();
+
+    context.assertTrue(
+        first.equals(second),
+        "The same components should key identically, found " + first + " and " + second);
+    context.complete();
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aRemovedComponentKeysApartFromOneThatWasNeverSet(TestContext context) {
+    ItemStack removed = new ItemStack(Items.DIAMOND_SWORD);
+    removed.remove(DataComponentTypes.MAX_DAMAGE);
+
+    String key = factory.of(ItemVariant.of(removed), 1L).componentsKey();
+
+    context.assertFalse(key.isEmpty(), "A removed component is still a difference worth keying");
+    context.complete();
   }
 }

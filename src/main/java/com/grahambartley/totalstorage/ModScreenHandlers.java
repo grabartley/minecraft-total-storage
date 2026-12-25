@@ -2,7 +2,7 @@ package com.grahambartley.totalstorage;
 
 import com.grahambartley.totalstorage.screenhandler.ContainerSettingsOpenData;
 import com.grahambartley.totalstorage.screenhandler.ContainerSettingsScreenHandler;
-import com.grahambartley.totalstorage.screenhandler.TerminalOpenDataCodec;
+import com.grahambartley.totalstorage.screenhandler.TerminalOpenData;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenHandler;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.registry.Registries;
@@ -15,8 +15,7 @@ public class ModScreenHandlers {
       Registry.register(
           Registries.SCREEN_HANDLER,
           Identifier.of(TotalStorage.MOD_ID, "terminal"),
-          new ExtendedScreenHandlerType<>(
-              TerminalScreenHandler::new, TerminalOpenDataCodec.INSTANCE));
+          new ExtendedScreenHandlerType<>(TerminalScreenHandler::new, TerminalOpenData.CODEC));
 
   public static final ScreenHandlerType<ContainerSettingsScreenHandler> CONTAINER_SETTINGS =
       Registry.register(

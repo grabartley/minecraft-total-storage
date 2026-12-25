@@ -24,7 +24,7 @@ class ItemFilterTest {
   @ValueSource(booleans = {true, false})
   void withFuzzyChangesOnlyHowNamesMatch(boolean fuzzy) {
     final ItemFilter filter =
-        new ItemFilter(Set.of("ores"), TagCombinationMode.OR, SearchQueryParser.parse("iron"));
+        new ItemFilter(Set.of("ores"), TagCombinationMode.OR, SearchQuery.parse("iron"));
 
     final ItemFilter changed = filter.withFuzzy(fuzzy);
 

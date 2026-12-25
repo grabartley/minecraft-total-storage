@@ -2,7 +2,6 @@ package com.grahambartley.totalstorage.sort;
 
 import com.grahambartley.totalstorage.filter.FilterText;
 import com.grahambartley.totalstorage.tag.PresetTag;
-import com.grahambartley.totalstorage.tag.PresetTagRules;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Set;
@@ -16,7 +15,7 @@ public record SortCandidate(
     int maxCount) {
   public SortCandidate {
     Objects.requireNonNull(identifier, "identifier");
-    categories = PresetTagRules.assign(nonNull(categories));
+    categories = PresetTag.assign(nonNull(categories));
     identifier = FilterText.normalise(identifier);
     if (identifier.isEmpty()) {
       throw new IllegalArgumentException("identifier must not be blank");

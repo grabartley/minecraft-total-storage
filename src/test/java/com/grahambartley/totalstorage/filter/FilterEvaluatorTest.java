@@ -18,10 +18,14 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class FilterEvaluatorTest {
+  private static final FilterCandidate CHEST =
+      new FilterCandidate("minecraft:chest", "Chest", Set.of("storage"));
+
   private static List<FilterCandidate> filter(ItemFilter filter) {
     return TestCandidates.all().stream()
         .filter(candidate -> FilterEvaluator.strengthOf(candidate, filter).isMatch())
@@ -135,7 +139,7 @@ class FilterEvaluatorTest {
   @Test
   void searchNarrowsWithinTheActiveTagsRatherThanSearchingPastThem() {
     ItemFilter filter =
-        new ItemFilter(Set.of("tools"), TagCombinationMode.AND, SearchQueryParser.parse("@create"));
+        new ItemFilter(Set.of("tools"), TagCombinationMode.AND, SearchQuery.parse("@create"));
 
     assertEquals(List.of(CREATE_WRENCH), filter(filter));
   }
@@ -143,7 +147,7 @@ class FilterEvaluatorTest {
   @Test
   void aSearchThatMatchesOnlyOutsideTheActiveTagsReturnsNothing() {
     ItemFilter filter =
-        new ItemFilter(Set.of("food"), TagCombinationMode.AND, SearchQueryParser.parse("@create"));
+        new ItemFilter(Set.of("food"), TagCombinationMode.AND, SearchQuery.parse("@create"));
 
     assertTrue(filter(filter).isEmpty());
   }
@@ -181,5 +185,92 @@ class FilterEvaluatorTest {
 
   private static boolean accepts(FilterCandidate candidate, ItemFilter filter) {
     return FilterEvaluator.strengthOf(candidate, filter).isMatch();
+  }
+
+  private static MatchStrength rankOf(FilterCandidate candidate, String raw) {
+    return FilterEvaluator.strengthOf(candidate, ItemFilter.ofSearch(raw).withFuzzy(true));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "chest,true,EXACT",
+    "che,true,PREFIX",
+    "hes,true,SUBSTRING",
+    "cst,true,FUZZY",
+    "minecraft:chest,true,EXACT",
+    "minecraft:ch,true,PREFIX",
+    "chest,false,EXACT",
+    "che,false,PREFIX",
+    "hes,false,SUBSTRING",
+    "cst,false,NONE",
+    "minecraft:chest,false,EXACT",
+    "minecraft:ch,false,PREFIX",
+    "minecraft:cst,true,NONE"
+  })
+  void aQueryIsRankedByHowCloselyItNamesTheItem(String raw, boolean fuzzy, MatchStrength expected) {
+    assertEquals(
+        expected, FilterEvaluator.strengthOf(CHEST, ItemFilter.ofSearch(raw).withFuzzy(fuzzy)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"Steak,stk,true,FUZZY", "Steak,stk,false,NONE", "Steak,ckdbf,true,FUZZY"})
+  void fuzzyMatchingReachesBothTheDisplayNameAndTheIdentifierPathOnlyWhenAskedFor(
+      String displayName, String term, boolean fuzzy, MatchStrength expected) {
+    final FilterCandidate steak =
+        new FilterCandidate("minecraft:cooked_beef", displayName, Set.of("food"));
+    assertEquals(
+        expected, FilterEvaluator.strengthOf(steak, ItemFilter.ofSearch(term).withFuzzy(fuzzy)));
+  }
+
+  @Test
+  void theDisplayNameAndTheIdentifierPathAreBothRankedAndTheBetterOneWins() {
+    final FilterCandidate steak =
+        new FilterCandidate("minecraft:cooked_beef", "Steak", Set.of("food"));
+    assertEquals(MatchStrength.EXACT, rankOf(steak, "steak"));
+    assertEquals(MatchStrength.PREFIX, rankOf(steak, "cooked"));
+  }
+
+  @Test
+  void theNamespaceIsNotSomethingABareTermCanRankAgainst() {
+    assertEquals(MatchStrength.NONE, rankOf(CHEST, "minecraft"));
+  }
+
+  @Test
+  void aQueryOfSeveralTermsIsOnlyAsGoodAsItsWeakestOne() {
+    final FilterCandidate darkOakChest =
+        new FilterCandidate("minecraft:dark_oak_chest", "Dark Oak Chest", Set.of("wood"));
+    assertEquals(MatchStrength.PREFIX, rankOf(darkOakChest, "dark"));
+    assertEquals(MatchStrength.FUZZY, rankOf(darkOakChest, "dark dkchst"));
+  }
+
+  @Test
+  void tagsAndModIdentifiersAreNotRankedAtAll() {
+    assertEquals(MatchStrength.EXACT, rankOf(CHEST, "#storage @minecraft"));
+    assertEquals(MatchStrength.EXACT, FilterEvaluator.strengthOf(CHEST, ItemFilter.NONE));
+  }
+
+  @Test
+  void aTagOrModTermBesideTextLeavesTheTextDecidingTheRank() {
+    assertEquals(MatchStrength.PREFIX, rankOf(CHEST, "@minecraft che"));
+  }
+
+  @Test
+  void aTermIsRankedAgainstOneCandidateAtATime() {
+    assertEquals(
+        MatchStrength.PREFIX,
+        FilterEvaluator.strengthOf(CHEST, ItemFilter.ofSearch("che").withFuzzy(false)));
+    assertEquals(
+        MatchStrength.NONE,
+        FilterEvaluator.strengthOf(CHEST, ItemFilter.ofSearch("diamond").withFuzzy(true)));
+  }
+
+  @Test
+  void aRowKeptOutByAGateIsNotGradedByItsText() {
+    final ItemFilter gated = ItemFilter.ofSearch("#storage @create ch");
+    assertEquals(MatchStrength.PREFIX, rankOf(CHEST, "ch"));
+    assertEquals(MatchStrength.NONE, FilterEvaluator.strengthOf(CHEST, gated));
+    assertEquals(
+        MatchStrength.PREFIX,
+        FilterEvaluator.strengthOf(CHEST, ItemFilter.ofSearch("#storage @minecraft ch")));
   }
 }

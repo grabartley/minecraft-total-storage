@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 
@@ -14,7 +15,7 @@ public final class SortArrangement {
   public static <V> SortPlan<V> of(
       List<? extends SingleSlotStorage<V>> slots,
       int slotCapacity,
-      SortCandidates<V> candidates,
+      BiFunction<V, Long, SortCandidate> candidates,
       Comparator<SortCandidate> ordering) {
     Objects.requireNonNull(slots, "slots");
     Objects.requireNonNull(candidates, "candidates");
@@ -27,7 +28,7 @@ public final class SortArrangement {
       }
       final V variant = slot.getResource();
       holdings.add(
-          new SortHolding<>(variant, candidates.of(variant, amount).cappedAt(slotCapacity)));
+          new SortHolding<>(variant, candidates.apply(variant, amount).cappedAt(slotCapacity)));
     }
     if (holdings.isEmpty()) {
       return SortPlan.nothing();

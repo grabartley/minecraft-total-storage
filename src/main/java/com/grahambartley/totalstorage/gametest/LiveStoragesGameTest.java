@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.operation.LiveStorages;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -89,6 +88,6 @@ public final class LiveStoragesGameTest implements FabricGameTest {
   }
 
   private static StorageOrigin originAt(TestContext context, BlockPos relative) {
-    return BlockStorageOrigin.of(context.getWorld(), context.getAbsolutePos(relative));
+    return StorageOrigin.of(context.getWorld(), context.getAbsolutePos(relative));
   }
 }

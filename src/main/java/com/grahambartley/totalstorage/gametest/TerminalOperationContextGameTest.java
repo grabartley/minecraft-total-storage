@@ -2,7 +2,7 @@ package com.grahambartley.totalstorage.gametest;
 
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
 import com.grahambartley.totalstorage.config.TerminalAccessMode;
-import com.grahambartley.totalstorage.operation.TerminalOperationGate;
+import com.grahambartley.totalstorage.operation.TerminalOperationContext;
 import com.grahambartley.totalstorage.screenhandler.TerminalScreenHandler;
 import com.grahambartley.totalstorage.terminal.TerminalNetworks;
 import java.util.UUID;
@@ -14,8 +14,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 
-public final class TerminalOperationGateGameTest implements FabricGameTest {
-  private static final String BATCH = "terminal-operation-gate";
+public final class TerminalOperationContextGameTest implements FabricGameTest {
+  private static final String BATCH = "terminal-operation-context";
   private static final int TICK_LIMIT = 60;
 
   @GameTest(
@@ -29,7 +29,7 @@ public final class TerminalOperationGateGameTest implements FabricGameTest {
     TerminalScreenHandler handler = NetworkOperationFixture.handlerOf(player);
 
     long listed =
-        TerminalOperationGate.open(player, handler.syncId)
+        TerminalOperationContext.open(player, handler.syncId)
             .map(open -> open.network().index().countOf(ItemVariant.of(Items.DIAMOND)))
             .orElse(0L);
 
@@ -50,7 +50,7 @@ public final class TerminalOperationGateGameTest implements FabricGameTest {
     TerminalScreenHandler handler = NetworkOperationFixture.handlerOf(player);
 
     context.assertTrue(
-        TerminalOperationGate.open(player, handler.syncId + 1).isEmpty(),
+        TerminalOperationContext.open(player, handler.syncId + 1).isEmpty(),
         "A request naming another screen must reach no network");
     NetworkOperationFixture.finish(context, player);
   }
@@ -67,7 +67,7 @@ public final class TerminalOperationGateGameTest implements FabricGameTest {
     player.closeHandledScreen();
 
     context.assertTrue(
-        TerminalOperationGate.open(player, syncId).isEmpty(),
+        TerminalOperationContext.open(player, syncId).isEmpty(),
         "A closed screen must reach no network");
     NetworkOperationFixture.finish(context, player);
   }
@@ -86,7 +86,7 @@ public final class TerminalOperationGateGameTest implements FabricGameTest {
         .removed(context.getWorld(), context.getAbsolutePos(NetworkOperationFixture.TERMINAL));
 
     context.assertTrue(
-        TerminalOperationGate.open(player, handler.syncId).isEmpty(),
+        TerminalOperationContext.open(player, handler.syncId).isEmpty(),
         "An unpowered terminal must reach no network");
     NetworkOperationFixture.finish(context, player);
   }
@@ -107,7 +107,7 @@ public final class TerminalOperationGateGameTest implements FabricGameTest {
                 settings.withAccessMode(TerminalAccessMode.OWNER).withOwner(UUID.randomUUID()));
 
     context.assertTrue(
-        TerminalOperationGate.open(player, handler.syncId).isEmpty(),
+        TerminalOperationContext.open(player, handler.syncId).isEmpty(),
         "A revoked player must reach no network");
     NetworkOperationFixture.finish(context, player);
   }

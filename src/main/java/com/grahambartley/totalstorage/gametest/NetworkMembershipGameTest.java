@@ -3,7 +3,6 @@ package com.grahambartley.totalstorage.gametest;
 import com.grahambartley.totalstorage.index.NetworkIndexSession;
 import com.grahambartley.totalstorage.lifecycle.ContainerLifecycleRegistry;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.ContainerDiscoveryScan;
 import com.grahambartley.totalstorage.storage.ScanRegion;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
@@ -391,7 +390,7 @@ public final class NetworkMembershipGameTest implements FabricGameTest {
   }
 
   private static StorageOrigin originOf(TestContext context, BlockPos pos) {
-    return BlockStorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
+    return StorageOrigin.of(context.getWorld(), context.getAbsolutePos(pos));
   }
 
   private static BlockPos absolute(TestContext context, BlockPos pos) {

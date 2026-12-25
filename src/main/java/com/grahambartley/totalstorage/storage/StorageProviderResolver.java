@@ -2,19 +2,21 @@ package com.grahambartley.totalstorage.storage;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BiFunction;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public final class StorageProviderResolver {
-  private final ItemStorageLookup lookup;
+  private final BiFunction<World, BlockPos, Storage<ItemVariant>> lookup;
 
   public StorageProviderResolver() {
-    this(SidedItemStorageLookup.INSTANCE);
+    this((world, pos) -> ItemStorage.SIDED.find(world, pos, null));
   }
 
-  public StorageProviderResolver(ItemStorageLookup lookup) {
+  public StorageProviderResolver(BiFunction<World, BlockPos, Storage<ItemVariant>> lookup) {
     this.lookup = Objects.requireNonNull(lookup, "lookup");
   }
 
@@ -26,20 +28,19 @@ public final class StorageProviderResolver {
     Objects.requireNonNull(world, "world");
     Objects.requireNonNull(pos, "pos");
     Objects.requireNonNull(role, "role");
-    Storage<ItemVariant> storage = lookup.find(world, pos);
+    Storage<ItemVariant> storage = lookup.apply(world, pos);
     if (storage == null) {
       return Optional.empty();
     }
-    return Optional.of(new StorageProvider(BlockStorageOrigin.of(world, pos), storage, role));
+    return Optional.of(new StorageProvider(StorageOrigin.of(world, pos), storage, role));
   }
 
   public Optional<StorageProvider> resolve(World world, StorageOrigin origin, ContainerRole role) {
     Objects.requireNonNull(world, "world");
-    if (!(origin instanceof BlockStorageOrigin blockOrigin)
-        || !blockOrigin.worldKey().equals(world.getRegistryKey())) {
+    if (origin == null || !origin.worldKey().equals(world.getRegistryKey())) {
       return Optional.empty();
     }
-    return resolve(world, blockOrigin.pos(), role);
+    return resolve(world, origin.pos(), role);
   }
 
   public Optional<StorageProvider> revalidate(World world, StorageProvider provider) {

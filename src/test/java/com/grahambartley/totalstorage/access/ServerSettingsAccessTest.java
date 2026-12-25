@@ -7,7 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-class ServerSettingsAccessRuleTest {
+class ServerSettingsAccessTest {
   private static final boolean OPERATOR = true;
   private static final boolean ORDINARY = false;
   private static final boolean DEDICATED = true;
@@ -47,6 +47,6 @@ class ServerSettingsAccessRuleTest {
   @MethodSource("theCallers")
   void onlyAnOperatorOrTheOwnerOfTheWorldWrites(
       String reason, boolean operator, boolean dedicated, boolean host, boolean mayEdit) {
-    assertEquals(mayEdit, ServerSettingsAccessRule.mayEdit(operator, dedicated, host), reason);
+    assertEquals(mayEdit, ServerSettingsAccess.mayEdit(operator, dedicated, host), reason);
   }
 }

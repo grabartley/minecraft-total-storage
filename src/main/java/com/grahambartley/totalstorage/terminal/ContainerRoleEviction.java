@@ -1,7 +1,6 @@
 package com.grahambartley.totalstorage.terminal;
 
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
-import com.grahambartley.totalstorage.storage.BlockStorageOrigin;
 import com.grahambartley.totalstorage.storage.StorageOrigin;
 import java.util.Objects;
 import net.minecraft.server.world.ServerWorld;
@@ -17,11 +16,10 @@ public final class ContainerRoleEviction {
   }
 
   public boolean containerRemoved(StorageOrigin origin) {
-    if (!(origin instanceof BlockStorageOrigin block)
-        || !world.getRegistryKey().equals(block.worldKey())) {
+    if (!world.getRegistryKey().equals(origin.worldKey())) {
       return false;
     }
-    return forget(block.pos());
+    return forget(origin.pos());
   }
 
   private boolean forget(BlockPos container) {

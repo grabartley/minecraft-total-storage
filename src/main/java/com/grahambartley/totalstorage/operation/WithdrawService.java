@@ -14,14 +14,14 @@ import org.slf4j.LoggerFactory;
 public final class WithdrawService {
   private static final Logger LOGGER = LoggerFactory.getLogger(WithdrawService.class);
 
-  private final WithdrawSources sources;
+  private final LiveStorages live;
 
   public WithdrawService() {
-    this(new WithdrawSources());
+    this(new LiveStorages());
   }
 
-  public WithdrawService(WithdrawSources sources) {
-    this.sources = Objects.requireNonNull(sources, "sources");
+  public WithdrawService(LiveStorages live) {
+    this.live = Objects.requireNonNull(live, "live");
   }
 
   public WithdrawOutcome withdraw(ServerPlayerEntity player, WithdrawRequestPayload payload) {
@@ -29,7 +29,7 @@ public final class WithdrawService {
       return report(player, WithdrawOutcome.refused());
     }
     final TerminalOperationContext context =
-        TerminalOperationGate.open(player, payload.syncId()).orElse(null);
+        TerminalOperationContext.open(player, payload.syncId()).orElse(null);
     if (context == null) {
       return report(player, WithdrawOutcome.refused());
     }
@@ -44,8 +44,7 @@ public final class WithdrawService {
     if (wanted <= 0L) {
       return WithdrawOutcome.nothingMoved(0L, ShortfallCause.NO_STOCK);
     }
-    final List<Storage<ItemVariant>> from =
-        sources.holding(context.world(), context.network(), variant);
+    final List<Storage<ItemVariant>> from = holding(context, variant);
     final WithdrawOutcome outcome =
         from.isEmpty()
             ? WithdrawOutcome.nothingMoved(wanted, ShortfallCause.NO_STOCK)
@@ -59,6 +58,19 @@ public final class WithdrawService {
           wanted);
     }
     return outcome;
+  }
+
+  private List<Storage<ItemVariant>> holding(
+      TerminalOperationContext context, ItemVariant variant) {
+    if (variant.isBlank()) {
+      return List.of();
+    }
+    return context
+        .network()
+        .index()
+        .entry(variant)
+        .map(entry -> live.of(context.world(), entry.origins()))
+        .orElseGet(List::of);
   }
 
   private WithdrawOutcome gather(
@@ -79,7 +91,9 @@ public final class WithdrawService {
             return OperationResult.committed(moved);
           }
           final ShortfallCause cause =
-              WithdrawShortfall.causeOf(from, variant, wanted - moved, transaction);
+              StorageTransfers.holdsAny(from, variant, wanted - moved, transaction)
+                  ? ShortfallCause.NO_ROOM
+                  : ShortfallCause.NO_STOCK;
           if (moved > 0L) {
             settled[0] = WithdrawOutcome.partial(wanted, moved, cause);
             return OperationResult.committed(moved);

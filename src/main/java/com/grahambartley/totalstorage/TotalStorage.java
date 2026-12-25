@@ -8,7 +8,7 @@ import com.grahambartley.totalstorage.lifecycle.ContainerLifecycle;
 import com.grahambartley.totalstorage.lifecycle.NextTick;
 import com.grahambartley.totalstorage.lifecycle.ServerThread;
 import com.grahambartley.totalstorage.lock.LockedSlotsAttachment;
-import com.grahambartley.totalstorage.mutation.ContainerMutations;
+import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
 import com.grahambartley.totalstorage.network.ClientModRequirement;
 import com.grahambartley.totalstorage.network.ModNetworking;
 import com.grahambartley.totalstorage.network.PayloadCapLog;
@@ -70,7 +70,7 @@ public class TotalStorage implements ModInitializer {
           NetworkOperations.jobs().clear();
           NetworkOperations.confirmations().clear();
           PayloadCapLog.clear();
-          ContainerMutations.registry().clear();
+          ContainerMutationRegistry.shared().clear();
           ContainerLifecycle.registry().clear();
         });
     LOGGER.info("Total Storage initialized");
