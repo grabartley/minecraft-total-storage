@@ -21,22 +21,40 @@ public final class TotalStorageCommandGameTest implements FabricGameTest {
 
   private static final List<Change<?>> CHANGES =
       List.of(
-          new Change<>(TotalStorageConfig.MAX_TERMINAL_RADIUS, "24", 24),
+          new Change<>("maxTerminalRadius", TotalStorageConfig.MAX_TERMINAL_RADIUS, "24", 24),
           new Change<>(
-              TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE, "open", TerminalAccessMode.OPEN),
-          new Change<>(TotalStorageConfig.QUICK_STACK_RADIUS, "12", 12),
-          new Change<>(TotalStorageConfig.SORT_ORDERING, "display_name", SortOrdering.DISPLAY_NAME),
-          new Change<>(TotalStorageConfig.SORT_BUTTON_ENABLED, "false", false),
-          new Change<>(TotalStorageConfig.QUICK_STACK_ENABLED, "false", false),
-          new Change<>(TotalStorageConfig.DEPOSIT_ALL_SKIPS_HOTBAR, "true", true),
-          new Change<>(TotalStorageConfig.NEAR_CAPACITY_WARNING_PERCENT, "75", 75),
+              "defaultTerminalAccessMode",
+              TotalStorageConfig.DEFAULT_TERMINAL_ACCESS_MODE,
+              "open",
+              TerminalAccessMode.OPEN),
+          new Change<>("quickStackRadius", TotalStorageConfig.QUICK_STACK_RADIUS, "12", 12),
           new Change<>(
+              "sortOrdering",
+              TotalStorageConfig.SORT_ORDERING,
+              "display_name",
+              SortOrdering.DISPLAY_NAME),
+          new Change<>("sortButtonEnabled", TotalStorageConfig.SORT_BUTTON_ENABLED, "false", false),
+          new Change<>("quickStackEnabled", TotalStorageConfig.QUICK_STACK_ENABLED, "false", false),
+          new Change<>(
+              "depositAllSkipsHotbar", TotalStorageConfig.DEPOSIT_ALL_SKIPS_HOTBAR, "true", true),
+          new Change<>(
+              "nearCapacityWarningPercent",
+              TotalStorageConfig.NEAR_CAPACITY_WARNING_PERCENT,
+              "75",
+              75),
+          new Change<>(
+              "containerEligibilityOverrides",
               TotalStorageConfig.CONTAINER_ELIGIBILITY_OVERRIDES,
               "minecraft:furnace=true",
               Map.of(FURNACE, true)),
-          new Change<>(TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS, "33", 33),
-          new Change<>(TotalStorageConfig.MOVES_PER_TICK_BUDGET, "128", 128),
-          new Change<>(TotalStorageConfig.LARGE_OPERATION_CONTAINERS, "5", 5));
+          new Change<>(
+              "expensiveOperationCooldownTicks",
+              TotalStorageConfig.EXPENSIVE_OPERATION_COOLDOWN_TICKS,
+              "33",
+              33),
+          new Change<>("movesPerTickBudget", TotalStorageConfig.MOVES_PER_TICK_BUDGET, "128", 128),
+          new Change<>(
+              "largeOperationContainers", TotalStorageConfig.LARGE_OPERATION_CONTAINERS, "5", 5));
 
   @GameTest(
       templateName = FabricGameTest.EMPTY_STRUCTURE,
@@ -95,7 +113,7 @@ public final class TotalStorageCommandGameTest implements FabricGameTest {
 
   private static void readSetAndResetEverySetting(TestContext context, String root) {
     for (Change<?> change : CHANGES) {
-      String key = change.setting().id();
+      String key = change.name();
       int set = runAsConsole(context, root + " config set " + key + " " + change.typed());
       int read = runAsConsole(context, root + " config get " + key);
       Object live = WorldSettings.value(change.setting());
@@ -136,5 +154,5 @@ public final class TotalStorageCommandGameTest implements FabricGameTest {
     }
   }
 
-  private record Change<T>(Setting<T> setting, String typed, T expected) {}
+  private record Change<T>(String name, Setting<T> setting, String typed, T expected) {}
 }

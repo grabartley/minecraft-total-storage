@@ -4,12 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.grahambartley.shared.config.api.WorldSettings;
 import com.grahambartley.totalstorage.MinecraftBootstrap;
 import com.grahambartley.totalstorage.block.entity.TerminalBlockEntity;
+import com.grahambartley.totalstorage.config.TotalStorageConfig;
 import com.grahambartley.totalstorage.index.NetworkIndexSession;
 import com.grahambartley.totalstorage.lifecycle.NetworkMembership;
 import com.grahambartley.totalstorage.mutation.ContainerMutationRegistry;
@@ -31,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
 
 @ExtendWith(MinecraftBootstrap.class)
 class TerminalCapacityBroadcastTest {
@@ -43,16 +47,19 @@ class TerminalCapacityBroadcastTest {
   private final MinecraftServer server = mock(MinecraftServer.class);
   private final ServerWorld world = mock(ServerWorld.class);
   private final NetworkCapacityService capacities = mock(NetworkCapacityService.class);
+  private final MockedStatic<WorldSettings> settings = mockStatic(WorldSettings.class);
   private final TerminalCapacityBroadcast broadcast = new TerminalCapacityBroadcast(capacities);
 
   @BeforeEach
   void setUp() {
     when(server.getWorld(OVERWORLD)).thenReturn(world);
     when(capacities.measure(any(), any())).thenReturn(NetworkCapacity.EMPTY);
+    warnAt(90);
   }
 
   @AfterEach
   void stopEveryNetwork() {
+    settings.close();
     TerminalNetworks.registry().clear();
   }
 
@@ -106,6 +113,17 @@ class TerminalCapacityBroadcastTest {
   }
 
   @Test
+  void aMovedWarningLevelIsCheckedAgainstTheNetworkAgain() {
+    run(HERE, session());
+    broadcast.sweep(server);
+
+    warnAt(50);
+    broadcast.sweep(server);
+
+    assertMeasured(HERE, 2);
+  }
+
+  @Test
   void aRebuiltNetworkIsMeasuredAgainEvenThoughItsCounterStartsOver() {
     run(HERE, session());
     broadcast.sweep(server);
@@ -141,6 +159,12 @@ class TerminalCapacityBroadcastTest {
     broadcast.sweep(server);
 
     assertMeasured(HERE, 2);
+  }
+
+  private void warnAt(int percent) {
+    settings
+        .when(() -> WorldSettings.value(TotalStorageConfig.NEAR_CAPACITY_WARNING_PERCENT))
+        .thenReturn(percent);
   }
 
   private void assertMeasured(BlockPos terminal, int times) {
